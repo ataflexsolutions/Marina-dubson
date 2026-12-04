@@ -20,7 +20,6 @@ const PAGE_TITLES: Record<string, string> = {
     '/admin/reporters': 'Reporters',
     '/admin/messages': 'Messages',
     '/admin/inquiries': 'Website Inquiries',
-    '/admin/jobs': 'Jobs',
     '/admin/documents': 'Documents',
     '/admin/content': 'Content',
     '/admin/blogs': 'Blog Management',
