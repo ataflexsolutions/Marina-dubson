@@ -34,13 +34,13 @@ import {
 import { useRouter } from 'next/navigation'
 
 const STATUS_COLORS: Record<string, string> = {
-    SUBMITTED: 'bg-slate-100  text-slate-700  border-slate-200',
+    SUBMITTED: 'bg-muted  text-foreground  border-border',
     PENDING: 'bg-amber-100  text-amber-700  border-amber-200',
     MAYBE: 'bg-purple-100 text-purple-700 border-purple-200',
     ACCEPTED: 'bg-emerald-100 text-emerald-700 border-emerald-200',
     CONFIRMED: 'bg-blue-100   text-blue-700   border-blue-200',
     DECLINED: 'bg-red-100    text-red-700    border-red-200',
-    CANCELLED: 'bg-slate-100  text-slate-500  border-slate-200',
+    CANCELLED: 'bg-muted  text-muted-foreground  border-border',
     COMPLETED: 'bg-teal-100   text-teal-700   border-teal-200',
 }
 
@@ -380,7 +380,7 @@ export default function CalendarPage() {
                     <div className="glass-panel p-6 sm:p-8 rounded-[2rem] bg-card border border-border shadow-xl relative overflow-hidden group">
                         <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary via-emerald-500 to-primary"></div>
                         <div className="flex items-center justify-between mb-8">
-                            <h4 className="text-xs font-black text-foreground uppercase tracking-[0.2em]">Matrix Yield <span className="brand-gradient italic">Monthly</span></h4>
+                            <h4 className="text-xs font-black text-foreground uppercase tracking-[0.2em]">Matrix Yield <span className="brand-gradient">Monthly</span></h4>
                             <Activity className="h-4 w-4 text-primary opacity-30 group-hover:opacity-100 transition-opacity" />
                         </div>
                         <div className="space-y-4">

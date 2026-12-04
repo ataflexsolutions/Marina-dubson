@@ -188,8 +188,8 @@ export default function DashboardPage() {
             label: 'Bookings Completed',
             value: `${stats.completedBookings}/${stats.totalBookings}`,
             icon: <BarChart3 className="h-5 w-5" />,
-            color: 'text-slate-700',
-            bg: 'bg-slate-100 dark:bg-slate-900/30',
+            color: 'text-foreground',
+            bg: 'bg-muted dark:bg-slate-900/30',
             href: '/admin/bookings',
         },
     ]

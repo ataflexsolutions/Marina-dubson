@@ -258,18 +258,23 @@ export default function MobileTabNavigation({ navigation }: MobileTabNavigationP
                                 <X className="h-5 w-5" />
                             </button>
                         </div>
-                        <div className="grid grid-cols-4 gap-y-8">
-                            {navigation.map((item) => {
+                        <div className="grid grid-cols-4 gap-y-8 max-h-[60vh] overflow-y-auto pr-1">
+                            {/* Prefer overflow destinations; fall back to full list if short */}
+                            {(moreItems.length > 0 ? moreItems : navigation).map((item) => {
                                 const isActive = checkActive(item.href)
                                 const isCalendar = item.variant === 'calendar'
                                 return (
                                     <Link
                                         key={item.href}
                                         href={item.subTabs ? '#' : item.href}
-                                        onClick={() => {
-                                            setShowMore(false)
+                                        onClick={(e) => {
                                             if (item.subTabs) {
-                                                setActiveSubTab(item.href)
+                                                e.preventDefault()
+                                                setShowMore(false)
+                                                // Open sub-tab tray after More sheet closes
+                                                setTimeout(() => setActiveSubTab(item.href), 50)
+                                            } else {
+                                                setShowMore(false)
                                             }
                                         }}
                                         className="flex flex-col items-center gap-3 group"

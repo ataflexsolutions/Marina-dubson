@@ -42,7 +42,7 @@ export default function AdaptiveContentPortal() {
             <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-8">
                 <div className="space-y-2">
                     <h1 className="text-3xl font-black text-foreground tracking-tighter uppercase leading-none">
-                        Content <span className="brand-gradient italic">Library</span>
+                        Content <span className="brand-gradient">Library</span>
                     </h1>
                     <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em] mt-3">Manage uploaded files, images, and media.</p>
                 </div>

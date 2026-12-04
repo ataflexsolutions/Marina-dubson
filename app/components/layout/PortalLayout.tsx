@@ -39,7 +39,7 @@ export default function PortalLayout({ children, navigation, userRole }: PortalL
                     ${isCollapsed ? 'lg:pl-[68px]' : 'lg:pl-60'}
                 `}>
                     <PortalHeader userRole={userRole} />
-                    <main className="flex-1 overflow-y-auto pb-20 lg:pb-0">
+                    <main className="admin-surface flex-1 overflow-y-auto pb-20 lg:pb-0">
                         {children}
                     </main>
                 </div>

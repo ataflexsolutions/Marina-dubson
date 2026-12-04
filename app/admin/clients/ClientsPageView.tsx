@@ -92,7 +92,7 @@ export function ClientsPageView({ lockedType = null }: { lockedType?: LockedType
             <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6">
                 <div className="space-y-2">
                     <h1 className="text-2xl font-black text-foreground tracking-tight uppercase leading-none">
-                        {heading.split(' ')[0]} <span className="brand-gradient italic">{heading.split(' ').slice(1).join(' ') || 'Clients'}</span>
+                        {heading.split(' ')[0]} <span className="brand-gradient">{heading.split(' ').slice(1).join(' ') || 'Clients'}</span>
                     </h1>
                     <p className="text-muted-foreground font-black uppercase text-[9px] tracking-[0.3em]">
                         {subheading}

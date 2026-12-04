@@ -648,7 +648,7 @@ export default function ClientPortal() {
                                                         booking.bookingStatus === 'ACCEPTED' ? 'bg-rose-50 text-rose-600 border-rose-100 animate-pulse' :
                                                             booking.bookingStatus === 'CONFIRMED' ? 'bg-primary/5 text-primary border-primary/10' :
                                                                 booking.bookingStatus === 'SUBMITTED' ? 'bg-amber-500 text-white border-amber-600' :
-                                                                    booking.bookingStatus === 'CANCELLED' ? 'bg-gray-100 text-gray-500 border-gray-200' :
+                                                                    booking.bookingStatus === 'CANCELLED' ? 'bg-gray-100 text-muted-foreground border-border' :
                                                                         'bg-muted text-muted-foreground border-border'}`}>
                                                     {booking.bookingStatus}
                                                 </span>

@@ -608,7 +608,7 @@ export default function BookingManagementPage() {
             <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6">
                 <div className="space-y-1 sm:space-y-2">
                     <h1 className="text-xl sm:text-2xl font-black text-foreground tracking-tight uppercase leading-none">
-                        Tactical <span className="brand-gradient italic">Registry</span>
+                        Tactical <span className="brand-gradient">Registry</span>
                     </h1>
                     <p className="text-muted-foreground font-black uppercase text-[8px] sm:text-[9px] tracking-[0.2em] sm:tracking-[0.3em]">Managing client bookings and reporter assignments.</p>
                 </div>

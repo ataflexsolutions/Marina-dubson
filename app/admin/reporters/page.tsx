@@ -140,9 +140,9 @@ export default function ReportersPage() {
             <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6">
                 <div className="space-y-2">
                     <h1 className="text-2xl font-black text-foreground tracking-tight uppercase leading-none">
-                        Master <span className="brand-gradient italic">Stenographers</span>
+                        Master <span className="brand-gradient">Stenographers</span>
                     </h1>
-                    <p className="text-muted-foreground font-medium font-poppins text-[9px] tracking-[0.3em] uppercase">
+                    <p className="text-muted-foreground font-medium font-poppins text-[11px] tracking-wide uppercase">
                         Vet and manage court reporters in the MD network.
                         {!loading && (
                             <span className="text-primary ml-2 italic">
@@ -154,7 +154,7 @@ export default function ReportersPage() {
                     </p>
                 </div>
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                    <div className="flex rounded-xl border border-border overflow-hidden text-[8px] font-black uppercase tracking-widest">
+                    <div className="flex rounded-xl border border-border overflow-hidden text-[10px] font-semibold uppercase tracking-wide">
                         {(['ALL', 'PENDING', 'APPROVED', 'REJECTED'] as const).map((f) => (
                             <button
                                 key={f}
@@ -171,11 +171,11 @@ export default function ReportersPage() {
                         ))}
                     </div>
                     <div className="relative group w-full sm:w-auto font-poppins">
-                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400 group-focus-within:text-primary transition-colors" />
+                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground group-focus-within:text-primary transition-colors" />
                         <input
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full sm:min-w-[280px] pl-10 pr-4 py-3 rounded-xl bg-muted/50 border border-border text-[9px] font-black uppercase tracking-widest outline-none focus:ring-2 focus:ring-primary/10 text-foreground transition-all"
+                            className="w-full sm:min-w-[300px] pl-10 pr-4 py-3 rounded-xl bg-muted/50 border border-border text-sm font-semibold outline-none focus:ring-2 focus:ring-primary/10 text-foreground transition-all"
                             placeholder="Search reporters..."
                         />
                     </div>
@@ -273,15 +273,15 @@ function ReporterCard({
                             {name}
                         </h3>
                         <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                            <span className="px-1.5 py-0.5 rounded bg-primary/10 text-[6px] font-black text-primary uppercase tracking-widest border border-primary/20">
+                            <span className="px-2 py-0.5 rounded bg-primary/10 text-[9px] font-semibold text-primary uppercase tracking-wide border border-primary/20">
                                 Reporter
                             </span>
                             {user.certification ? (
-                                <span className="text-[7px] font-bold text-muted-foreground uppercase tracking-widest">
+                                <span className="text-[11px] font-medium text-muted-foreground">
                                     {user.certification}
                                 </span>
                             ) : (
-                                <span className="text-[7px] font-bold text-muted-foreground/50 uppercase tracking-widest">
+                                <span className="text-[11px] font-medium text-muted-foreground/70">
                                     No cert listed
                                 </span>
                             )}
@@ -344,26 +344,26 @@ function ReporterCard({
                 <div className="flex items-center justify-between text-muted-foreground gap-2">
                     <div className="flex items-center gap-1.5 min-w-0">
                         <Mail className="h-2.5 w-2.5 text-primary/50 shrink-0" />
-                        <span className="text-[8px] font-bold truncate">{user.email}</span>
+                        <span className="text-xs font-medium truncate">{user.email}</span>
                     </div>
                     {status === 'APPROVED' ? (
                         <div className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-500/10 shrink-0">
                             <ShieldCheck className="h-2 w-2 text-indigo-600" />
-                            <span className="text-[5px] font-black text-indigo-600 uppercase tracking-widest">
+                            <span className="text-[9px] font-semibold text-indigo-600 uppercase tracking-wide">
                                 Approved
                             </span>
                         </div>
                     ) : status === 'PENDING' ? (
                         <div className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-500/10 shrink-0">
                             <Clock className="h-2 w-2 text-amber-600" />
-                            <span className="text-[5px] font-black text-amber-600 uppercase tracking-widest">
+                            <span className="text-[9px] font-semibold text-amber-600 uppercase tracking-wide">
                                 Pending
                             </span>
                         </div>
                     ) : (
                         <div className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-rose-50 dark:bg-rose-500/10 shrink-0">
                             <X className="h-2 w-2 text-rose-600" />
-                            <span className="text-[5px] font-black text-rose-600 uppercase tracking-widest">
+                            <span className="text-[9px] font-semibold text-rose-600 uppercase tracking-wide">
                                 Rejected
                             </span>
                         </div>
@@ -371,7 +371,7 @@ function ReporterCard({
                 </div>
                 <div className="flex items-center gap-1.5 text-muted-foreground">
                     <Calendar className="h-2.5 w-2.5 text-primary/50" />
-                    <span className="text-[8px] font-bold uppercase tracking-tight">Joined {joined}</span>
+                    <span className="text-xs font-medium uppercase tracking-wide">Joined {joined}</span>
                 </div>
             </div>
 
@@ -381,19 +381,19 @@ function ReporterCard({
                         type="button"
                         disabled={busy}
                         onClick={onApprove}
-                        className="luxury-button flex items-center gap-1.5 px-3 py-2 text-[7px] bg-emerald-600 hover:bg-emerald-700"
+                        className="luxury-button flex items-center gap-1.5 px-3 py-2 text-[10px] bg-emerald-600 hover:bg-emerald-700"
                     >
                         <Award className="h-2.5 w-2.5" /> Approve now
                     </button>
                 ) : (
-                    <span className="text-[7px] font-bold text-muted-foreground uppercase tracking-widest">
+                    <span className="text-[11px] font-medium text-muted-foreground">
                         {status === 'APPROVED' ? 'Vetted reporter' : 'Blocked'}
                     </span>
                 )}
                 <button
                     type="button"
                     onClick={() => router.push(`/admin/reporters/${user.id}`)}
-                    className="luxury-button flex items-center gap-1.5 px-3 py-2 text-[7px]"
+                    className="luxury-button flex items-center gap-1.5 px-3 py-2 text-[10px]"
                 >
                     Profile <ArrowRight className="h-2.5 w-2.5" />
                 </button>

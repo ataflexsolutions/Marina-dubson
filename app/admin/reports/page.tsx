@@ -191,16 +191,16 @@ export default function ReportsPage() {
     }
 
     return (
-        <div className="p-6 lg:p-10 space-y-8 animate-in fade-in duration-500 pb-24">
+        <div className="portal-page animate-in fade-in duration-500 pb-24">
 
             {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
                 <div>
                     <h1 className="text-2xl font-bold text-foreground">Reports & Analytics</h1>
                     <p className="text-sm text-muted-foreground mt-0.5">Business intelligence across bookings, revenue, and client activity.</p>
                 </div>
-                <div className="flex items-center gap-3 flex-wrap">
-                    <div className="flex items-center gap-1 p-1 bg-muted rounded-lg">
+                <div className="flex items-center gap-3 flex-wrap xl:flex-nowrap">
+                    <div className="flex items-center gap-1 p-1 bg-muted rounded-xl border border-border">
                         {[['ALL', 'All Time'], ['12M', '12 Months'], ['3M', '3 Months'], ['1M', 'This Month']].map(([v, l]) => (
                             <button
                                 key={v}
@@ -211,11 +211,11 @@ export default function ReportsPage() {
                             </button>
                         ))}
                     </div>
-                    <button onClick={exportBookingsCSV} className="btn-secondary flex items-center gap-2 text-xs">
+                    <button onClick={exportBookingsCSV} className="btn-secondary flex items-center gap-2 text-xs whitespace-nowrap">
                         <FileSpreadsheet className="h-3.5 w-3.5" />
                         Bookings CSV
                     </button>
-                    <button onClick={exportCSV} className="btn-primary flex items-center gap-2 text-xs">
+                    <button onClick={exportCSV} className="btn-primary flex items-center gap-2 text-xs whitespace-nowrap">
                         <Download className="h-3.5 w-3.5" />
                         Full Report CSV
                     </button>
@@ -223,7 +223,7 @@ export default function ReportsPage() {
             </div>
 
             {/* KPI Grid */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                 <KpiCard label="Total Bookings" value={totalBookings} icon={<Calendar className="h-5 w-5 text-primary" />} />
                 <KpiCard label="Completed" value={completedBookings} icon={<CheckCircle className="h-5 w-5 text-emerald-600" />} />
                 <KpiCard label="Cancellation Rate" value={`${cancellationRate}%`} icon={<XCircle className="h-5 w-5 text-red-500" />} />
@@ -233,7 +233,7 @@ export default function ReportsPage() {
             </div>
 
             {/* Monthly Revenue Bar Chart */}
-            <div className="md-card">
+            <div className="portal-card p-6">
                 <div className="flex items-center justify-between mb-6">
                     <div>
                         <h3 className="font-semibold text-foreground">Monthly Revenue</h3>
@@ -282,14 +282,14 @@ export default function ReportsPage() {
             </div>
 
             {/* Client Activity Table */}
-            <div className="md-card">
+            <div className="portal-card p-6">
                 <div className="flex items-center justify-between mb-6">
                     <div>
                         <h3 className="font-semibold text-foreground">Client Activity</h3>
                         <p className="text-xs text-muted-foreground mt-0.5">Top clients by revenue paid</p>
                     </div>
                 </div>
-                <div className="overflow-x-auto -mx-6 px-6">
+                <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                         <thead>
                             <tr className="border-b border-border">
@@ -327,8 +327,8 @@ export default function ReportsPage() {
             </div>
 
             {/* Booking Status Breakdown */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="md-card">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="portal-card p-6">
                     <h3 className="font-semibold text-foreground mb-5">Booking Status Breakdown</h3>
                     <div className="space-y-3">
                         {['SUBMITTED', 'PENDING', 'ACCEPTED', 'CONFIRMED', 'COMPLETED', 'DECLINED', 'CANCELLED'].map(s => {
@@ -353,7 +353,7 @@ export default function ReportsPage() {
                     </div>
                 </div>
 
-                <div className="md-card">
+                <div className="portal-card p-6">
                     <h3 className="font-semibold text-foreground mb-5">Bill Status Breakdown</h3>
                     <div className="space-y-3">
                         {['BILLED', 'PAID', 'DRAFT', 'OVERDUE'].map(s => {
@@ -386,7 +386,7 @@ export default function ReportsPage() {
 
 function KpiCard({ label, value, icon, wide }: { label: string; value: string | number; icon: React.ReactNode; wide?: boolean }) {
     return (
-        <div className={`md-card flex items-center gap-4 ${wide ? 'col-span-2 lg:col-span-2' : ''}`}>
+        <div className={`portal-card p-5 flex items-center gap-4 ${wide ? 'sm:col-span-2 xl:col-span-2' : ''}`}>
             <div className="h-10 w-10 rounded-xl bg-muted flex items-center justify-center flex-shrink-0">
                 {icon}
             </div>

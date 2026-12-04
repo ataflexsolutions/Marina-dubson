@@ -116,7 +116,7 @@ export default function InvoiceDetailPage() {
     const statusConfig: Record<string, { label: string; color: string; icon: any }> = {
         PAID: { label: 'Paid', color: 'text-emerald-600 bg-emerald-50 border-emerald-200', icon: CheckCircle },
         SENT: { label: 'Billed/Invoiced — Awaiting Payment', color: 'text-amber-600 bg-amber-50 border-amber-200', icon: Clock },
-        DRAFT: { label: 'Draft', color: 'text-slate-600 bg-slate-100 border-slate-200', icon: AlertCircle },
+        DRAFT: { label: 'Draft', color: 'text-muted-foreground bg-muted border-border', icon: AlertCircle },
         OVERDUE: { label: 'Overdue', color: 'text-red-600 bg-red-50 border-red-200', icon: AlertCircle },
     }
     const status = statusConfig[invoice?.status] || statusConfig.DRAFT
@@ -354,7 +354,7 @@ export default function InvoiceDetailPage() {
                     )}
                 </div>
                 <h2 className="text-3xl sm:text-4xl font-black text-foreground tracking-tighter uppercase">
-                    Yield <span className="brand-gradient italic">Matrix</span>
+                    Yield <span className="brand-gradient">Matrix</span>
                 </h2>
             </div>
 
@@ -478,7 +478,7 @@ export default function InvoiceDetailPage() {
                                             <div className="grid grid-cols-2 gap-4">
                                                 <div className="space-y-2">
                                                     <label className="text-[9px] font-black uppercase text-muted-foreground">Manual Subtotal</label>
-                                                    <input type="number" step="0.01" value={editData.subtotal} onChange={(e) => setEditData({ ...editData, subtotal: parseFloat(e.target.value) })} className="w-full bg-white border border-border rounded-xl px-4 py-2 text-xs font-black outline-none focus:ring-1 focus:ring-primary" />
+                                                    <input type="number" step="0.01" value={editData.subtotal} onChange={(e) => setEditData({ ...editData, subtotal: parseFloat(e.target.value) })} className="w-full bg-card border border-border rounded-xl px-4 py-2 text-xs font-black outline-none focus:ring-1 focus:ring-primary" />
                                                 </div>
                                                 <div className="space-y-2">
                                                     <label className="text-[9px] font-black uppercase text-muted-foreground">Final Settlement (Total)</label>
@@ -569,7 +569,7 @@ function EditRow({ label, pages, onPagesChange, rate, onRateChange, yieldAmount 
                         type="number"
                         value={pages}
                         onChange={(e) => onPagesChange(parseInt(e.target.value) || 0)}
-                        className="w-16 bg-white border border-border rounded-xl px-2 py-2 text-[10px] font-black text-center outline-none focus:ring-1 focus:ring-primary"
+                        className="w-16 bg-card border border-border rounded-xl px-2 py-2 text-[10px] font-black text-center outline-none focus:ring-1 focus:ring-primary"
                         placeholder="Qty"
                     />
                 )}
@@ -578,7 +578,7 @@ function EditRow({ label, pages, onPagesChange, rate, onRateChange, yieldAmount 
                     step="0.01"
                     value={rate}
                     onChange={(e) => onRateChange(parseFloat(e.target.value) || 0)}
-                    className="w-20 bg-white border border-border rounded-xl px-2 py-2 text-[10px] font-black text-center outline-none focus:ring-1 focus:ring-primary"
+                    className="w-20 bg-card border border-border rounded-xl px-2 py-2 text-[10px] font-black text-center outline-none focus:ring-1 focus:ring-primary"
                     placeholder="Rate"
                 />
                 <div className="min-w-[80px] text-right">

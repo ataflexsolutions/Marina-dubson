@@ -58,7 +58,7 @@ function JobCard({
     const instruction = job.notes || job.bookingNotes || job.instructions
 
     return (
-        <div className="bg-white border border-border rounded-[2.25rem] shadow-sm p-6 space-y-4 transition hover:shadow-xl">
+        <div className="bg-card border border-border rounded-[2.25rem] shadow-sm p-6 space-y-4 transition hover:shadow-xl">
             <div className="flex items-start justify-between gap-3">
                 <div>
                     <p className="text-[9px] uppercase tracking-[0.4em] text-muted-foreground font-black">#{job.bookingNumber || job.id}</p>

@@ -57,7 +57,7 @@ function RichEditor({ value, onChange }: { value: string; onChange: (html: strin
             type="button"
             title={title}
             onClick={onClick}
-            className={`p-1.5 rounded-lg text-[11px] font-bold transition-all hover:bg-slate-100 flex items-center justify-center min-w-[28px] ${active ? 'bg-blue-100 text-blue-600' : 'text-slate-600'}`}
+            className={`p-1.5 rounded-lg text-[11px] font-bold transition-all hover:bg-muted flex items-center justify-center min-w-[28px] ${active ? 'bg-blue-100 text-blue-600' : 'text-muted-foreground'}`}
         >
             {children}
         </button>
@@ -66,9 +66,9 @@ function RichEditor({ value, onChange }: { value: string; onChange: (html: strin
     const Divider = () => <div className="w-px h-5 bg-slate-200 mx-0.5 self-center" />
 
     return (
-        <div className="border border-slate-200 rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-blue-100 transition-all bg-white">
+        <div className="border border-border rounded-2xl overflow-hidden focus-within:ring-2 focus-within:ring-blue-100 transition-all bg-card">
             {/* Toolbar */}
-            <div className="flex items-center flex-wrap gap-0.5 px-3 py-2 bg-slate-50 border-b border-slate-100">
+            <div className="flex items-center flex-wrap gap-0.5 px-3 py-2 bg-muted border-b border-border">
                 {/* History */}
                 <ToolBtn onClick={() => exec('undo')} title="Undo"><RotateCcw className="h-3.5 w-3.5" /></ToolBtn>
                 <ToolBtn onClick={() => exec('redo')} title="Redo"><RotateCw className="h-3.5 w-3.5" /></ToolBtn>
@@ -118,16 +118,16 @@ function RichEditor({ value, onChange }: { value: string; onChange: (html: strin
                     <ToolBtn onClick={() => setShowLinkInput(!showLinkInput)} title="Insert Link"><Link2 className="h-3.5 w-3.5" /></ToolBtn>
                     <ToolBtn onClick={() => exec('unlink')} title="Remove Link"><Unlink className="h-3.5 w-3.5" /></ToolBtn>
                     {showLinkInput && (
-                        <div className="absolute top-9 left-0 z-50 flex items-center gap-2 bg-white border border-slate-200 rounded-xl shadow-xl p-2 w-64">
+                        <div className="absolute top-9 left-0 z-50 flex items-center gap-2 bg-card border border-border rounded-xl shadow-xl p-2 w-64">
                             <input
-                                className="flex-1 border border-slate-200 rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-blue-100"
+                                className="flex-1 border border-border rounded-lg px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-primary/20"
                                 placeholder="https://..."
                                 value={linkUrl}
                                 onChange={e => setLinkUrl(e.target.value)}
                                 onKeyDown={e => e.key === 'Enter' && insertLink()}
                             />
                             <button type="button" onClick={insertLink} className="px-3 py-1.5 bg-blue-600 text-white text-xs rounded-lg font-bold">Add</button>
-                            <button type="button" onClick={() => setShowLinkInput(false)} className="p-1 text-slate-400 hover:text-slate-600"><X className="h-3 w-3" /></button>
+                            <button type="button" onClick={() => setShowLinkInput(false)} className="p-1 text-muted-foreground hover:text-muted-foreground"><X className="h-3 w-3" /></button>
                         </div>
                     )}
                 </div>
@@ -145,21 +145,21 @@ function RichEditor({ value, onChange }: { value: string; onChange: (html: strin
                 onInput={() => { if (editorRef.current) onChange(editorRef.current.innerHTML) }}
                 onKeyUp={handleFormat}
                 onMouseUp={handleFormat}
-                className="min-h-[420px] p-6 text-slate-700 text-sm leading-relaxed outline-none
-                           [&_h1]:text-3xl [&_h1]:font-black [&_h1]:text-slate-900 [&_h1]:mb-4 [&_h1]:mt-6
-                           [&_h2]:text-2xl [&_h2]:font-black [&_h2]:text-slate-900 [&_h2]:mb-3 [&_h2]:mt-5
-                           [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-slate-900 [&_h3]:mb-3 [&_h3]:mt-4
-                           [&_h4]:text-lg [&_h4]:font-bold [&_h4]:text-slate-800 [&_h4]:mb-2 [&_h4]:mt-4
-                           [&_h5]:text-base [&_h5]:font-bold [&_h5]:text-slate-800 [&_h5]:mb-2 [&_h5]:mt-3
-                           [&_h6]:text-sm [&_h6]:font-bold [&_h6]:text-slate-700 [&_h6]:mb-2 [&_h6]:mt-3
-                           [&_p]:mb-4 [&_p]:text-slate-700
+                className="min-h-[420px] p-6 text-foreground text-sm leading-relaxed outline-none
+                           [&_h1]:text-3xl [&_h1]:font-black [&_h1]:text-foreground [&_h1]:mb-4 [&_h1]:mt-6
+                           [&_h2]:text-2xl [&_h2]:font-black [&_h2]:text-foreground [&_h2]:mb-3 [&_h2]:mt-5
+                           [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-foreground [&_h3]:mb-3 [&_h3]:mt-4
+                           [&_h4]:text-lg [&_h4]:font-bold [&_h4]:text-foreground [&_h4]:mb-2 [&_h4]:mt-4
+                           [&_h5]:text-base [&_h5]:font-bold [&_h5]:text-foreground [&_h5]:mb-2 [&_h5]:mt-3
+                           [&_h6]:text-sm [&_h6]:font-bold [&_h6]:text-foreground [&_h6]:mb-2 [&_h6]:mt-3
+                           [&_p]:mb-4 [&_p]:text-foreground
                            [&_blockquote]:border-l-4 [&_blockquote]:border-blue-400 [&_blockquote]:pl-4 [&_blockquote]:py-2 [&_blockquote]:bg-blue-50 [&_blockquote]:rounded-r-xl [&_blockquote]:my-4 [&_blockquote]:italic
                            [&_pre]:bg-slate-900 [&_pre]:text-emerald-400 [&_pre]:rounded-xl [&_pre]:p-4 [&_pre]:my-4 [&_pre]:text-[12px] [&_pre]:font-mono
-                           [&_code]:bg-slate-100 [&_code]:text-blue-700 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:text-[12px] [&_code]:font-mono
+                           [&_code]:bg-muted [&_code]:text-blue-700 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:text-[12px] [&_code]:font-mono
                            [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-4 [&_ul]:space-y-1
                            [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-4 [&_ol]:space-y-1
                            [&_a]:text-blue-600 [&_a]:underline [&_a]:cursor-pointer
-                           [&_hr]:my-6 [&_hr]:border-slate-200
+                           [&_hr]:my-6 [&_hr]:border-border
                            [&_img]:rounded-xl [&_img]:max-w-full [&_img]:my-4"
                 data-placeholder="Start writing your article…"
                 style={{ caretColor: '#2563eb' }}
@@ -222,12 +222,12 @@ function MediaUpload({
     return (
         <div className="space-y-2">
             <div className="flex items-center justify-between">
-                <label className="text-[9px] font-black text-slate-500 uppercase tracking-[0.2em]">{label}</label>
-                <div className="flex bg-slate-100 rounded-lg p-0.5">
-                    <button type="button" onClick={() => setMode('url')} className={`px-2 py-1 rounded-md text-[9px] font-black uppercase transition-all ${mode === 'url' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-400'}`}>
+                <label className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em]">{label}</label>
+                <div className="flex bg-muted rounded-lg p-0.5">
+                    <button type="button" onClick={() => setMode('url')} className={`px-2 py-1 rounded-md text-[9px] font-black uppercase transition-all ${mode === 'url' ? 'bg-card text-blue-600 shadow-sm' : 'text-muted-foreground'}`}>
                         URL
                     </button>
-                    <button type="button" onClick={() => setMode('upload')} className={`px-2 py-1 rounded-md text-[9px] font-black uppercase transition-all ${mode === 'upload' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-400'}`}>
+                    <button type="button" onClick={() => setMode('upload')} className={`px-2 py-1 rounded-md text-[9px] font-black uppercase transition-all ${mode === 'upload' ? 'bg-card text-blue-600 shadow-sm' : 'text-muted-foreground'}`}>
                         Upload
                     </button>
                 </div>
@@ -237,7 +237,7 @@ function MediaUpload({
                 <div className="relative">
                     {type === 'image' ? <ImageIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-300" /> : <Video className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-300" />}
                     <input
-                        className="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-4 py-3 text-[11px] font-bold text-slate-900 outline-none focus:ring-2 focus:ring-blue-100 transition-all"
+                        className="w-full bg-card border border-border rounded-xl pl-10 pr-4 py-3 text-[11px] font-bold text-foreground outline-none focus:ring-2 focus:ring-primary/20 transition-all"
                         placeholder={type === 'image' ? 'https://images.unsplash.com/...' : 'https://youtube.com/watch?v=...'}
                         value={value}
                         onChange={(e) => onChange(e.target.value)}
@@ -250,14 +250,14 @@ function MediaUpload({
                         type="button"
                         onClick={() => fileRef.current?.click()}
                         disabled={uploading}
-                        className="w-full border-2 border-dashed border-slate-200 rounded-xl py-4 text-center hover:border-blue-300 hover:bg-blue-50 transition-all group"
+                        className="w-full border-2 border-dashed border-border rounded-xl py-4 text-center hover:border-blue-300 hover:bg-blue-50 transition-all group"
                     >
                         {uploading ? (
                             <Loader2 className="h-5 w-5 text-blue-400 animate-spin mx-auto" />
                         ) : (
                             <>
                                 <Upload className="h-5 w-5 text-slate-300 group-hover:text-blue-400 mx-auto mb-1 transition-colors" />
-                                <span className="text-[10px] font-bold text-slate-400 group-hover:text-blue-500 uppercase tracking-widest">Click to Upload</span>
+                                <span className="text-[10px] font-bold text-muted-foreground group-hover:text-blue-500 uppercase tracking-widest">Click to Upload</span>
                             </>
                         )}
                     </button>
@@ -266,14 +266,14 @@ function MediaUpload({
 
             {/* Preview */}
             {value && (
-                <div className="relative rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
+                <div className="relative rounded-xl overflow-hidden bg-muted border border-border">
                     {type === 'image' ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={value} alt="Cover" className="w-full h-32 object-cover" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }} />
                     ) : (
                         <div className="flex items-center gap-3 p-3">
                             <Video className="h-8 w-8 text-blue-400 flex-shrink-0" />
-                            <span className="text-[10px] font-bold text-slate-500 truncate">{value}</span>
+                            <span className="text-[10px] font-bold text-muted-foreground truncate">{value}</span>
                         </div>
                     )}
                     <button
@@ -413,16 +413,16 @@ export default function BlogManagementPage() {
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-black text-slate-900 tracking-tight uppercase">
+                    <h1 className="text-3xl font-black text-foreground tracking-tight uppercase">
                         Content <span className="text-blue-600 italic">Engine</span>
                     </h1>
-                    <p className="text-sm font-bold text-slate-500 uppercase tracking-widest mt-1">SEO Managed Blog & Publication Portal</p>
+                    <p className="text-sm font-bold text-muted-foreground uppercase tracking-widest mt-1">SEO Managed Blog & Publication Portal</p>
                 </div>
                 <div className="flex items-center gap-3">
                     <div className="relative">
-                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <input
-                            className="pl-12 pr-4 py-3 rounded-xl bg-white border border-slate-200 text-xs font-black uppercase tracking-widest outline-none focus:ring-4 focus:ring-blue-50 transition-all w-full sm:w-64 shadow-sm"
+                            className="pl-12 pr-4 py-3 rounded-xl bg-card border border-border text-xs font-black uppercase tracking-widest outline-none focus:ring-4 focus:ring-blue-50 transition-all w-full sm:w-64 shadow-sm"
                             placeholder="Find Article..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
@@ -442,43 +442,43 @@ export default function BlogManagementPage() {
                 {loading ? (
                     <div className="col-span-full py-20 text-center">
                         <Loader2 className="h-10 w-10 text-blue-600 animate-spin mx-auto mb-4" />
-                        <p className="text-xs font-black text-slate-400 uppercase tracking-widest">Scanning Archive...</p>
+                        <p className="text-xs font-black text-muted-foreground uppercase tracking-widest">Scanning Archive...</p>
                     </div>
                 ) : filteredBlogs.length === 0 ? (
-                    <div className="col-span-full py-20 text-center bg-white rounded-[2rem] border-2 border-dashed border-slate-200">
+                    <div className="col-span-full py-20 text-center bg-card rounded-[2rem] border-2 border-dashed border-border">
                         <FileText className="h-12 w-12 text-slate-200 mx-auto mb-4" />
-                        <p className="text-xs font-black text-slate-400 uppercase tracking-widest">No articles found</p>
+                        <p className="text-xs font-black text-muted-foreground uppercase tracking-widest">No articles found</p>
                     </div>
                 ) : filteredBlogs.map((blog) => (
-                    <div key={blog.id} className="bg-white rounded-[2rem] border border-slate-200 overflow-hidden hover:shadow-xl hover:shadow-blue-900/[0.03] transition-all group">
+                    <div key={blog.id} className="bg-card rounded-[2rem] border border-border overflow-hidden hover:shadow-xl hover:shadow-blue-900/[0.03] transition-all group">
                         {blog.coverImage && (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={blog.coverImage} alt={blog.title} className="w-full h-40 object-cover" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }} />
                         )}
                         <div className="p-6 space-y-4">
                             <div className="flex justify-between items-start">
-                                <span className={`px-2 py-0.5 rounded-lg text-[8px] font-black uppercase tracking-widest border ${blog.published ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-slate-50 text-slate-500 border-slate-100'}`}>
+                                <span className={`px-2 py-0.5 rounded-lg text-[8px] font-black uppercase tracking-widest border ${blog.published ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-muted text-muted-foreground border-border'}`}>
                                     {blog.published ? 'Published' : 'Draft'}
                                 </span>
                                 <div className="flex gap-2">
-                                    <button onClick={() => openEdit(blog)} className="p-2 rounded-lg bg-slate-50 text-slate-400 hover:text-blue-600 transition-colors"><Edit3 className="h-3.5 w-3.5" /></button>
-                                    <button onClick={() => handleDelete(blog.id)} className="p-2 rounded-lg bg-slate-50 text-slate-400 hover:text-red-500 transition-colors"><Trash2 className="h-3.5 w-3.5" /></button>
+                                    <button onClick={() => openEdit(blog)} className="p-2 rounded-lg bg-muted text-muted-foreground hover:text-blue-600 transition-colors"><Edit3 className="h-3.5 w-3.5" /></button>
+                                    <button onClick={() => handleDelete(blog.id)} className="p-2 rounded-lg bg-muted text-muted-foreground hover:text-red-500 transition-colors"><Trash2 className="h-3.5 w-3.5" /></button>
                                 </div>
                             </div>
-                            <h3 className="text-base font-black text-slate-900 uppercase tracking-tight leading-tight line-clamp-2">{blog.title}</h3>
+                            <h3 className="text-base font-black text-foreground uppercase tracking-tight leading-tight line-clamp-2">{blog.title}</h3>
                             <div className="flex items-center gap-3">
                                 <div className="flex items-center gap-1.5 bg-blue-50 text-blue-600 px-2 py-0.5 rounded-md border border-blue-100">
                                     <BarChart3 className="h-3 w-3" />
                                     <span className="text-[10px] font-black">{blog.seoScore || 0}%</span>
                                 </div>
-                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{new Date(blog.createdAt).toLocaleDateString()}</span>
+                                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{new Date(blog.createdAt).toLocaleDateString()}</span>
                             </div>
-                            <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
+                            <div className="pt-4 border-t border-border flex items-center justify-between">
                                 <div className="flex items-center gap-2">
-                                    <div className="h-6 w-6 rounded-full bg-slate-100 flex items-center justify-center text-[8px] font-black text-slate-600">
+                                    <div className="h-6 w-6 rounded-full bg-muted flex items-center justify-center text-[8px] font-black text-muted-foreground">
                                         {blog.author?.firstName?.[0] || 'A'}
                                     </div>
-                                    <span className="text-[10px] font-bold text-slate-500 uppercase">{blog.author?.firstName} {blog.author?.lastName}</span>
+                                    <span className="text-[10px] font-bold text-muted-foreground uppercase">{blog.author?.firstName} {blog.author?.lastName}</span>
                                 </div>
                                 <div className="flex items-center gap-2">
                                     {blog.published && blog.slug && (
@@ -501,29 +501,29 @@ export default function BlogManagementPage() {
             {showModal && (
                 <div className="fixed inset-0 z-[500] flex items-start justify-center p-4 pt-10">
                     <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={() => setShowModal(false)} />
-                    <div className="relative w-full max-w-[1100px] bg-white rounded-[2rem] shadow-2xl flex flex-col max-h-[90vh]">
+                    <div className="relative w-full max-w-[1100px] bg-card rounded-[2rem] shadow-2xl flex flex-col max-h-[90vh]">
 
                         {/* Modal Header */}
-                        <div className="px-8 py-5 border-b border-slate-100 flex items-center justify-between flex-shrink-0 bg-slate-50/80 rounded-t-[2rem]">
+                        <div className="px-8 py-5 border-b border-border flex items-center justify-between flex-shrink-0 bg-muted/80 rounded-t-[2rem]">
                             <div className="flex items-center gap-4">
                                 <div className="h-11 w-11 rounded-2xl bg-blue-600 flex items-center justify-center text-white shadow-lg shadow-blue-200">
                                     <FileText className="h-5 w-5" />
                                 </div>
                                 <div>
-                                    <h2 className="text-lg font-black text-slate-900 uppercase tracking-tight">{editingId ? 'Edit Article' : 'New Article'}</h2>
-                                    <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest">Blog Post Editor</p>
+                                    <h2 className="text-lg font-black text-foreground uppercase tracking-tight">{editingId ? 'Edit Article' : 'New Article'}</h2>
+                                    <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Blog Post Editor</p>
                                 </div>
                             </div>
                             <div className="flex items-center gap-3">
                                 {/* SEO score pill */}
-                                <div className="hidden lg:flex items-center gap-2 bg-white px-4 py-2 rounded-xl border border-slate-200">
-                                    <span className="text-[10px] font-black text-slate-400 uppercase">SEO:</span>
+                                <div className="hidden lg:flex items-center gap-2 bg-card px-4 py-2 rounded-xl border border-border">
+                                    <span className="text-[10px] font-black text-muted-foreground uppercase">SEO:</span>
                                     <span className={`text-[11px] font-black ${seoColor}`}>{seoScore}%</span>
-                                    <div className="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                    <div className="w-16 h-1.5 bg-muted rounded-full overflow-hidden">
                                         <div className={`h-full ${seoBg} transition-all duration-500`} style={{ width: `${seoScore}%` }} />
                                     </div>
                                 </div>
-                                <button onClick={() => setShowModal(false)} className="p-2.5 rounded-xl bg-white border border-slate-100 text-slate-400 hover:text-slate-900 transition-colors">
+                                <button onClick={() => setShowModal(false)} className="p-2.5 rounded-xl bg-card border border-border text-muted-foreground hover:text-foreground transition-colors">
                                     <X className="h-5 w-5" />
                                 </button>
                             </div>
@@ -533,13 +533,13 @@ export default function BlogManagementPage() {
                         <div className="px-8 pt-6 flex-shrink-0">
                             <input
                                 required
-                                className="w-full text-2xl font-black text-slate-900 border-0 border-b-2 border-slate-100 focus:border-blue-400 pb-3 outline-none placeholder:text-slate-300 bg-transparent transition-colors"
+                                className="w-full text-2xl font-black text-foreground border-0 border-b-2 border-border focus:border-blue-400 pb-3 outline-none placeholder:text-slate-300 bg-transparent transition-colors"
                                 placeholder="Article Title..."
                                 value={formData.title}
                                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                             />
                             <div className="flex items-center gap-3 mt-1.5">
-                                <p className={`text-[9px] font-bold uppercase tracking-widest ${formData.title.length >= 40 && formData.title.length <= 60 ? 'text-emerald-500' : 'text-slate-400'}`}>
+                                <p className={`text-[9px] font-bold uppercase tracking-widest ${formData.title.length >= 40 && formData.title.length <= 60 ? 'text-emerald-500' : 'text-muted-foreground'}`}>
                                     {formData.title.length} / 60 chars
                                 </p>
                                 {formData.title.length >= 40 && formData.title.length <= 60 && <CheckCircle2 className="h-3 w-3 text-emerald-500" />}
@@ -557,7 +557,7 @@ export default function BlogManagementPage() {
                                     key={tab.id}
                                     type="button"
                                     onClick={() => setActiveTab(tab.id as any)}
-                                    className={`px-5 py-2 rounded-xl text-[11px] font-black uppercase tracking-widest transition-all ${activeTab === tab.id ? 'bg-blue-600 text-white shadow-lg shadow-blue-200' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`}
+                                    className={`px-5 py-2 rounded-xl text-[11px] font-black uppercase tracking-widest transition-all ${activeTab === tab.id ? 'bg-blue-600 text-white shadow-lg shadow-blue-200' : 'bg-muted text-muted-foreground hover:bg-slate-200'}`}
                                 >
                                     {tab.label}
                                 </button>
@@ -575,10 +575,10 @@ export default function BlogManagementPage() {
                                         onChange={(html) => setFormData({ ...formData, content: html })}
                                     />
                                     <div className="space-y-1.5">
-                                        <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Short Excerpt</label>
+                                        <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Short Excerpt</label>
                                         <textarea
                                             rows={3}
-                                            className="w-full bg-white border border-slate-200 rounded-xl p-4 text-sm text-slate-700 outline-none focus:ring-2 focus:ring-blue-100 transition-all resize-none"
+                                            className="w-full bg-card border border-border rounded-xl p-4 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/20 transition-all resize-none"
                                             placeholder="One-paragraph preview shown in listings..."
                                             value={formData.excerpt}
                                             onChange={(e) => setFormData({ ...formData, excerpt: e.target.value })}
@@ -590,8 +590,8 @@ export default function BlogManagementPage() {
                             {/* ── MEDIA TAB ── */}
                             {activeTab === 'media' && (
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div className="bg-slate-50 rounded-2xl p-6 border border-slate-100 space-y-4">
-                                        <h3 className="text-[11px] font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
+                                    <div className="bg-muted rounded-2xl p-6 border border-border space-y-4">
+                                        <h3 className="text-[11px] font-black text-foreground uppercase tracking-widest flex items-center gap-2">
                                             <ImageIcon className="h-4 w-4 text-blue-600" /> Cover Image
                                         </h3>
                                         <MediaUpload
@@ -602,8 +602,8 @@ export default function BlogManagementPage() {
                                             type="image"
                                         />
                                     </div>
-                                    <div className="bg-slate-50 rounded-2xl p-6 border border-slate-100 space-y-4">
-                                        <h3 className="text-[11px] font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
+                                    <div className="bg-muted rounded-2xl p-6 border border-border space-y-4">
+                                        <h3 className="text-[11px] font-black text-foreground uppercase tracking-widest flex items-center gap-2">
                                             <Video className="h-4 w-4 text-blue-600" /> Cover Video
                                         </h3>
                                         <MediaUpload
@@ -613,7 +613,7 @@ export default function BlogManagementPage() {
                                             accept="video/*"
                                             type="video"
                                         />
-                                        <p className="text-[9px] text-slate-400 font-medium italic">Paste a YouTube/Vimeo URL or upload an MP4. If both image and video are set, video takes priority.</p>
+                                        <p className="text-[9px] text-muted-foreground font-medium italic">Paste a YouTube/Vimeo URL or upload an MP4. If both image and video are set, video takes priority.</p>
                                     </div>
                                 </div>
                             )}
@@ -621,32 +621,32 @@ export default function BlogManagementPage() {
                             {/* ── SEO TAB ── */}
                             {activeTab === 'seo' && (
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    <div className="bg-slate-50 rounded-2xl p-6 border border-slate-100 space-y-5">
-                                        <h3 className="text-[11px] font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
+                                    <div className="bg-muted rounded-2xl p-6 border border-border space-y-5">
+                                        <h3 className="text-[11px] font-black text-foreground uppercase tracking-widest flex items-center gap-2">
                                             <Globe className="h-4 w-4 text-blue-600" /> SEO Metadata
                                         </h3>
                                         <div className="space-y-1.5">
-                                            <label className="text-[9px] font-black text-slate-500 uppercase tracking-[0.2em]">Meta Title (SERP Heading)</label>
+                                            <label className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em]">Meta Title (SERP Heading)</label>
                                             <input
-                                                className="w-full bg-white border border-slate-200 rounded-xl p-3 text-[11px] font-bold text-slate-900 outline-none focus:ring-2 focus:ring-blue-100"
+                                                className="w-full bg-card border border-border rounded-xl p-3 text-[11px] font-bold text-foreground outline-none focus:ring-2 focus:ring-primary/20"
                                                 placeholder="SERP Title (50–60 chars)..."
                                                 value={formData.metaTitle}
                                                 onChange={(e) => setFormData({ ...formData, metaTitle: e.target.value })}
                                             />
-                                            <p className={`text-[9px] font-black ${formData.metaTitle.length >= 50 && formData.metaTitle.length <= 60 ? 'text-emerald-500' : 'text-slate-400'}`}>
+                                            <p className={`text-[9px] font-black ${formData.metaTitle.length >= 50 && formData.metaTitle.length <= 60 ? 'text-emerald-500' : 'text-muted-foreground'}`}>
                                                 {formData.metaTitle.length} / 60
                                             </p>
                                         </div>
                                         <div className="space-y-1.5">
-                                            <label className="text-[9px] font-black text-slate-500 uppercase tracking-[0.2em]">Meta Description (SERP Snippet)</label>
+                                            <label className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.2em]">Meta Description (SERP Snippet)</label>
                                             <textarea
                                                 rows={4}
-                                                className="w-full bg-white border border-slate-200 rounded-xl p-3 text-[11px] font-medium text-slate-600 outline-none focus:ring-2 focus:ring-blue-100 resize-none"
+                                                className="w-full bg-card border border-border rounded-xl p-3 text-[11px] font-medium text-muted-foreground outline-none focus:ring-2 focus:ring-primary/20 resize-none"
                                                 placeholder="SERP description (120–160 chars)..."
                                                 value={formData.metaDesc}
                                                 onChange={(e) => setFormData({ ...formData, metaDesc: e.target.value })}
                                             />
-                                            <p className={`text-[9px] font-black ${formData.metaDesc.length >= 120 && formData.metaDesc.length <= 160 ? 'text-emerald-500' : 'text-slate-400'}`}>
+                                            <p className={`text-[9px] font-black ${formData.metaDesc.length >= 120 && formData.metaDesc.length <= 160 ? 'text-emerald-500' : 'text-muted-foreground'}`}>
                                                 {formData.metaDesc.length} / 160
                                             </p>
                                         </div>
@@ -654,10 +654,10 @@ export default function BlogManagementPage() {
                                     <div className="space-y-4">
                                         <div className={`rounded-2xl p-6 border ${seoScore > 70 ? 'bg-emerald-50 border-emerald-100' : seoScore > 40 ? 'bg-amber-50 border-amber-100' : 'bg-rose-50 border-rose-100'}`}>
                                             <div className="flex items-center justify-between mb-4">
-                                                <h3 className="text-[11px] font-black text-slate-900 uppercase tracking-widest">SEO Score</h3>
+                                                <h3 className="text-[11px] font-black text-foreground uppercase tracking-widest">SEO Score</h3>
                                                 <span className={`text-3xl font-black ${seoColor}`}>{seoScore}%</span>
                                             </div>
-                                            <div className="w-full h-2 bg-white/60 rounded-full overflow-hidden mb-5">
+                                            <div className="w-full h-2 bg-card/60 rounded-full overflow-hidden mb-5">
                                                 <div className={`h-full ${seoBg} transition-all duration-700`} style={{ width: `${seoScore}%` }} />
                                             </div>
                                             <div className="space-y-2.5">
@@ -674,22 +674,22 @@ export default function BlogManagementPage() {
                             )}
 
                             {/* ── Actions ── */}
-                            <div className="flex items-center justify-between pt-6 border-t border-slate-100">
+                            <div className="flex items-center justify-between pt-6 border-t border-border">
                                 <div className="flex items-center gap-3">
-                                    <span className="text-[10px] font-black text-slate-400 uppercase">Visibility:</span>
+                                    <span className="text-[10px] font-black text-muted-foreground uppercase">Visibility:</span>
                                     <button
                                         type="button"
                                         onClick={() => setFormData({ ...formData, published: !formData.published })}
-                                        className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all border ${formData.published ? 'bg-emerald-50 text-emerald-600 border-emerald-200' : 'bg-slate-100 text-slate-500 border-slate-200'}`}
+                                        className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all border ${formData.published ? 'bg-emerald-50 text-emerald-600 border-emerald-200' : 'bg-muted text-muted-foreground border-border'}`}
                                     >
                                         <div className={`w-8 h-4 rounded-full transition-all p-0.5 ${formData.published ? 'bg-emerald-500' : 'bg-slate-300'}`}>
-                                            <div className={`h-3 w-3 bg-white rounded-full transition-all ${formData.published ? 'translate-x-4' : 'translate-x-0'}`} />
+                                            <div className={`h-3 w-3 bg-card rounded-full transition-all ${formData.published ? 'translate-x-4' : 'translate-x-0'}`} />
                                         </div>
                                         {formData.published ? 'Published' : 'Draft'}
                                     </button>
                                 </div>
                                 <div className="flex gap-3">
-                                    <button type="button" onClick={() => setShowModal(false)} className="px-6 py-3 rounded-xl bg-slate-100 text-slate-500 font-bold text-xs uppercase tracking-widest hover:bg-slate-200 transition-all">
+                                    <button type="button" onClick={() => setShowModal(false)} className="px-6 py-3 rounded-xl bg-muted text-muted-foreground font-bold text-xs uppercase tracking-widest hover:bg-slate-200 transition-all">
                                         Cancel
                                     </button>
                                     <button
@@ -713,7 +713,7 @@ export default function BlogManagementPage() {
 function SeoCheck({ label, passed }: { label: string; passed: boolean }) {
     return (
         <div className="flex items-center justify-between">
-            <span className="text-[10px] font-bold text-slate-600 uppercase tracking-tight">{label}</span>
+            <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-tight">{label}</span>
             {passed ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 flex-shrink-0" /> : <AlertCircle className="h-3.5 w-3.5 text-slate-300 flex-shrink-0" />}
         </div>
     )

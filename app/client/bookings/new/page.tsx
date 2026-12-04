@@ -180,7 +180,7 @@ export default function NewBookingPage() {
                 ))}
             </div>
 
-            <div className="glass-panel rounded-[3rem] p-10 md:p-16 relative overflow-hidden bg-white border border-slate-100 shadow-3xl">
+            <div className="glass-panel rounded-[3rem] p-10 md:p-16 relative overflow-hidden bg-card border border-border shadow-3xl">
                 <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-primary to-indigo-600"></div>
 
                 {step === 1 && (
@@ -208,7 +208,7 @@ export default function NewBookingPage() {
                         </div>
 
                         <div className="flex items-center justify-between pt-10 border-t border-border/50">
-                            <button onClick={() => router.push('/client/bookings')} className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 hover:text-slate-900 transition-all flex items-center gap-2">
+                            <button onClick={() => router.push('/client/bookings')} className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground hover:text-foreground transition-all flex items-center gap-2">
                                 <ChevronLeft /> BACK
                             </button>
                             <button onClick={() => setStep(2)} disabled={!formData.serviceId} className="bg-primary text-white rounded-2xl px-12 py-5 text-[10px] font-black uppercase tracking-[0.3em] shadow-3xl flex items-center gap-4 hover:bg-foreground hover:text-white transition-all group disabled:opacity-40">
@@ -224,14 +224,14 @@ export default function NewBookingPage() {
                             <div className="space-y-3">
                                 <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-2">Delivery Method</label>
                                 <div className="grid grid-cols-2 gap-4">
-                                    <button onClick={() => setFormData({...formData, appearanceType: 'REMOTE'})} className={`py-5 rounded-2xl border transition-all text-[9px] font-black uppercase tracking-widest ${formData.appearanceType === 'REMOTE' ? 'bg-indigo-600 text-white border-indigo-600 shadow-xl' : 'bg-muted/50 border-gray-100'}`}>Remote Access</button>
-                                    <button onClick={() => setFormData({...formData, appearanceType: 'IN_PERSON'})} className={`py-5 rounded-2xl border transition-all text-[9px] font-black uppercase tracking-widest ${formData.appearanceType === 'IN_PERSON' ? 'bg-indigo-600 text-white border-indigo-600 shadow-xl' : 'bg-muted/50 border-gray-100'}`}>In-Person Presence</button>
+                                    <button onClick={() => setFormData({...formData, appearanceType: 'REMOTE'})} className={`py-5 rounded-2xl border transition-all text-[9px] font-black uppercase tracking-widest ${formData.appearanceType === 'REMOTE' ? 'bg-indigo-600 text-white border-indigo-600 shadow-xl' : 'bg-muted/50 border-border'}`}>Remote Access</button>
+                                    <button onClick={() => setFormData({...formData, appearanceType: 'IN_PERSON'})} className={`py-5 rounded-2xl border transition-all text-[9px] font-black uppercase tracking-widest ${formData.appearanceType === 'IN_PERSON' ? 'bg-indigo-600 text-white border-indigo-600 shadow-xl' : 'bg-muted/50 border-border'}`}>In-Person Presence</button>
                                 </div>
                             </div>
                             <div className="space-y-3">
                                 <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-2">Scheduling Date</label>
                                 <div className="relative group">
-                                    <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 group-focus-within:text-primary transition-colors pointer-events-none" />
+                                    <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors pointer-events-none" />
                                     <input type="date" className="luxury-input h-14 pl-12" value={formData.bookingDate} onChange={(e) => setFormData({ ...formData, bookingDate: e.target.value })} />
                                 </div>
                             </div>
@@ -241,21 +241,21 @@ export default function NewBookingPage() {
                             <div className="space-y-3">
                                 <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-2">Booking Start Time</label>
                                 <div className="relative group">
-                                    <Clock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 group-focus-within:text-primary transition-colors pointer-events-none" />
+                                    <Clock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors pointer-events-none" />
                                     <input type="time" className="luxury-input h-14 pl-12" value={formData.bookingTime} onChange={(e) => setFormData({ ...formData, bookingTime: e.target.value })} />
                                 </div>
                             </div>
                             <div className="space-y-3">
                                 <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-2">Venue / Address Logistics</label>
                                 <div className="relative group">
-                                    <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 group-focus-within:text-primary transition-colors pointer-events-none" />
+                                    <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors pointer-events-none" />
                                     <input className="luxury-input h-14 pl-12" placeholder="STREET ADDRESS OR ZOOM/WEBEX LINK" value={formData.location} onChange={(e) => setFormData({ ...formData, location: e.target.value })} />
                                 </div>
                             </div>
                         </div>
 
                         <div className="flex items-center justify-between pt-10 border-t border-border/50">
-                            <button onClick={() => setStep(1)} className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 hover:text-slate-900 transition-all flex items-center gap-2">
+                            <button onClick={() => setStep(1)} className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground hover:text-foreground transition-all flex items-center gap-2">
                                 <ChevronLeft /> BACK
                             </button>
                             <button onClick={() => setStep(3)} disabled={!formData.bookingDate || !formData.appearanceType} className="bg-primary text-white rounded-2xl px-12 py-5 text-[10px] font-black uppercase tracking-[0.3em] shadow-3xl flex items-center gap-4 hover:bg-foreground transition-all disabled:opacity-40">
@@ -271,7 +271,7 @@ export default function NewBookingPage() {
                             <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-2">Add-on Enhancements</label>
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                                 {activeAddOnOptions.filter(o => o.value !== 'CART_SERVICES').map(option => (
-                                    <label key={option.value} className={`flex items-center gap-4 p-6 rounded-2xl border transition-all cursor-pointer ${formData.selectedAddOns.includes(option.value) ? 'bg-primary/5 border-primary shadow-inner' : 'bg-muted/50 border-gray-100'}`}>
+                                    <label key={option.value} className={`flex items-center gap-4 p-6 rounded-2xl border transition-all cursor-pointer ${formData.selectedAddOns.includes(option.value) ? 'bg-primary/5 border-primary shadow-inner' : 'bg-muted/50 border-border'}`}>
                                         <input type="checkbox" className="h-5 w-5 accent-primary rounded-lg" checked={formData.selectedAddOns.includes(option.value)} onChange={() => toggleAddOnOption(option.value)} />
                                         <span className="text-[10px] font-black uppercase tracking-widest text-foreground">{option.label}</span>
                                     </label>
@@ -279,8 +279,8 @@ export default function NewBookingPage() {
                                 
                                 {/* Requirement 11: Distinct CART Services Option */}
                                 {activeAddOnOptions.find(o => o.value === 'CART_SERVICES') && (
-                                    <label className={`flex items-center gap-4 p-6 rounded-2xl border transition-all cursor-pointer ${formData.selectedAddOns.includes('CART_SERVICES') ? 'bg-indigo-50 border-indigo-500 shadow-inner' : 'bg-muted/50 border-gray-100'}`}>
-                                        <div className="h-10 w-10 rounded-xl bg-white border border-indigo-100 flex items-center justify-center text-indigo-600 shadow-sm">
+                                    <label className={`flex items-center gap-4 p-6 rounded-2xl border transition-all cursor-pointer ${formData.selectedAddOns.includes('CART_SERVICES') ? 'bg-indigo-50 border-indigo-500 shadow-inner' : 'bg-muted/50 border-border'}`}>
+                                        <div className="h-10 w-10 rounded-xl bg-card border border-indigo-100 flex items-center justify-center text-indigo-600 shadow-sm">
                                             <MessageSquare className="h-5 w-5" />
                                         </div>
                                         <div className="flex-1">
@@ -294,7 +294,7 @@ export default function NewBookingPage() {
                                 )}
 
                                 {/* Expedite Manual Toggle */}
-                                <label className={`flex items-center gap-4 p-6 rounded-2xl border transition-all cursor-pointer ${isExpediteChecked ? 'bg-emerald-50 border-emerald-500 shadow-inner' : 'bg-muted/50 border-gray-100'}`}>
+                                <label className={`flex items-center gap-4 p-6 rounded-2xl border transition-all cursor-pointer ${isExpediteChecked ? 'bg-emerald-50 border-emerald-500 shadow-inner' : 'bg-muted/50 border-border'}`}>
                                     <input type="checkbox" className="h-5 w-5 accent-emerald-600 rounded-lg" checked={isExpediteChecked} onChange={(e) => setIsExpediteChecked(e.target.checked)} />
                                     <span className="text-[10px] font-black uppercase tracking-widest text-foreground">Expedite Request</span>
                                 </label>
@@ -306,7 +306,7 @@ export default function NewBookingPage() {
                                 <label className="text-[10px] font-black text-emerald-700 uppercase tracking-widest flex items-center gap-2">
                                     <Zap className="h-3 w-3" /> Expedite Turnaround (Requirement 10)
                                 </label>
-                                <select className="luxury-input h-14 bg-white" value={formData.addOns.expedite} onChange={(e) => setFormData({ ...formData, addOns: { ...formData.addOns, expedite: e.target.value } })}>
+                                <select className="luxury-input h-14 bg-card" value={formData.addOns.expedite} onChange={(e) => setFormData({ ...formData, addOns: { ...formData.addOns, expedite: e.target.value } })}>
                                     <option value="">Select Turnaround (Requirement 10)</option>
                                     {displayExpediteOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
                                 </select>
@@ -320,7 +320,7 @@ export default function NewBookingPage() {
                         </div>
 
                         <div className="flex items-center justify-between pt-10 border-t border-border/50">
-                            <button onClick={() => setStep(2)} className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 hover:text-slate-900 transition-all flex items-center gap-2">
+                            <button onClick={() => setStep(2)} className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground hover:text-foreground transition-all flex items-center gap-2">
                                 <ChevronLeft /> BACK
                             </button>
                             <button onClick={() => handleSubmit()} disabled={loading} className="bg-foreground text-white rounded-2xl px-12 py-5 text-[10px] font-black uppercase tracking-[0.3em] shadow-3xl flex items-center gap-4 hover:bg-primary transition-all disabled:opacity-40">
@@ -335,10 +335,10 @@ export default function NewBookingPage() {
                        <div className="h-24 w-24 bg-emerald-500/10 rounded-[2rem] flex items-center justify-center mx-auto mb-8 shadow-inner">
                            <CheckCircle className="h-10 w-10 text-emerald-500" />
                        </div>
-                       <h3 className="text-4xl font-black text-slate-900 uppercase tracking-tighter mb-4 italic">Request Successful</h3>
-                       <p className="text-sm font-medium text-slate-500 max-w-sm mx-auto uppercase tracking-widest">Your booking request has been staged for concierge review. You will receive an operational confirmation shortly.</p>
+                       <h3 className="text-4xl font-black text-foreground uppercase tracking-tighter mb-4 italic">Request Successful</h3>
+                       <p className="text-sm font-medium text-muted-foreground max-w-sm mx-auto uppercase tracking-widest">Your booking request has been staged for concierge review. You will receive an operational confirmation shortly.</p>
                        <div className="mt-12 flex justify-center gap-4">
-                           <button onClick={() => router.push('/client/bookings')} className="px-8 py-4 bg-muted rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-600 hover:bg-slate-200 transition-all">View Active Jobs</button>
+                           <button onClick={() => router.push('/client/bookings')} className="px-8 py-4 bg-muted rounded-xl text-[10px] font-black uppercase tracking-widest text-muted-foreground hover:bg-slate-200 transition-all">View Active Jobs</button>
                            <button onClick={() => window.location.reload()} className="px-8 py-4 bg-primary text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-xl shadow-primary/20 hover:scale-105 transition-all">New Request</button>
                        </div>
                    </div>

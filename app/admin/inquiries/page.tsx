@@ -23,6 +23,21 @@ interface Inquiry {
     createdAt: string
 }
 
+function statusBadgeClass(status: string) {
+    switch (status) {
+        case 'NEW':
+            return 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30'
+        case 'READ':
+            return 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30'
+        case 'RESPONDED':
+            return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+        case 'ARCHIVED':
+            return 'bg-muted text-muted-foreground border border-border'
+        default:
+            return 'bg-muted text-muted-foreground border border-border'
+    }
+}
+
 export default function AdminInquiriesPage() {
     const [inquiries, setInquiries] = useState<Inquiry[]>([])
     const [loading, setLoading] = useState(true)
@@ -88,38 +103,47 @@ export default function AdminInquiriesPage() {
                 </p>
             </header>
 
-            <section className="grid gap-4 md:grid-cols-3">
-                <div className="flex items-center gap-3 rounded-2xl border border-border p-4 bg-card">
-                    <Mail className="h-5 w-5 text-primary" />
+            <section className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:flex lg:items-center">
+                <div className="flex items-center gap-3 rounded-2xl border border-border p-4 bg-card min-w-[180px]">
+                    <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                        <Mail className="h-5 w-5 text-primary" />
+                    </div>
                     <div>
                         <p className="text-[10px] uppercase tracking-[0.4em] text-muted-foreground">Total</p>
-                        <p className="text-2xl font-black">{inquiries.length}</p>
+                        <p className="text-2xl font-black text-foreground">{inquiries.length}</p>
                     </div>
                 </div>
-                <div className="flex items-center gap-3 rounded-2xl border border-border p-4 bg-card">
-                    <Inbox className="h-5 w-5 text-muted-foreground" />
+                <div className="flex items-center gap-3 rounded-2xl border border-border p-4 bg-card min-w-[180px]">
+                    <div className="h-10 w-10 rounded-xl bg-amber-500/15 flex items-center justify-center shrink-0">
+                        <Inbox className="h-5 w-5 text-amber-600 dark:text-amber-300" />
+                    </div>
                     <div>
                         <p className="text-[10px] uppercase tracking-[0.4em] text-muted-foreground">New</p>
-                        <p className="text-2xl font-black">{newCount}</p>
+                        <p className="text-2xl font-black text-foreground">{newCount}</p>
                     </div>
                 </div>
-                <div className="flex items-center gap-2">
-                    <select
-                        value={statusFilter}
-                        onChange={(e) => setStatusFilter(e.target.value)}
-                        className="rounded-2xl border border-border bg-background px-3 py-2 text-[10px] font-black uppercase tracking-[0.3em] outline-none w-full"
-                    >
-                        <option value="">All statuses</option>
-                        {Object.entries(STATUS_LABELS).map(([value, label]) => (
-                            <option key={value} value={value}>{label}</option>
-                        ))}
-                    </select>
+                </div>
+                <div className="flex items-center lg:justify-end">
+                    <label className="relative w-full lg:w-[220px]">
+                        <span className="sr-only">Filter by status</span>
+                        <select
+                            value={statusFilter}
+                            onChange={(e) => setStatusFilter(e.target.value)}
+                            className="portal-select !py-3 !text-[11px] !font-semibold !tracking-wide"
+                        >
+                            <option value="">All statuses</option>
+                            {Object.entries(STATUS_LABELS).map(([value, label]) => (
+                                <option key={value} value={value}>{label}</option>
+                            ))}
+                        </select>
+                    </label>
                 </div>
             </section>
 
-            <section className="glass-panel rounded-[2.5rem] p-6 border border-border space-y-4">
+            <section className="rounded-[2.5rem] p-6 border border-border bg-card space-y-4">
                 {error && (
-                    <div className="px-4 py-3 rounded-2xl text-[10px] font-black uppercase tracking-[0.3em] bg-rose-50 border border-rose-100 text-rose-700">
+                    <div className="px-4 py-3 rounded-2xl text-[10px] font-black uppercase tracking-[0.3em] bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300">
                         {error}
                     </div>
                 )}
@@ -135,44 +159,53 @@ export default function AdminInquiriesPage() {
                 ) : (
                     <div className="grid gap-4">
                         {visibleInquiries.map((inquiry) => (
-                            <div key={inquiry.id} className="flex flex-col gap-4 bg-card border border-border rounded-2xl p-5">
+                            <div key={inquiry.id} className="flex flex-col gap-4 bg-background/60 dark:bg-background/40 border border-border rounded-2xl p-5">
                                 <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-3">
                                     <div>
                                         <p className="text-sm font-black text-foreground uppercase tracking-tight">
                                             {inquiry.firstName} {inquiry.lastName || ''}
                                         </p>
                                         <div className="mt-1 flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
-                                            <a href={`mailto:${inquiry.email}`} className="flex items-center gap-1 hover:underline">
-                                                <Mail className="h-3.5 w-3.5" /> {inquiry.email}
+                                            <a href={`mailto:${inquiry.email}`} className="flex items-center gap-1 hover:text-primary hover:underline">
+                                                <Mail className="h-3.5 w-3.5 text-primary/80" /> {inquiry.email}
                                             </a>
                                             {inquiry.phone && (
-                                                <a href={`tel:${inquiry.phone}`} className="flex items-center gap-1 hover:underline">
-                                                    <Phone className="h-3.5 w-3.5" /> {inquiry.phone}
+                                                <a href={`tel:${inquiry.phone}`} className="flex items-center gap-1 hover:text-primary hover:underline">
+                                                    <Phone className="h-3.5 w-3.5 text-primary/80" /> {inquiry.phone}
                                                 </a>
                                             )}
                                             <span>{format(new Date(inquiry.createdAt), 'MMM dd, yyyy h:mm a')}</span>
                                             {inquiry.source && <span>via {inquiry.source}</span>}
                                         </div>
                                     </div>
-                                    <span className={`shrink-0 text-[9px] font-black uppercase tracking-[0.3em] px-3 py-1.5 rounded-full ${inquiry.status === 'NEW' ? 'bg-amber-50 text-amber-700 border border-amber-100' : 'bg-muted/40 text-muted-foreground'}`}>
+                                    <span className={`shrink-0 text-[9px] font-black uppercase tracking-[0.3em] px-3 py-1.5 rounded-full ${statusBadgeClass(inquiry.status)}`}>
                                         {STATUS_LABELS[inquiry.status] || inquiry.status}
                                     </span>
                                 </div>
-                                <p className="text-sm text-foreground/80 leading-relaxed whitespace-pre-wrap">{inquiry.message}</p>
+                                <p className="text-sm text-foreground/90 leading-relaxed whitespace-pre-wrap">{inquiry.message}</p>
                                 <div className="flex flex-wrap gap-2">
                                     {inquiry.status !== 'READ' && (
-                                        <button onClick={() => updateStatus(inquiry.id, 'READ')} className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.3em] px-3 py-2 rounded-xl border border-border hover:bg-muted/40">
-                                            <CheckCircle2 className="h-3.5 w-3.5" /> Mark Read
+                                        <button
+                                            onClick={() => updateStatus(inquiry.id, 'READ')}
+                                            className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.3em] px-3 py-2 rounded-xl border border-border text-foreground hover:bg-muted"
+                                        >
+                                            <CheckCircle2 className="h-3.5 w-3.5 text-sky-500" /> Mark Read
                                         </button>
                                     )}
                                     {inquiry.status !== 'RESPONDED' && (
-                                        <button onClick={() => updateStatus(inquiry.id, 'RESPONDED')} className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.3em] px-3 py-2 rounded-xl border border-border hover:bg-muted/40">
-                                            <CheckCircle2 className="h-3.5 w-3.5" /> Mark Responded
+                                        <button
+                                            onClick={() => updateStatus(inquiry.id, 'RESPONDED')}
+                                            className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.3em] px-3 py-2 rounded-xl border border-border text-foreground hover:bg-muted"
+                                        >
+                                            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" /> Mark Responded
                                         </button>
                                     )}
                                     {inquiry.status !== 'ARCHIVED' && (
-                                        <button onClick={() => updateStatus(inquiry.id, 'ARCHIVED')} className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.3em] px-3 py-2 rounded-xl border border-border hover:bg-muted/40">
-                                            <Archive className="h-3.5 w-3.5" /> Archive
+                                        <button
+                                            onClick={() => updateStatus(inquiry.id, 'ARCHIVED')}
+                                            className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.3em] px-3 py-2 rounded-xl border border-border text-foreground hover:bg-muted"
+                                        >
+                                            <Archive className="h-3.5 w-3.5 text-muted-foreground" /> Archive
                                         </button>
                                     )}
                                 </div>

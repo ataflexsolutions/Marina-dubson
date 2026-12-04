@@ -189,7 +189,7 @@ export default function InvoicesPage() {
     const statusConfig: Record<string, { label: string; color: string; icon: any }> = {
         PAID: { label: 'Paid', color: 'bg-emerald-100 text-emerald-700 border-emerald-200', icon: CheckCircle },
         SENT: { label: 'Billed/Invoiced — Awaiting Payment', color: 'bg-amber-100 text-amber-700 border-amber-200', icon: Clock },
-        DRAFT: { label: 'Draft', color: 'bg-slate-100 text-slate-600 border-slate-200', icon: FileText },
+        DRAFT: { label: 'Draft', color: 'bg-muted text-muted-foreground border-border', icon: FileText },
         OVERDUE: { label: 'Overdue', color: 'bg-red-100 text-red-700 border-red-200', icon: AlertCircle },
     }
 
@@ -199,21 +199,21 @@ export default function InvoicesPage() {
             <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-6">
                 <div className="space-y-1 sm:space-y-2">
                     <h1 className="text-xl sm:text-2xl font-black text-foreground tracking-tight uppercase leading-none">
-                        Revenue <span className="brand-gradient italic">Intelligence</span>
+                        Revenue <span className="brand-gradient">Intelligence</span>
                     </h1>
                     <p className="text-muted-foreground font-black uppercase text-[8px] sm:text-[9px] tracking-[0.2em] sm:tracking-[0.3em]">Operational readout of the MD Global billing matrix.</p>
                 </div>
-                <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-center gap-3">
                     <div className="flex bg-muted/50 p-1 rounded-2xl border border-border">
                         <button
                             onClick={() => { setActiveSection('CLIENT'); setFilter('ALL') }}
-                            className={`px-6 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all active:scale-95 ${activeSection === 'CLIENT' ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20' : 'text-muted-foreground hover:text-foreground'}`}
+                            className={`px-5 py-2 rounded-xl text-[10px] font-semibold uppercase tracking-wide transition-all active:scale-95 ${activeSection === 'CLIENT' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
                         >
                             Client Matrix
                         </button>
                         <button
                             onClick={() => { setActiveSection('REPORTER'); setFilter('ALL') }}
-                            className={`px-6 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all active:scale-95 ${activeSection === 'REPORTER' ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20' : 'text-muted-foreground hover:text-foreground'}`}
+                            className={`px-5 py-2 rounded-xl text-[10px] font-semibold uppercase tracking-wide transition-all active:scale-95 ${activeSection === 'REPORTER' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
                         >
                             Reporter Matrix
                         </button>
@@ -281,12 +281,17 @@ export default function InvoicesPage() {
                                 <button
                                     key={s}
                                     onClick={() => setFilter(s)}
-                                    className={`px-4 sm:px-6 py-2 rounded-xl text-[8px] sm:text-[9px] font-black uppercase tracking-widest whitespace-nowrap transition-all active:scale-95 ${filter === s
-                                        ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/20'
+                                    className={`px-4 sm:px-5 py-2 rounded-xl text-[9px] sm:text-[10px] font-semibold uppercase tracking-wide whitespace-nowrap transition-all active:scale-95 ${filter === s
+                                        ? 'bg-primary text-primary-foreground'
                                         : 'text-muted-foreground hover:text-foreground'
                                         }`}
                                 >
-                                    {s === 'ALL' ? 'Total Yield' : (activeSection === 'CLIENT' ? statusConfig[s]?.label : s) || s}
+                                    {s === 'ALL' ? 'All' : (activeSection === 'CLIENT' ? ({
+                                        SENT: 'Sent',
+                                        PAID: 'Paid',
+                                        OVERDUE: 'Overdue',
+                                        DRAFT: 'Draft',
+                                    } as any)[s] : s) || s}
                                 </button>
                             ))}
                         </div>

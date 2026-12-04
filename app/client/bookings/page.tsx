@@ -229,7 +229,7 @@ export default function ClientBookingsPage() {
                                     </div>
 
                                     <div className={`px-6 py-2.5 rounded-2xl text-[10px] font-black uppercase tracking-widest border ${b.bookingStatus === 'CONFIRMED' ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' :
-                                        b.bookingStatus === 'CANCELLED' ? 'bg-gray-100 text-gray-500 border-gray-200' :
+                                        b.bookingStatus === 'CANCELLED' ? 'bg-gray-100 text-muted-foreground border-border' :
                                             'bg-primary/10 text-primary border-primary/20'
                                         }`}>
                                         {b.bookingStatus}

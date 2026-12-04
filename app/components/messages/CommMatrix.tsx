@@ -563,7 +563,7 @@ export default function TacticalCommMatrix() {
                                 {conversations.map(c => (
                                     <button key={c.id} onClick={() => activateConversation(c.id, c)} className={`w-full p-4 rounded-2xl text-left transition-all flex items-start gap-3 ${activeChat === c.id ? 'bg-primary shadow-lg shadow-primary/20' : 'hover:bg-muted'}`}>
                                         <div className="relative flex-shrink-0">
-                                            <div className={`h-9 w-9 rounded-xl flex items-center justify-center text-sm font-black shadow-md ${activeChat === c.id ? 'bg-white/20 text-white' : 'bg-primary/10 text-primary'}`}>{c.name.split(' ').slice(0, 2).map((n: string) => n[0]).join('')}</div>
+                                            <div className={`h-9 w-9 rounded-xl flex items-center justify-center text-sm font-black shadow-md ${activeChat === c.id ? 'bg-card/20 text-white' : 'bg-primary/10 text-primary'}`}>{c.name.split(' ').slice(0, 2).map((n: string) => n[0]).join('')}</div>
                                             <div className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-background ${c.isTemp ? 'bg-amber-400' : 'bg-emerald-500'}`} />
                                         </div>
                                         <div className="flex-1 min-w-0">

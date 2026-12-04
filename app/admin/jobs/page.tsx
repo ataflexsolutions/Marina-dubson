@@ -350,22 +350,22 @@ export default function AdministrativeJobNexus() {
     ]
 
     return (
-        <div className="max-w-7xl mx-auto px-6 py-10 space-y-10 pb-24 animate-in fade-in duration-500 font-poppins bg-slate-50 min-h-screen">
+        <div className="max-w-7xl mx-auto px-6 py-10 space-y-10 pb-24 animate-in fade-in duration-500 font-poppins bg-muted min-h-screen">
             {/* Header */}
             <div className="flex flex-col sm:row sm:items-center justify-between gap-6">
                 <div>
-                    <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-3">
+                    <h1 className="text-3xl font-extrabold text-foreground tracking-tight flex items-center gap-3">
                         Job Inventory
                     </h1>
-                    <p className="text-sm font-semibold text-slate-500 uppercase tracking-widest mt-1">Assignment Lifecycle & Resource Management</p>
+                    <p className="text-sm font-semibold text-muted-foreground uppercase tracking-widest mt-1">Assignment Lifecycle & Resource Management</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-4">
                     <div className="relative group w-full sm:w-64">
-                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <input
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-10 pr-4 py-3 rounded-xl bg-white border border-slate-200 text-sm font-medium outline-none focus:ring-4 focus:ring-blue-100 transition-all text-slate-800 shadow-sm"
+                            className="w-full pl-10 pr-4 py-3 rounded-xl bg-card border border-border text-sm font-medium outline-none focus:ring-4 focus:ring-primary/20 transition-all text-foreground shadow-sm"
                             placeholder="Search by ID or type..."
                         />
                     </div>
@@ -387,7 +387,7 @@ export default function AdministrativeJobNexus() {
             {/* Stats */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 <JobStat label="Total Jobs" value={bookings.length.toString()} trend="Global Pool" icon={<Briefcase />} color="text-blue-600" />
-                <JobStat label="Unassigned" value={bookings.filter(b => !b.reporterId).length.toString()} trend="Pending Reporter" icon={<Users />} color="text-slate-400" />
+                <JobStat label="Unassigned" value={bookings.filter(b => !b.reporterId).length.toString()} trend="Pending Reporter" icon={<Users />} color="text-muted-foreground" />
                 <JobStat label="Active Jobs" value={bookings.filter(b => b.bookingStatus === 'ACCEPTED' || b.bookingStatus === 'CONFIRMED').length.toString()} trend="Daily Ops" icon={<Clock />} color="text-blue-600" />
                 <JobStat label="Market Live" value={bookings.filter(b => b.isMarketplace).length.toString()} trend="Pending Claims" icon={<TrendingUp />} color="text-emerald-600" />
             </div>
@@ -398,14 +398,14 @@ export default function AdministrativeJobNexus() {
                     const sectorBookings = filteredBookings.filter(b => sector.status.includes(b.bookingStatus))
                     return (
                         <div key={idx} className="space-y-6">
-                            <div className={`flex items-center justify-between p-4 rounded-xl border-l-4 ${sector.colorClass} shadow-sm bg-white`}>
+                            <div className={`flex items-center justify-between p-4 rounded-xl border-l-4 ${sector.colorClass} shadow-sm bg-card`}>
                                 <span className="text-xs font-bold uppercase tracking-widest">{sector.title}</span>
                                 <span className="text-xs font-extrabold">{sectorBookings.length}</span>
                             </div>
                             <div className="space-y-4">
                                 {sectorBookings.length === 0 ? (
-                                    <div className="py-12 text-center bg-white rounded-2xl border-2 border-dashed border-slate-200">
-                                        <p className="text-xs font-bold text-slate-400 uppercase">No jobs here</p>
+                                    <div className="py-12 text-center bg-card rounded-2xl border-2 border-dashed border-border">
+                                        <p className="text-xs font-bold text-muted-foreground uppercase">No jobs here</p>
                                     </div>
                                 ) : (
                                     sectorBookings.map(job => (
@@ -432,29 +432,29 @@ export default function AdministrativeJobNexus() {
             {showClaimsModal && (
                 <div className="fixed inset-0 z-[250] flex items-center justify-center p-4">
                     <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setShowClaimsModal(false)} />
-                    <div className="relative w-full max-w-2xl bg-white rounded-3xl p-8 shadow-2xl flex flex-col max-h-[80vh]">
+                    <div className="relative w-full max-w-2xl bg-card rounded-3xl p-8 shadow-2xl flex flex-col max-h-[80vh]">
                         <div className="flex items-center justify-between mb-8">
-                            <h2 className="text-2xl font-bold text-slate-900 uppercase">Marketplace Claims</h2>
-                            <button onClick={() => setShowClaimsModal(false)} className="p-2 rounded-xl bg-slate-100 text-slate-500"><X /></button>
+                            <h2 className="text-2xl font-bold text-foreground uppercase">Marketplace Claims</h2>
+                            <button onClick={() => setShowClaimsModal(false)} className="p-2 rounded-xl bg-muted text-muted-foreground"><X /></button>
                         </div>
                         <div className="flex-1 overflow-y-auto space-y-4 pr-2">
                             {selectedBookingClaims.length === 0 ? (
-                                <div className="py-12 text-center text-slate-400 font-bold uppercase text-xs tracking-widest">No claims received yet</div>
+                                <div className="py-12 text-center text-muted-foreground font-bold uppercase text-xs tracking-widest">No claims received yet</div>
                             ) : (
                                 selectedBookingClaims.map((claim) => (
-                                    <div key={claim.id} className="p-6 bg-slate-50 rounded-2xl border border-slate-200 flex items-center justify-between">
+                                    <div key={claim.id} className="p-6 bg-muted rounded-2xl border border-border flex items-center justify-between">
                                         <div className="flex items-center gap-4">
                                             <div className="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-sm">
                                                 {claim.reporter.firstName[0]}{claim.reporter.lastName[0]}
                                             </div>
                                             <div>
-                                                <p className="font-bold text-slate-900">{claim.reporter.firstName} {claim.reporter.lastName}</p>
+                                                <p className="font-bold text-foreground">{claim.reporter.firstName} {claim.reporter.lastName}</p>
                                                 <p className="text-xs font-bold text-blue-600 uppercase tracking-widest italic">Reporter Interested</p>
                                             </div>
                                         </div>
                                         {claim.status === 'PENDING' ? (
                                             <div className="flex gap-2">
-                                                <button onClick={() => declineClaim(claim.id)} className="px-4 py-2 rounded-lg bg-white border border-slate-200 text-red-600 text-[10px] font-bold uppercase tracking-widest hover:bg-red-50">Decline</button>
+                                                <button onClick={() => declineClaim(claim.id)} className="px-4 py-2 rounded-lg bg-card border border-border text-red-600 text-[10px] font-bold uppercase tracking-widest hover:bg-red-50">Decline</button>
                                                 <button onClick={() => acceptClaim(claim.id)} className="px-4 py-2 rounded-lg bg-blue-600 text-white text-[10px] font-bold uppercase tracking-widest hover:bg-blue-700">Accept</button>
                                             </div>
                                         ) : (
@@ -479,7 +479,7 @@ export default function AdministrativeJobNexus() {
 
 function JobOperationalCard({ job, onDelete, onEdit, onToggleMarket, isPublishing, onViewClaims, onAssignToSelf, isAssigning }: any) {
     return (
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all group relative overflow-hidden">
+        <div className="bg-card p-6 rounded-2xl border border-border shadow-sm hover:shadow-md transition-all group relative overflow-hidden">
             <div className="flex justify-between items-start mb-4">
                 <span className="text-[10px] font-bold text-blue-600 uppercase tracking-widest">{job.bookingNumber}</span>
                 <div className="flex gap-2 flex-wrap">
@@ -497,29 +497,29 @@ function JobOperationalCard({ job, onDelete, onEdit, onToggleMarket, isPublishin
                             {isAssigning ? 'Assigning…' : 'Assign Job to Myself'}
                         </button>
                     )}
-                    <button onClick={onEdit} className="p-1.5 rounded-lg bg-slate-100 text-slate-500 hover:text-blue-600 transition-colors">
+                    <button onClick={onEdit} className="p-1.5 rounded-lg bg-muted text-muted-foreground hover:text-blue-600 transition-colors">
                         <Edit3 className="h-4 w-4" />
                     </button>
-                    <button onClick={onDelete} className="p-1.5 rounded-lg bg-slate-100 text-slate-500 hover:text-red-600 transition-colors">
+                    <button onClick={onDelete} className="p-1.5 rounded-lg bg-muted text-muted-foreground hover:text-red-600 transition-colors">
                         <Trash2 className="h-4 w-4" />
                     </button>
                 </div>
             </div>
 
-            <h3 className="text-lg font-bold text-slate-900 uppercase tracking-tight mb-2">{job.proceedingType}</h3>
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide flex items-center gap-2 mb-6">
+            <h3 className="text-lg font-bold text-foreground uppercase tracking-tight mb-2">{job.proceedingType}</h3>
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-2 mb-6">
                 <Building2 className="h-3.5 w-3.5" />
                 {job.contact?.companyName || `${job.contact?.firstName} ${job.contact?.lastName}`}
             </p>
 
-            <div className="flex items-center justify-between pt-5 border-t border-slate-100">
+            <div className="flex items-center justify-between pt-5 border-t border-border">
                 <div>
                     {job.reporter ? (
                         <div className="flex items-center gap-2">
                             <div className="h-6 w-6 rounded-md bg-blue-100 flex items-center justify-center text-blue-600">
                                 <UserCheck className="h-3.5 w-3.5" />
                             </div>
-                            <span className="text-[11px] font-bold text-slate-700 uppercase">{job.reporter.firstName}</span>
+                            <span className="text-[11px] font-bold text-foreground uppercase">{job.reporter.firstName}</span>
                         </div>
                     ) : (
                         <span className="text-[11px] font-bold text-red-600 italic uppercase">Unassigned</span>
@@ -544,13 +544,13 @@ function JobOperationalCard({ job, onDelete, onEdit, onToggleMarket, isPublishin
 
 function JobStat({ label, value, trend, icon, color }: any) {
     return (
-        <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm group">
+        <div className="bg-card p-6 rounded-2xl border border-border shadow-sm group">
             <div className="flex items-center justify-between mb-2">
-                <p className="text-xs font-bold text-slate-500 uppercase tracking-widest">{label}</p>
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">{label}</p>
                 <div className={`${color} opacity-20 group-hover:opacity-100 transition-opacity`}>{icon}</div>
             </div>
-            <div className="text-3xl font-black text-slate-900">{value}</div>
-            <p className="text-[10px] font-bold text-slate-400 uppercase mt-1">{trend}</p>
+            <div className="text-3xl font-black text-foreground">{value}</div>
+            <p className="text-[10px] font-bold text-muted-foreground uppercase mt-1">{trend}</p>
         </div>
     )
 }
@@ -560,10 +560,10 @@ function JobModal({ title, onClose, onSubmit, saving, data, setData, contacts, s
     return (
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
             <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={onClose} />
-            <div className="relative w-full max-w-2xl bg-white rounded-3xl p-8 shadow-2xl overflow-y-auto max-h-[90vh]">
+            <div className="relative w-full max-w-2xl bg-card rounded-3xl p-8 shadow-2xl overflow-y-auto max-h-[90vh]">
                 <div className="flex items-center justify-between mb-8">
-                    <h2 className="text-2xl font-bold text-slate-900 uppercase">{title}</h2>
-                    <button onClick={onClose} className="p-2 rounded-xl bg-slate-100 text-slate-500"><X /></button>
+                    <h2 className="text-2xl font-bold text-foreground uppercase">{title}</h2>
+                    <button onClick={onClose} className="p-2 rounded-xl bg-muted text-muted-foreground"><X /></button>
                 </div>
                 <form onSubmit={onSubmit} className="space-y-6">
                     <div className="grid grid-cols-2 gap-6">
@@ -589,17 +589,17 @@ function JobModal({ title, onClose, onSubmit, saving, data, setData, contacts, s
                     </div>
                     <div className="grid grid-cols-2 gap-6">
                         <div className="relative group">
-                            <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 group-focus-within:text-blue-600 transition-colors pointer-events-none" />
+                            <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-blue-600 transition-colors pointer-events-none" />
                             <input type="date" className="luxury-input h-14 pl-12" value={data.bookingDate} onChange={e => setData({ ...data, bookingDate: e.target.value })} required />
                         </div>
                         <div className="relative group">
-                            <Clock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 group-focus-within:text-blue-600 transition-colors pointer-events-none" />
+                            <Clock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-blue-600 transition-colors pointer-events-none" />
                             <input type="time" className="luxury-input h-14 pl-12" value={data.bookingTime} onChange={e => setData({ ...data, bookingTime: e.target.value })} required />
                         </div>
                     </div>
                     <input className="luxury-input h-14" placeholder="Venue / Address" value={data.location} onChange={e => setData({ ...data, location: e.target.value })} />
                     <div className="flex gap-4 pt-4">
-                        <button type="button" onClick={onClose} className="flex-1 py-4 bg-slate-100 text-slate-500 font-bold uppercase rounded-xl">Cancel</button>
+                        <button type="button" onClick={onClose} className="flex-1 py-4 bg-muted text-muted-foreground font-bold uppercase rounded-xl">Cancel</button>
                         <button type="submit" disabled={saving} className="flex-1 py-4 bg-blue-600 text-white font-bold uppercase rounded-xl hover:bg-blue-700 disabled:opacity-50">
                             {saving ? 'Processing...' : 'Deploy Job'}
                         </button>
@@ -614,8 +614,8 @@ function EditModal({ title, onClose, onSubmit, saving, data, setData, reporters 
     return (
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
             <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={onClose} />
-            <div className="relative w-full max-w-lg bg-white rounded-3xl p-8 shadow-2xl">
-                <h2 className="text-2xl font-bold text-slate-900 uppercase mb-8">{title}</h2>
+            <div className="relative w-full max-w-lg bg-card rounded-3xl p-8 shadow-2xl">
+                <h2 className="text-2xl font-bold text-foreground uppercase mb-8">{title}</h2>
                 <form onSubmit={onSubmit} className="space-y-6">
                     <select className="luxury-input h-14" value={data.bookingStatus} onChange={e => setData({ ...data, bookingStatus: e.target.value })}>
                         <option value="SUBMITTED">SUBMITTED</option>
@@ -631,15 +631,15 @@ function EditModal({ title, onClose, onSubmit, saving, data, setData, reporters 
                     </select>
 
                     {data.reporterId && (
-                        <div className="grid grid-cols-2 gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                        <div className="grid grid-cols-2 gap-4 p-4 rounded-2xl bg-muted border border-border">
                             <div className="space-y-1">
-                                <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-1">Locked Page Rate (Payable)</label>
+                                <label className="text-[9px] font-black text-muted-foreground uppercase tracking-widest ml-1">Locked Page Rate (Payable)</label>
                                 <div className="relative">
-                                    <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-3 w-3 text-slate-400" />
+                                    <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
                                     <input
                                         type="number"
                                         step="0.01"
-                                        className="w-full pl-8 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-blue-100"
+                                        className="w-full pl-8 pr-4 py-2 bg-card border border-border rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-primary/20"
                                         value={data.lockedReporterPageRate || ''}
                                         onChange={e => setData({ ...data, lockedReporterPageRate: e.target.value })}
                                         placeholder="0.00"
@@ -647,13 +647,13 @@ function EditModal({ title, onClose, onSubmit, saving, data, setData, reporters 
                                 </div>
                             </div>
                             <div className="space-y-1">
-                                <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-1">Locked Appearance (Payable)</label>
+                                <label className="text-[9px] font-black text-muted-foreground uppercase tracking-widest ml-1">Locked Appearance (Payable)</label>
                                 <div className="relative">
-                                    <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-3 w-3 text-slate-400" />
+                                    <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-3 w-3 text-muted-foreground" />
                                     <input
                                         type="number"
                                         step="0.01"
-                                        className="w-full pl-8 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-blue-100"
+                                        className="w-full pl-8 pr-4 py-2 bg-card border border-border rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-primary/20"
                                         value={data.lockedReporterAppearanceFee || ''}
                                         onChange={e => setData({ ...data, lockedReporterAppearanceFee: e.target.value })}
                                         placeholder="0.00"
@@ -665,7 +665,7 @@ function EditModal({ title, onClose, onSubmit, saving, data, setData, reporters 
 
                     <textarea className="luxury-input min-h-[80px]" placeholder="Staff Notes" value={data.notes} onChange={e => setData({ ...data, notes: e.target.value })} />
                     <div className="flex gap-4 pt-4">
-                        <button type="button" onClick={onClose} className="flex-1 py-4 bg-slate-100 text-slate-500 font-bold uppercase rounded-xl">Cancel</button>
+                        <button type="button" onClick={onClose} className="flex-1 py-4 bg-muted text-muted-foreground font-bold uppercase rounded-xl">Cancel</button>
                         <button type="submit" disabled={saving} className="flex-1 py-4 bg-blue-600 text-white font-bold uppercase rounded-xl hover:bg-blue-700">
                             {saving ? 'Saving...' : 'Save Changes'}
                         </button>

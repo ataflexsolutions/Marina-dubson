@@ -106,7 +106,7 @@ export default function ComplianceAdminPage() {
             case 'PENDING':
                 return 'text-amber-400 bg-amber-500/10 border-amber-500/20'
             default:
-                return 'text-slate-400 bg-slate-500/10 border-slate-500/20'
+                return 'text-muted-foreground bg-slate-500/10 border-slate-500/20'
         }
     }
 
@@ -136,7 +136,7 @@ export default function ComplianceAdminPage() {
                             </div>
                             <div>
                                 <h1 className="text-3xl font-black uppercase tracking-tight">Compliance Center</h1>
-                                <p className="text-slate-500 text-sm">GDPR & NY SHIELD Act Management</p>
+                                <p className="text-muted-foreground text-sm">GDPR & NY SHIELD Act Management</p>
                             </div>
                         </div>
                     </div>
@@ -144,7 +144,7 @@ export default function ComplianceAdminPage() {
                         <Link
                             href="/privacy"
                             target="_blank"
-                            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/[0.05] border border-white/10 text-slate-300 hover:text-white hover:border-white/20 transition-all text-sm"
+                            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-card/[0.05] border border-white/10 text-slate-300 hover:text-white hover:border-white/20 transition-all text-sm"
                         >
                             <ExternalLink className="h-4 w-4" />
                             View Privacy Policy
@@ -167,7 +167,7 @@ export default function ComplianceAdminPage() {
                             <span className="text-emerald-400 font-bold text-sm uppercase">Compliance Status</span>
                         </div>
                         <p className="text-2xl font-black text-white">Active</p>
-                        <p className="text-slate-500 text-xs mt-1">NY SHIELD Act & GDPR</p>
+                        <p className="text-muted-foreground text-xs mt-1">NY SHIELD Act & GDPR</p>
                     </div>
                     <div className="p-6 rounded-2xl bg-amber-500/5 border border-amber-500/20">
                         <div className="flex items-center gap-3 mb-3">
@@ -175,7 +175,7 @@ export default function ComplianceAdminPage() {
                             <span className="text-amber-400 font-bold text-sm uppercase">Pending Requests</span>
                         </div>
                         <p className="text-2xl font-black text-white">{pendingRequests.length}</p>
-                        <p className="text-slate-500 text-xs mt-1">Data subject requests</p>
+                        <p className="text-muted-foreground text-xs mt-1">Data subject requests</p>
                     </div>
                     <div className="p-6 rounded-2xl bg-red-500/5 border border-red-500/20">
                         <div className="flex items-center gap-3 mb-3">
@@ -183,7 +183,7 @@ export default function ComplianceAdminPage() {
                             <span className="text-red-400 font-bold text-sm uppercase">Open Incidents</span>
                         </div>
                         <p className="text-2xl font-black text-white">{openIncidents.length}</p>
-                        <p className="text-slate-500 text-xs mt-1">Security incidents</p>
+                        <p className="text-muted-foreground text-xs mt-1">Security incidents</p>
                     </div>
                     <div className="p-6 rounded-2xl bg-blue-500/5 border border-blue-500/20">
                         <div className="flex items-center gap-3 mb-3">
@@ -191,7 +191,7 @@ export default function ComplianceAdminPage() {
                             <span className="text-blue-400 font-bold text-sm uppercase">Data Retention</span>
                         </div>
                         <p className="text-2xl font-black text-white">{retentionPolicies.length}</p>
-                        <p className="text-slate-500 text-xs mt-1">Active policies</p>
+                        <p className="text-muted-foreground text-xs mt-1">Active policies</p>
                     </div>
                 </div>
 
@@ -210,7 +210,7 @@ export default function ComplianceAdminPage() {
                             className={`inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-medium transition-all ${
                                 activeTab === tab.id
                                     ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-400'
-                                    : 'bg-white/[0.02] border border-white/10 text-slate-400 hover:text-white hover:border-white/20'
+                                    : 'bg-card/[0.02] border border-white/10 text-muted-foreground hover:text-white hover:border-white/20'
                             }`}
                         >
                             <tab.icon className="h-4 w-4" />
@@ -230,7 +230,7 @@ export default function ComplianceAdminPage() {
                         {activeTab === 'OVERVIEW' && (
                             <div className="space-y-6">
                                 <div className="grid md:grid-cols-2 gap-6">
-                                    <div className="p-6 rounded-3xl bg-white/[0.02] border border-white/10">
+                                    <div className="p-6 rounded-3xl bg-card/[0.02] border border-white/10">
                                         <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
                                             <Shield className="h-5 w-5 text-emerald-400" />
                                             Compliance Framework
@@ -239,28 +239,28 @@ export default function ComplianceAdminPage() {
                                             <div className="flex items-center justify-between p-4 rounded-xl bg-emerald-500/5 border border-emerald-500/20">
                                                 <div>
                                                     <p className="text-white font-medium">NY SHIELD Act</p>
-                                                    <p className="text-slate-500 text-sm">Data security & breach notification</p>
+                                                    <p className="text-muted-foreground text-sm">Data security & breach notification</p>
                                                 </div>
                                                 <CheckCircle className="h-5 w-5 text-emerald-400" />
                                             </div>
                                             <div className="flex items-center justify-between p-4 rounded-xl bg-emerald-500/5 border border-emerald-500/20">
                                                 <div>
                                                     <p className="text-white font-medium">GDPR</p>
-                                                    <p className="text-slate-500 text-sm">EU data protection regulation</p>
+                                                    <p className="text-muted-foreground text-sm">EU data protection regulation</p>
                                                 </div>
                                                 <CheckCircle className="h-5 w-5 text-emerald-400" />
                                             </div>
                                             <div className="flex items-center justify-between p-4 rounded-xl bg-emerald-500/5 border border-emerald-500/20">
                                                 <div>
                                                     <p className="text-white font-medium">GBL Section 349</p>
-                                                    <p className="text-slate-500 text-sm">NY deceptive practices law</p>
+                                                    <p className="text-muted-foreground text-sm">NY deceptive practices law</p>
                                                 </div>
                                                 <CheckCircle className="h-5 w-5 text-emerald-400" />
                                             </div>
                                         </div>
                                     </div>
 
-                                    <div className="p-6 rounded-3xl bg-white/[0.02] border border-white/10">
+                                    <div className="p-6 rounded-3xl bg-card/[0.02] border border-white/10">
                                         <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
                                             <Lock className="h-5 w-5 text-blue-400" />
                                             Security Measures
@@ -274,7 +274,7 @@ export default function ComplianceAdminPage() {
                                                 'Regular security audits',
                                                 'Automated backup systems',
                                             ].map((item, idx) => (
-                                                <div key={idx} className="flex items-center gap-3 text-slate-400 text-sm">
+                                                <div key={idx} className="flex items-center gap-3 text-muted-foreground text-sm">
                                                     <CheckCircle className="h-4 w-4 text-blue-400 flex-shrink-0" />
                                                     {item}
                                                 </div>
@@ -288,7 +288,7 @@ export default function ComplianceAdminPage() {
                                         <AlertCircle className="h-6 w-6 text-amber-400 flex-shrink-0 mt-1" />
                                         <div>
                                             <h3 className="text-lg font-bold text-amber-400 mb-2">Action Required</h3>
-                                            <p className="text-slate-400 text-sm leading-relaxed">
+                                            <p className="text-muted-foreground text-sm leading-relaxed">
                                                 Ensure all data subject requests are processed within 30 days as required by 
                                                 the NY SHIELD Act and GDPR. Currently {pendingRequests.length} request(s) pending.
                                             </p>
@@ -303,22 +303,22 @@ export default function ComplianceAdminPage() {
                             <div className="space-y-6">
                                 <div className="flex items-center justify-between">
                                     <h3 className="text-xl font-bold text-white">Data Subject Requests</h3>
-                                    <span className="text-slate-500 text-sm">
+                                    <span className="text-muted-foreground text-sm">
                                         {dataRequests.length} total requests
                                     </span>
                                 </div>
 
                                 {dataRequests.length === 0 ? (
-                                    <div className="p-12 rounded-3xl bg-white/[0.02] border border-white/10 text-center">
-                                        <UserX className="h-12 w-12 text-slate-600 mx-auto mb-4" />
-                                        <p className="text-slate-400">No data requests found</p>
+                                    <div className="p-12 rounded-3xl bg-card/[0.02] border border-white/10 text-center">
+                                        <UserX className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                                        <p className="text-muted-foreground">No data requests found</p>
                                     </div>
                                 ) : (
                                     <div className="space-y-4">
                                         {dataRequests.map((request) => (
                                             <div
                                                 key={request.id}
-                                                className="p-6 rounded-2xl bg-white/[0.02] border border-white/10 hover:border-white/20 transition-all"
+                                                className="p-6 rounded-2xl bg-card/[0.02] border border-white/10 hover:border-white/20 transition-all"
                                             >
                                                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                                                     <div className="space-y-2">
@@ -330,10 +330,10 @@ export default function ComplianceAdminPage() {
                                                                 {getRequestTypeLabel(request.requestType)}
                                                             </span>
                                                         </div>
-                                                        <p className="text-slate-400 text-sm">
+                                                        <p className="text-muted-foreground text-sm">
                                                             {request.name} ({request.email})
                                                         </p>
-                                                        <p className="text-slate-500 text-xs">
+                                                        <p className="text-muted-foreground text-xs">
                                                             Requested: {new Date(request.requestedAt).toLocaleDateString()}
                                                         </p>
                                                     </div>
@@ -343,10 +343,10 @@ export default function ComplianceAdminPage() {
                                                                 <p className={`text-sm font-bold ${request.daysRemaining < 7 ? 'text-red-400' : 'text-amber-400'}`}>
                                                                     {request.daysRemaining} days
                                                                 </p>
-                                                                <p className="text-slate-500 text-xs">to respond</p>
+                                                                <p className="text-muted-foreground text-xs">to respond</p>
                                                             </div>
                                                         )}
-                                                        <button className="p-3 rounded-xl bg-white/[0.05] border border-white/10 text-slate-400 hover:text-white hover:border-white/20 transition-all">
+                                                        <button className="p-3 rounded-xl bg-card/[0.05] border border-white/10 text-muted-foreground hover:text-white hover:border-white/20 transition-all">
                                                             <ChevronRight className="h-5 w-5" />
                                                         </button>
                                                     </div>
@@ -363,7 +363,7 @@ export default function ComplianceAdminPage() {
                             <div className="space-y-6">
                                 <div className="flex items-center justify-between">
                                     <h3 className="text-xl font-bold text-white">Data Retention Policies</h3>
-                                    <span className="text-slate-500 text-sm">
+                                    <span className="text-muted-foreground text-sm">
                                         {retentionPolicies.length} policies configured
                                     </span>
                                 </div>
@@ -372,11 +372,11 @@ export default function ComplianceAdminPage() {
                                     <table className="w-full">
                                         <thead>
                                             <tr className="border-b border-white/10">
-                                                <th className="text-left py-4 px-4 text-slate-400 font-medium text-sm">Data Category</th>
-                                                <th className="text-left py-4 px-4 text-slate-400 font-medium text-sm">Retention Period</th>
-                                                <th className="text-left py-4 px-4 text-slate-400 font-medium text-sm">Legal Basis</th>
-                                                <th className="text-left py-4 px-4 text-slate-400 font-medium text-sm">Records</th>
-                                                <th className="text-left py-4 px-4 text-slate-400 font-medium text-sm">Auto-Delete</th>
+                                                <th className="text-left py-4 px-4 text-muted-foreground font-medium text-sm">Data Category</th>
+                                                <th className="text-left py-4 px-4 text-muted-foreground font-medium text-sm">Retention Period</th>
+                                                <th className="text-left py-4 px-4 text-muted-foreground font-medium text-sm">Legal Basis</th>
+                                                <th className="text-left py-4 px-4 text-muted-foreground font-medium text-sm">Records</th>
+                                                <th className="text-left py-4 px-4 text-muted-foreground font-medium text-sm">Auto-Delete</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -384,7 +384,7 @@ export default function ComplianceAdminPage() {
                                                 <tr key={policy.id} className="border-b border-white/5">
                                                     <td className="py-4 px-4">
                                                         <p className="text-white font-medium">{policy.dataCategory}</p>
-                                                        <p className="text-slate-500 text-xs">{policy.description}</p>
+                                                        <p className="text-muted-foreground text-xs">{policy.description}</p>
                                                     </td>
                                                     <td className="py-4 px-4">
                                                         <span className="text-slate-300">{policy.retentionPeriod.replace(/_/g, ' ')}</span>
@@ -401,7 +401,7 @@ export default function ComplianceAdminPage() {
                                                         <span className={`px-2 py-1 rounded text-xs font-medium ${
                                                             policy.autoDelete
                                                                 ? 'text-emerald-400 bg-emerald-500/10'
-                                                                : 'text-slate-400 bg-slate-500/10'
+                                                                : 'text-muted-foreground bg-slate-500/10'
                                                         }`}>
                                                             {policy.autoDelete ? 'Enabled' : 'Manual'}
                                                         </span>
@@ -429,14 +429,14 @@ export default function ComplianceAdminPage() {
                                     <div className="p-12 rounded-3xl bg-emerald-500/5 border border-emerald-500/20 text-center">
                                         <Shield className="h-12 w-12 text-emerald-400 mx-auto mb-4" />
                                         <p className="text-emerald-400 font-medium">No security incidents reported</p>
-                                        <p className="text-slate-500 text-sm mt-1">Your data is secure</p>
+                                        <p className="text-muted-foreground text-sm mt-1">Your data is secure</p>
                                     </div>
                                 ) : (
                                     <div className="space-y-4">
                                         {incidents.map((incident) => (
                                             <div
                                                 key={incident.id}
-                                                className="p-6 rounded-2xl bg-white/[0.02] border border-white/10 hover:border-white/20 transition-all"
+                                                className="p-6 rounded-2xl bg-card/[0.02] border border-white/10 hover:border-white/20 transition-all"
                                             >
                                                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                                                     <div className="space-y-2">
@@ -449,8 +449,8 @@ export default function ComplianceAdminPage() {
                                                             </span>
                                                         </div>
                                                         <p className="text-white font-medium">{incident.incidentType}</p>
-                                                        <p className="text-slate-400 text-sm line-clamp-2">{incident.description}</p>
-                                                        <div className="flex items-center gap-4 text-slate-500 text-xs">
+                                                        <p className="text-muted-foreground text-sm line-clamp-2">{incident.description}</p>
+                                                        <div className="flex items-center gap-4 text-muted-foreground text-xs">
                                                             <span className="flex items-center gap-1">
                                                                 <Calendar className="h-3 w-3" />
                                                                 {new Date(incident.detectedAt).toLocaleDateString()}
@@ -458,7 +458,7 @@ export default function ComplianceAdminPage() {
                                                             <span>{incident.affectedUsers} affected users</span>
                                                         </div>
                                                     </div>
-                                                    <button className="p-3 rounded-xl bg-white/[0.05] border border-white/10 text-slate-400 hover:text-white hover:border-white/20 transition-all">
+                                                    <button className="p-3 rounded-xl bg-card/[0.05] border border-white/10 text-muted-foreground hover:text-white hover:border-white/20 transition-all">
                                                         <ChevronRight className="h-5 w-5" />
                                                     </button>
                                                 </div>
@@ -472,27 +472,27 @@ export default function ComplianceAdminPage() {
                         {/* AUDIT Tab */}
                         {activeTab === 'AUDIT' && (
                             <div className="space-y-6">
-                                <div className="p-6 rounded-3xl bg-white/[0.02] border border-white/10">
+                                <div className="p-6 rounded-3xl bg-card/[0.02] border border-white/10">
                                     <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
                                         <Eye className="h-5 w-5 text-blue-400" />
                                         Data Access Audit
                                     </h3>
-                                    <p className="text-slate-400 text-sm mb-6">
+                                    <p className="text-muted-foreground text-sm mb-6">
                                         Access audit logs are retained for 26 months in compliance with NY SHIELD Act requirements. 
                                         Use the filters below to search access logs.
                                     </p>
                                     <div className="grid md:grid-cols-3 gap-4">
                                         <div>
-                                            <label className="block text-slate-400 text-sm mb-2">User ID</label>
+                                            <label className="block text-muted-foreground text-sm mb-2">User ID</label>
                                             <input
                                                 type="text"
                                                 placeholder="Enter user ID"
-                                                className="w-full px-4 py-3 rounded-xl bg-white/[0.05] border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500/50"
+                                                className="w-full px-4 py-3 rounded-xl bg-card/[0.05] border border-white/10 text-white placeholder-slate-500 focus:outline-none focus:border-blue-500/50"
                                             />
                                         </div>
                                         <div>
-                                            <label className="block text-slate-400 text-sm mb-2">Resource Type</label>
-                                            <select className="w-full px-4 py-3 rounded-xl bg-white/[0.05] border border-white/10 text-white focus:outline-none focus:border-blue-500/50">
+                                            <label className="block text-muted-foreground text-sm mb-2">Resource Type</label>
+                                            <select className="w-full px-4 py-3 rounded-xl bg-card/[0.05] border border-white/10 text-white focus:outline-none focus:border-blue-500/50">
                                                 <option value="">All Resources</option>
                                                 <option value="CONTACT">Contacts</option>
                                                 <option value="BOOKING">Bookings</option>
@@ -501,8 +501,8 @@ export default function ComplianceAdminPage() {
                                             </select>
                                         </div>
                                         <div>
-                                            <label className="block text-slate-400 text-sm mb-2">Date Range</label>
-                                            <select className="w-full px-4 py-3 rounded-xl bg-white/[0.05] border border-white/10 text-white focus:outline-none focus:border-blue-500/50">
+                                            <label className="block text-muted-foreground text-sm mb-2">Date Range</label>
+                                            <select className="w-full px-4 py-3 rounded-xl bg-card/[0.05] border border-white/10 text-white focus:outline-none focus:border-blue-500/50">
                                                 <option value="7">Last 7 days</option>
                                                 <option value="30">Last 30 days</option>
                                                 <option value="90">Last 90 days</option>
@@ -518,27 +518,27 @@ export default function ComplianceAdminPage() {
                                     </div>
                                 </div>
 
-                                <div className="p-6 rounded-3xl bg-white/[0.02] border border-white/10">
+                                <div className="p-6 rounded-3xl bg-card/[0.02] border border-white/10">
                                     <h3 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
                                         <Download className="h-5 w-5 text-emerald-400" />
                                         Export Compliance Reports
                                     </h3>
                                     <div className="grid md:grid-cols-2 gap-4">
-                                        <button className="p-4 rounded-xl bg-white/[0.02] border border-white/10 hover:border-white/20 transition-all text-left">
+                                        <button className="p-4 rounded-xl bg-card/[0.02] border border-white/10 hover:border-white/20 transition-all text-left">
                                             <p className="text-white font-medium mb-1">Data Retention Report</p>
-                                            <p className="text-slate-500 text-sm">Export current retention policy status</p>
+                                            <p className="text-muted-foreground text-sm">Export current retention policy status</p>
                                         </button>
-                                        <button className="p-4 rounded-xl bg-white/[0.02] border border-white/10 hover:border-white/20 transition-all text-left">
+                                        <button className="p-4 rounded-xl bg-card/[0.02] border border-white/10 hover:border-white/20 transition-all text-left">
                                             <p className="text-white font-medium mb-1">Access Audit Report</p>
-                                            <p className="text-slate-500 text-sm">Export access logs for compliance review</p>
+                                            <p className="text-muted-foreground text-sm">Export access logs for compliance review</p>
                                         </button>
-                                        <button className="p-4 rounded-xl bg-white/[0.02] border border-white/10 hover:border-white/20 transition-all text-left">
+                                        <button className="p-4 rounded-xl bg-card/[0.02] border border-white/10 hover:border-white/20 transition-all text-left">
                                             <p className="text-white font-medium mb-1">Data Subject Requests Report</p>
-                                            <p className="text-slate-500 text-sm">Export all data request history</p>
+                                            <p className="text-muted-foreground text-sm">Export all data request history</p>
                                         </button>
-                                        <button className="p-4 rounded-xl bg-white/[0.02] border border-white/10 hover:border-white/20 transition-all text-left">
+                                        <button className="p-4 rounded-xl bg-card/[0.02] border border-white/10 hover:border-white/20 transition-all text-left">
                                             <p className="text-white font-medium mb-1">Security Incident Report</p>
-                                            <p className="text-slate-500 text-sm">Export security incident history</p>
+                                            <p className="text-muted-foreground text-sm">Export security incident history</p>
                                         </button>
                                     </div>
                                 </div>

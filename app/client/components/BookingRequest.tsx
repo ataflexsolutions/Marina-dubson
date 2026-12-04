@@ -93,13 +93,13 @@ export default function BookingRequest({ services, onBookingCreated }: BookingRe
 
     return (
         <div className="glass-panel rounded-[1.5rem] sm:rounded-[2.5rem] px-3 py-6 sm:p-10 animate-in fade-in slide-in-from-bottom-8 duration-700">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-8 pb-8 border-b border-gray-100 dark:border-white/5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-8 pb-8 border-b border-border dark:border-white/5">
                 <div>
-                    <h2 className="text-2xl sm:text-3xl font-black text-gray-900 dark:text-white uppercase tracking-tighter">
+                    <h2 className="text-2xl sm:text-3xl font-black text-foreground dark:text-white uppercase tracking-tighter">
                         Initiate <span className="text-primary italic">Booking</span>
                     </h2>
                     <div className="flex items-center gap-3 mt-1">
-                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Request Protocol</p>
+                        <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Request Protocol</p>
                         <div className="h-1 w-1 rounded-full bg-gray-300"></div>
                         <div className="flex items-center gap-1.5 px-2 py-0.5 bg-primary/5 rounded-md border border-primary/10">
                             <Clock className="h-3 w-3 text-primary animate-pulse" />
@@ -120,11 +120,11 @@ export default function BookingRequest({ services, onBookingCreated }: BookingRe
             <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 <div className="space-y-5">
                     <div className="space-y-2">
-                        <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest ml-1">Service Protocol</label>
+                        <label className="text-[9px] font-black text-muted-foreground uppercase tracking-widest ml-1">Service Protocol</label>
                         <div className="relative">
                             <select
                                 required
-                                className="w-full bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/10 rounded-xl px-5 py-3.5 text-xs font-black uppercase text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20 appearance-none transition-all"
+                                className="w-full bg-muted dark:bg-card/5 border border-border dark:border-white/10 rounded-xl px-5 py-3.5 text-xs font-black uppercase text-foreground dark:text-white outline-none focus:ring-2 focus:ring-primary/20 appearance-none transition-all"
                                 value={formData.serviceId}
                                 onChange={(e) => setFormData({ ...formData, serviceId: e.target.value })}
                             >
@@ -133,15 +133,15 @@ export default function BookingRequest({ services, onBookingCreated }: BookingRe
                                     <option key={s.id} value={s.id} className="dark:bg-[#001a12]">{s.serviceName}</option>
                                 ))}
                             </select>
-                            <Calendar className="absolute right-5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+                            <Calendar className="absolute right-5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
                         </div>
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest ml-1">Proceeding Detail</label>
+                        <label className="text-[9px] font-black text-muted-foreground uppercase tracking-widest ml-1">Proceeding Detail</label>
                         <input
                             required
-                            className="w-full bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/10 rounded-xl px-5 py-3.5 text-xs font-black uppercase text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-gray-300"
+                            className="w-full bg-muted dark:bg-card/5 border border-border dark:border-white/10 rounded-xl px-5 py-3.5 text-xs font-black uppercase text-foreground dark:text-white outline-none focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-gray-300"
                             placeholder="E.G. DEPOSITION OF DR. SMITH"
                             value={formData.proceedingType}
                             onChange={(e) => setFormData({ ...formData, proceedingType: e.target.value })}
@@ -150,29 +150,29 @@ export default function BookingRequest({ services, onBookingCreated }: BookingRe
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest ml-1">Date</label>
+                            <label className="text-[9px] font-black text-muted-foreground uppercase tracking-widest ml-1">Date</label>
                             <div className="relative group">
-                                <Calendar className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 group-focus-within:text-primary transition-colors pointer-events-none" />
+                                <Calendar className="absolute left-5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors pointer-events-none" />
                                 <input
                                     type="date"
                                     required
-                                    className="w-full bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/10 rounded-xl pl-14 pr-5 py-3.5 text-xs font-black uppercase text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20 transition-all"
+                                    className="w-full bg-muted dark:bg-card/5 border border-border dark:border-white/10 rounded-xl pl-14 pr-5 py-3.5 text-xs font-black uppercase text-foreground dark:text-white outline-none focus:ring-2 focus:ring-primary/20 transition-all"
                                     value={formData.bookingDate}
                                     onChange={(e) => setFormData({ ...formData, bookingDate: e.target.value })}
                                 />
                             </div>
                         </div>
                         <div className="space-y-2">
-                            <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest ml-1">Time Vector</label>
+                            <label className="text-[9px] font-black text-muted-foreground uppercase tracking-widest ml-1">Time Vector</label>
                             <div className="relative">
                                 <input
                                     required
-                                    className="w-full bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/10 rounded-xl px-5 py-3.5 text-xs font-black uppercase text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20 transition-all"
+                                    className="w-full bg-muted dark:bg-card/5 border border-border dark:border-white/10 rounded-xl px-5 py-3.5 text-xs font-black uppercase text-foreground dark:text-white outline-none focus:ring-2 focus:ring-primary/20 transition-all"
                                     placeholder="09:00 AM"
                                     value={formData.bookingTime}
                                     onChange={(e) => setFormData({ ...formData, bookingTime: e.target.value })}
                                 />
-                                <Clock className="absolute right-5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                                <Clock className="absolute right-5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                             </div>
                         </div>
                     </div>
@@ -180,27 +180,27 @@ export default function BookingRequest({ services, onBookingCreated }: BookingRe
 
                 <div className="space-y-5">
                     <div className="space-y-2">
-                        <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest ml-1">Coordinates</label>
+                        <label className="text-[9px] font-black text-muted-foreground uppercase tracking-widest ml-1">Coordinates</label>
                         <div className="relative">
                             <input
                                 required
-                                className="w-full bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/10 rounded-xl px-5 py-3.5 text-[10px] sm:text-xs font-black uppercase text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-gray-300"
+                                className="w-full bg-muted dark:bg-card/5 border border-border dark:border-white/10 rounded-xl px-5 py-3.5 text-[10px] sm:text-xs font-black uppercase text-foreground dark:text-white outline-none focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-gray-300"
                                 placeholder="ADDRESS OR URL"
                                 value={formData.location}
                                 onChange={(e) => setFormData({ ...formData, location: e.target.value })}
                             />
-                            <MapPin className="absolute right-5 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                            <MapPin className="absolute right-5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         </div>
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest ml-1">Modal Vector</label>
+                        <label className="text-[9px] font-black text-muted-foreground uppercase tracking-widest ml-1">Modal Vector</label>
                         <div className="grid grid-cols-2 gap-3">
                             <button
                                 type="button"
                                 className={`py-3.5 rounded-xl text-[9px] font-black uppercase tracking-widest border transition-all ${formData.appearanceType === 'REMOTE'
                                     ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20 ring-4 ring-primary/10'
-                                    : 'bg-transparent text-gray-400 border-gray-100 hover:border-gray-300'}`}
+                                    : 'bg-transparent text-muted-foreground border-border hover:border-gray-300'}`}
                                 onClick={() => setFormData({ ...formData, appearanceType: 'REMOTE' })}
                             >
                                 Remote
@@ -209,7 +209,7 @@ export default function BookingRequest({ services, onBookingCreated }: BookingRe
                                 type="button"
                                 className={`py-3.5 rounded-xl text-[9px] font-black uppercase tracking-widest border transition-all ${formData.appearanceType === 'IN_PERSON'
                                     ? 'bg-primary text-white border-primary shadow-lg shadow-primary/20 ring-4 ring-primary/10'
-                                    : 'bg-transparent text-gray-400 border-gray-100 hover:border-gray-300'}`}
+                                    : 'bg-transparent text-muted-foreground border-border hover:border-gray-300'}`}
                                 onClick={() => setFormData({ ...formData, appearanceType: 'IN_PERSON' })}
                             >
                                 In-Person
@@ -218,9 +218,9 @@ export default function BookingRequest({ services, onBookingCreated }: BookingRe
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest ml-1">Directives</label>
+                        <label className="text-[9px] font-black text-muted-foreground uppercase tracking-widest ml-1">Directives</label>
                         <textarea
-                            className="w-full h-24 bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/10 rounded-xl px-5 py-3.5 text-xs font-medium text-gray-900 dark:text-white outline-none focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-gray-300 resize-none"
+                            className="w-full h-24 bg-muted dark:bg-card/5 border border-border dark:border-white/10 rounded-xl px-5 py-3.5 text-xs font-medium text-foreground dark:text-white outline-none focus:ring-2 focus:ring-primary/20 transition-all placeholder:text-gray-300 resize-none"
                             placeholder="Additional requirements..."
                             value={formData.specialRequirements}
                             onChange={(e) => setFormData({ ...formData, specialRequirements: e.target.value })}
@@ -230,7 +230,7 @@ export default function BookingRequest({ services, onBookingCreated }: BookingRe
                     <button
                         type="submit"
                         disabled={saving}
-                        className="w-full py-4 bg-gray-900 dark:bg-white dark:text-black text-white rounded-xl text-[9px] font-black uppercase tracking-[0.2em] shadow-xl hover:bg-primary dark:hover:bg-primary hover:text-white transition-all flex items-center justify-center gap-3 disabled:opacity-50 group active:scale-[0.98]"
+                        className="w-full py-4 bg-gray-900 dark:bg-card dark:text-black text-white rounded-xl text-[9px] font-black uppercase tracking-[0.2em] shadow-xl hover:bg-primary dark:hover:bg-primary hover:text-white transition-all flex items-center justify-center gap-3 disabled:opacity-50 group active:scale-[0.98]"
                     >
                         {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
                         {saving ? 'Transmitting...' : (

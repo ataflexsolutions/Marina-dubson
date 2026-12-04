@@ -115,7 +115,7 @@ export default function DeepCampaignNexus() {
                     <div className="relative w-full max-w-2xl glass-panel rounded-[3rem] p-10 border border-border bg-card shadow-2xl animate-in zoom-in-95 duration-300">
                         <div className="flex items-center justify-between mb-10">
                             <div>
-                                <h2 className="text-2xl font-black uppercase tracking-tight">Launch <span className="brand-gradient italic">Campaign</span></h2>
+                                <h2 className="text-2xl font-black uppercase tracking-tight">Launch <span className="brand-gradient">Campaign</span></h2>
                                 <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mt-1">Multi-Segment Audience Outreach</p>
                             </div>
                             <button onClick={() => setIsLaunchModalOpen(false)} className="h-10 w-10 rounded-xl bg-muted flex items-center justify-center text-muted-foreground hover:bg-rose-500/10 hover:text-rose-500 transition-all font-bold">×</button>
@@ -195,7 +195,7 @@ export default function DeepCampaignNexus() {
             <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-8">
                 <div className="space-y-2">
                     <h1 className="text-3xl font-black text-foreground tracking-tight uppercase">
-                        Email <span className="brand-gradient italic">Campaigns</span>
+                        Email <span className="brand-gradient">Campaigns</span>
                     </h1>
                     <p className="text-muted-foreground font-black uppercase tracking-[0.4em] text-[10px] mt-2">Manage email campaigns and audience outreach.</p>
                 </div>

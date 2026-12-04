@@ -159,10 +159,10 @@ export default function BookingConfirmationPage() {
                         MD
                     </div>
                     <div>
-                        <h1 className="text-3xl font-black text-gray-900 dark:text-white tracking-tighter uppercase leading-none">
+                        <h1 className="text-3xl font-black text-foreground dark:text-white tracking-tighter uppercase leading-none">
                             Legal <span className="text-primary">Confirmation</span>
                         </h1>
-                        <p className="text-[10px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-[0.4em] mt-2">Action Required • Finalize Booking</p>
+                        <p className="text-[10px] font-black text-muted-foreground dark:text-muted-foreground uppercase tracking-[0.4em] mt-2">Action Required • Finalize Booking</p>
                     </div>
                 </div>
 
@@ -221,9 +221,9 @@ export default function BookingConfirmationPage() {
                                 </div>
 
                                 <div className="pt-8 border-t border-primary/10 space-y-6">
-                                    <div className="flex items-start gap-4 p-4 bg-white/50 dark:bg-black/20 rounded-2xl border border-primary/10">
+                                    <div className="flex items-start gap-4 p-4 bg-card/50 dark:bg-black/20 rounded-2xl border border-primary/10">
                                         <AlertCircle className="h-5 w-5 text-primary mt-1" />
-                                        <p className="text-[10px] font-bold text-gray-600 dark:text-gray-400 uppercase leading-snug">
+                                        <p className="text-[10px] font-bold text-gray-600 dark:text-muted-foreground uppercase leading-snug">
                                             Minimum booking fee of $400.00 will be applied to final invoice.
                                         </p>
                                     </div>
@@ -252,7 +252,7 @@ export default function BookingConfirmationPage() {
                                 </div>
                             </div>
 
-                            <p className="text-center text-[9px] font-black text-gray-400 uppercase tracking-widest">
+                            <p className="text-center text-[9px] font-black text-muted-foreground uppercase tracking-widest">
                                 Timestamped Legal Record will be generated upon submission
                             </p>
                         </div>
@@ -265,21 +265,21 @@ export default function BookingConfirmationPage() {
 
 function TermSection({ icon, title, content, checked, onChange, label, highlight }: any) {
     return (
-        <div className={`glass-panel rounded-[2.5rem] p-10 space-y-8 border-2 transition-all ${checked ? 'border-primary shadow-2xl shadow-primary/5 bg-primary/[0.01]' : 'border-transparent hover:border-gray-200'}`}>
+        <div className={`glass-panel rounded-[2.5rem] p-10 space-y-8 border-2 transition-all ${checked ? 'border-primary shadow-2xl shadow-primary/5 bg-primary/[0.01]' : 'border-transparent hover:border-border'}`}>
             <div className="flex items-center gap-6">
                 <div className={`h-12 w-12 rounded-2xl flex items-center justify-center transition-all ${checked ? 'bg-primary text-white shadow-lg shadow-primary/20 rotate-12' : 'bg-muted text-muted-foreground'}`}>
                     {icon}
                 </div>
-                <h2 className="text-xl font-black text-gray-900 dark:text-white uppercase tracking-tight">{title}</h2>
+                <h2 className="text-xl font-black text-foreground dark:text-white uppercase tracking-tight">{title}</h2>
             </div>
 
-            <div className="p-8 bg-gray-50 dark:bg-white/5 rounded-3xl text-sm leading-relaxed text-gray-600 dark:text-gray-400 whitespace-pre-wrap font-medium font-mono border border-gray-100 dark:border-white/5">
+            <div className="p-8 bg-muted dark:bg-card/5 rounded-3xl text-sm leading-relaxed text-gray-600 dark:text-muted-foreground whitespace-pre-wrap font-medium font-mono border border-border dark:border-white/5">
                 {content}
             </div>
 
             <label className="flex items-center gap-4 cursor-pointer group">
                 <div
-                    className={`h-7 w-7 rounded-xl border-2 flex items-center justify-center transition-all ${checked ? 'bg-primary border-primary rotate-12 shadow-lg shadow-primary/30' : 'border-gray-200 group-hover:border-primary'}`}
+                    className={`h-7 w-7 rounded-xl border-2 flex items-center justify-center transition-all ${checked ? 'bg-primary border-primary rotate-12 shadow-lg shadow-primary/30' : 'border-border group-hover:border-primary'}`}
                 >
                     {checked && <CheckCircle2 className="h-4 w-4 text-white" />}
                 </div>
@@ -289,7 +289,7 @@ function TermSection({ icon, title, content, checked, onChange, label, highlight
                     checked={checked}
                     onChange={(e) => onChange(e.target.checked)}
                 />
-                <span className={`text-[11px] font-black uppercase tracking-widest transition-all ${checked ? 'text-primary' : 'text-gray-400 group-hover:text-gray-600'}`}>
+                <span className={`text-[11px] font-black uppercase tracking-widest transition-all ${checked ? 'text-primary' : 'text-muted-foreground group-hover:text-gray-600'}`}>
                     {label}
                 </span>
             </label>
@@ -300,12 +300,12 @@ function TermSection({ icon, title, content, checked, onChange, label, highlight
 function SummaryItem({ icon, label, value }: any) {
     return (
         <div className="flex items-center gap-4 group">
-            <div className="h-10 w-10 rounded-xl bg-white dark:bg-black/20 flex items-center justify-center text-primary shadow-sm border border-primary/5 group-hover:scale-110 transition-transform">
+            <div className="h-10 w-10 rounded-xl bg-card dark:bg-black/20 flex items-center justify-center text-primary shadow-sm border border-primary/5 group-hover:scale-110 transition-transform">
                 {icon}
             </div>
             <div>
-                <p className="text-[9px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-0.5">{label}</p>
-                <p className="text-sm font-black text-gray-900 dark:text-white uppercase tracking-tight truncate max-w-[150px]">{value}</p>
+                <p className="text-[9px] font-black text-muted-foreground dark:text-muted-foreground uppercase tracking-widest mb-0.5">{label}</p>
+                <p className="text-sm font-black text-foreground dark:text-white uppercase tracking-tight truncate max-w-[150px]">{value}</p>
             </div>
         </div>
     )

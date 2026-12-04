@@ -50,30 +50,44 @@
   }
 
   .dark {
-    --background: 220 30% 7%;
-    --foreground: 0 0% 100%;
+    /* Lifted surfaces + readable primary (was ~17% L — invisible on dark bg) */
+    --background: 222 28% 11%;
+    --foreground: 210 40% 98%;
 
-    --card: 220 30% 9%;
-    --card-foreground: 0 0% 100%;
+    --card: 222 24% 15%;
+    --card-foreground: 210 40% 98%;
 
-    --popover: 220 30% 7%;
-    --popover-foreground: 0 0% 100%;
+    --popover: 222 24% 16%;
+    --popover-foreground: 210 40% 98%;
 
-    --primary: 210 45% 17%;
+    --primary: 217 91% 60%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 220 30% 12%;
-    --secondary-foreground: 0 0% 100%;
+    --secondary: 222 20% 20%;
+    --secondary-foreground: 210 40% 96%;
 
-    --muted: 220 30% 10%;
-    --muted-foreground: 220 15% 85%;
+    --muted: 222 18% 18%;
+    --muted-foreground: 215 20% 72%;
 
-    --accent: 45 100% 50%;
+    --accent: 217 91% 60%;
     --accent-foreground: 0 0% 100%;
 
-    --border: 220 30% 15%;
-    --input: 220 30% 15%;
-    --ring: 210 45% 17%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    /* Light-enough borders so cards/inputs separate clearly */
+    --border: 215 16% 32%;
+    --input: 215 16% 32%;
+    --ring: 217 91% 60%;
+
+    --success: 142 70% 45%;
+    --warning: 38 92% 50%;
+    --info: 199 89% 48%;
+
+    --sidebar-bg: 222 28% 10%;
+    --sidebar-text: 210 40% 96%;
+    --sidebar-active: 217 91% 60%;
+    --sidebar-hover: 222 20% 16%;
   }
 }
 
@@ -88,8 +102,11 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
+    color-scheme: light;
+  }
+
+  html.dark {
     color-scheme: dark;
-    /* Force browser items to honor dark theme */
   }
 
   body {
@@ -249,8 +266,8 @@ body {
   }
 
   .dark .glass {
-    background: hsl(220 18% 13% / 0.88);
-    @apply border border-white/5;
+    background: hsl(222 24% 16% / 0.92);
+    @apply border border-white/15;
   }
 
   /* Buttons */
@@ -276,38 +293,165 @@ body {
   }
 
   .luxury-input {
-    @apply w-full bg-white border-2 border-slate-200 rounded-xl px-5 py-4 text-base font-medium outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-50/50 transition-all duration-200;
-    color: #0f172a !important;
-    caret-color: #0f172a !important;
-    -webkit-text-fill-color: #0f172a;
+    @apply w-full bg-card border-2 border-border rounded-xl px-4 py-3 text-sm font-medium text-foreground outline-none focus:border-primary focus:ring-4 focus:ring-primary/15 transition-all duration-200;
+    caret-color: hsl(var(--foreground));
   }
 
   .luxury-input::placeholder {
-    color: #94a3b8 !important;
-    -webkit-text-fill-color: #94a3b8;
+    @apply text-muted-foreground;
     opacity: 1;
   }
 
-  /* Keep typed/autofilled text readable on white inputs (dark pages / browser autofill) */
   .luxury-input:-webkit-autofill,
   .luxury-input:-webkit-autofill:hover,
   .luxury-input:-webkit-autofill:focus {
-    -webkit-text-fill-color: #0f172a !important;
-    caret-color: #0f172a;
-    box-shadow: 0 0 0px 1000px #ffffff inset;
+    -webkit-text-fill-color: hsl(var(--foreground));
+    caret-color: hsl(var(--foreground));
+    box-shadow: 0 0 0px 1000px hsl(var(--card)) inset;
     transition: background-color 9999s ease-in-out 0s;
   }
 
   .luxury-btn {
-    @apply inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl bg-blue-700 text-white font-bold text-sm shadow-md hover:bg-blue-800 active:scale-[0.98] transition-all duration-200;
+    @apply inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl bg-primary text-primary-foreground font-bold text-sm shadow-md hover:opacity-90 active:scale-[0.98] transition-all duration-200;
   }
 
   .luxury-btn-outline {
-    @apply inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl bg-white border-2 border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50 hover:border-slate-300 transition-all duration-200;
+    @apply inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl bg-card border-2 border-border text-foreground font-bold text-sm hover:bg-muted transition-all duration-200;
   }
 
-  .luxury-select {
-    @apply w-full bg-white border-2 border-slate-200 rounded-xl px-5 py-4 text-base font-semibold text-foreground appearance-none outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-50/50 transition-all duration-200 cursor-pointer;
+  .luxury-select,
+  .portal-select {
+    @apply w-full appearance-none bg-card border-2 border-border rounded-xl px-4 py-3 pr-10 text-sm font-semibold text-foreground outline-none focus:border-primary focus:ring-4 focus:ring-primary/15 transition-all duration-200 cursor-pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+  }
+
+  .portal-page {
+    @apply max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8 space-y-6;
+  }
+
+  .portal-card {
+    @apply bg-card border border-border rounded-2xl shadow-sm;
+  }
+
+  .portal-list-row {
+    @apply flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between px-4 sm:px-5 py-3.5 border-b border-border last:border-b-0 hover:bg-muted/40 transition-colors;
+  }
+
+  .portal-list-title {
+    @apply text-[15px] font-semibold text-foreground tracking-tight;
+  }
+
+  .portal-list-meta {
+    @apply text-sm text-muted-foreground;
+  }
+
+  .admin-surface .brand-gradient {
+    font-style: normal;
+  }
+
+  /* Normalize dropdowns across the portal unless explicitly custom-styled */
+  .admin-surface select:not([multiple]),
+  .admin-surface .portal-select,
+  .admin-surface .luxury-select {
+    @apply appearance-none bg-card border border-border rounded-xl px-4 py-3 pr-10 text-sm font-medium text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/15;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.8rem center;
+  }
+
+  /* Native selects / menus readable in dark mode */
+  .dark select,
+  .dark option {
+    background-color: hsl(var(--card));
+    color: hsl(var(--foreground));
+  }
+
+  /* Portal screens: theme-aware replacements for leftover light-only utilities */
+  .dark .admin-surface .bg-white,
+  .dark main .bg-white {
+    background-color: hsl(var(--card)) !important;
+  }
+  .dark .admin-surface .border-slate-200,
+  .dark .admin-surface .border-gray-100,
+  .dark .admin-surface .border-gray-200,
+  .dark main .border-slate-200,
+  .dark main .border-gray-100,
+  .dark main .border-gray-200 {
+    border-color: hsl(var(--border)) !important;
+  }
+  .dark .admin-surface .text-slate-800,
+  .dark .admin-surface .text-slate-900,
+  .dark .admin-surface .text-gray-900,
+  .dark main .text-slate-800,
+  .dark main .text-slate-900,
+  .dark main .text-gray-900 {
+    color: hsl(var(--foreground)) !important;
+  }
+  .dark .admin-surface .text-slate-600,
+  .dark .admin-surface .text-slate-500,
+  .dark .admin-surface .text-gray-500,
+  .dark main .text-slate-600,
+  .dark main .text-slate-500,
+  .dark main .text-gray-500 {
+    color: hsl(var(--muted-foreground)) !important;
+  }
+  .dark .admin-surface .bg-slate-50,
+  .dark .admin-surface .bg-gray-50,
+  .dark main .bg-slate-50,
+  .dark main .bg-gray-50 {
+    background-color: hsl(var(--muted)) !important;
+  }
+
+  /* Tone down heavy button glows so controls match across pages */
+  .admin-surface .shadow-lg.shadow-primary\/20,
+  .admin-surface .shadow-xl.shadow-primary\/20,
+  .admin-surface .shadow-xl.shadow-blue-200,
+  .admin-surface .shadow-lg.shadow-blue-200 {
+    box-shadow: none !important;
+  }
+
+  .dark .md-card,
+  .dark .dashboard-card,
+  .dark .glass-panel {
+    border-color: hsl(var(--border));
+  }
+
+  /* Soften common light-only soft backgrounds so dark mode stays legible */
+  .dark .bg-amber-50 {
+    background-color: rgb(245 158 11 / 0.12) !important;
+  }
+  .dark .bg-rose-50 {
+    background-color: rgb(244 63 94 / 0.12) !important;
+  }
+  .dark .bg-emerald-50 {
+    background-color: rgb(16 185 129 / 0.12) !important;
+  }
+  .dark .bg-sky-50,
+  .dark .bg-blue-50 {
+    background-color: rgb(59 130 246 / 0.12) !important;
+  }
+  .dark .text-amber-700 {
+    color: rgb(252 211 77) !important;
+  }
+  .dark .text-rose-700 {
+    color: rgb(253 164 175) !important;
+  }
+  .dark .text-emerald-700 {
+    color: rgb(110 231 183) !important;
+  }
+  .dark .border-amber-100,
+  .dark .border-amber-200 {
+    border-color: rgb(245 158 11 / 0.35) !important;
+  }
+  .dark .border-rose-100,
+  .dark .border-rose-200 {
+    border-color: rgb(244 63 94 / 0.35) !important;
+  }
+  .dark .border-emerald-100,
+  .dark .border-emerald-200 {
+    border-color: rgb(16 185 129 / 0.35) !important;
   }
 
   /* Status Badges */

@@ -283,7 +283,7 @@ export default function UserProfilePage() {
 
     if (!user) return (
         <div className="p-12 text-center mt-20">
-            <h2 className="text-2xl font-black uppercase text-gray-400">Client Not Found</h2>
+            <h2 className="text-2xl font-black uppercase text-muted-foreground">Client Not Found</h2>
             <button onClick={() => router.back()} className="mt-4 text-primary font-bold uppercase tracking-widest flex items-center gap-2 mx-auto justify-center">
                 <ArrowLeft className="h-4 w-4" /> Return to Directory
             </button>
@@ -301,7 +301,7 @@ export default function UserProfilePage() {
             <div className="flex items-center justify-between mb-12">
                 <button
                     onClick={() => router.back()}
-                    className="flex items-center gap-3 px-6 py-3 rounded-xl bg-white border border-gray-100 text-[10px] font-black uppercase tracking-widest text-gray-500 hover:text-gray-900 transition-all group shadow-sm active:scale-95"
+                    className="flex items-center gap-3 px-6 py-3 rounded-xl bg-card border border-border text-[10px] font-black uppercase tracking-widest text-muted-foreground hover:text-foreground transition-all group shadow-sm active:scale-95"
                 >
                     <ArrowLeft className="h-4 w-4 group-hover:-translate-x-1 transition-transform" /> Back to Matrix
                 </button>
@@ -324,12 +324,12 @@ export default function UserProfilePage() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
                 {/* Profile Identity Card */}
                 <div className="space-y-8">
-                    <div className="glass-panel p-10 rounded-[3rem] border border-gray-100 relative overflow-hidden text-center bg-white shadow-xl">
+                    <div className="glass-panel p-10 rounded-[3rem] border border-border relative overflow-hidden text-center bg-card shadow-xl">
                         <div className={`absolute top-0 right-0 w-40 h-40 blur-3xl opacity-10 ${isClient ? 'bg-primary' : 'bg-emerald-600'}`}></div>
 
                         <div className="relative mx-auto h-40 w-40 mb-8 p-1 group">
                             <div className={`absolute inset-0 bg-gradient-to-br ${isClient ? 'from-primary to-indigo-800' : 'from-indigo-50 to-blue-200'} rounded-[2.5rem] blur-xl opacity-20 group-hover:opacity-40 transition-opacity`}></div>
-                            <div className={`relative h-full w-full rounded-[2.5rem] bg-white border-2 border-slate-100 flex items-center justify-center overflow-hidden shadow-2xl transition-transform group-hover:scale-[1.02] duration-500`}>
+                            <div className={`relative h-full w-full rounded-[2.5rem] bg-card border-2 border-border flex items-center justify-center overflow-hidden shadow-2xl transition-transform group-hover:scale-[1.02] duration-500`}>
                                 {user.avatar ? (
                                     <img
                                         src={avatarSrc}
@@ -351,7 +351,7 @@ export default function UserProfilePage() {
                             </div>
                         </div>
 
-                        <h2 className="text-2xl font-black text-gray-900 uppercase tracking-tight mb-2">{name}</h2>
+                        <h2 className="text-2xl font-black text-foreground uppercase tracking-tight mb-2">{name}</h2>
                         <span className={`px-4 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest border ${isClient ? 'bg-primary/10 text-primary border-primary/20' : 'bg-indigo-50 text-indigo-600 border-indigo-100'}`}>
                             {user.role} Operative
                         </span>
@@ -379,24 +379,24 @@ export default function UserProfilePage() {
                             </div>
 
                             <div className="space-y-6">
-                                <div className="flex items-center justify-between p-4 bg-white rounded-2xl border border-blue-100 shadow-sm">
+                                <div className="flex items-center justify-between p-4 bg-card rounded-2xl border border-blue-100 shadow-sm">
                                     <span className="text-[10px] font-black text-blue-900 uppercase tracking-widest">Rate Overrides</span>
                                     <button
                                         onClick={() => handleUpdateCustomPricing('customPricingEnabled', !editData.contact?.customPricingEnabled)}
                                         disabled={!isEditing}
-                                        className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all ${editData.contact?.customPricingEnabled ? 'bg-emerald-500 text-white shadow-lg' : 'bg-gray-100 text-gray-400'}`}
+                                        className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all ${editData.contact?.customPricingEnabled ? 'bg-emerald-500 text-white shadow-lg' : 'bg-gray-100 text-muted-foreground'}`}
                                     >
                                         {editData.contact?.customPricingEnabled ? 'ACTIVE' : 'INACTIVE'}
                                     </button>
                                 </div>
 
                                 <div className="space-y-4 animate-in slide-in-from-top-4 duration-500">
-                                    <div className="p-5 bg-white rounded-2xl border border-blue-100 space-y-6 shadow-inner">
+                                    <div className="p-5 bg-card rounded-2xl border border-blue-100 space-y-6 shadow-inner">
                                         <p className="text-[9px] font-bold text-blue-600 uppercase tracking-widest mb-2 italic flex items-center gap-2">
                                             <Target className="h-3 w-3" /> Default Rate Protocol
                                         </p>
                                         
-                                        <div className="flex bg-gray-50 p-1 rounded-2xl border border-gray-100">
+                                        <div className="flex bg-muted p-1 rounded-2xl border border-border">
                                             {(['STANDARD', 'PRIVATE'] as const).map(tier => {
                                                 const active = (editData.contact?.rateTier || 'STANDARD') === tier
                                                 return (
@@ -404,7 +404,7 @@ export default function UserProfilePage() {
                                                         key={tier}
                                                         disabled={!isEditing}
                                                         onClick={() => handleUpdateCustomPricing('rateTier', tier)}
-                                                        className={`flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] transition-all ${active ? 'bg-primary text-white shadow-xl' : 'text-gray-400 hover:text-gray-600'}`}
+                                                        className={`flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-[0.2em] transition-all ${active ? 'bg-primary text-white shadow-xl' : 'text-muted-foreground hover:text-gray-600'}`}
                                                     >
                                                         {tier}
                                                     </button>
@@ -412,7 +412,7 @@ export default function UserProfilePage() {
                                             })}
                                         </div>
 
-                                        <p className="text-[8px] font-bold text-gray-400 uppercase tracking-[0.2em] leading-relaxed px-2 text-center">
+                                        <p className="text-[8px] font-bold text-muted-foreground uppercase tracking-[0.2em] leading-relaxed px-2 text-center">
                                             This sets the baseline catalog for all services booked by this operative.
                                         </p>
                                     </div>
@@ -438,7 +438,7 @@ export default function UserProfilePage() {
                             <div className="space-y-6">
                                 {/* Risk Rating */}
                                 <div className="space-y-3">
-                                    <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest ml-1">Client Reliability Rating</label>
+                                    <label className="text-[9px] font-black text-muted-foreground uppercase tracking-widest ml-1">Client Reliability Rating</label>
                                     <div className="flex gap-2">
                                         {[1, 2, 3, 4, 5].map((star) => (
                                             <button
@@ -446,7 +446,7 @@ export default function UserProfilePage() {
                                                 disabled={!isEditing}
                                                 onClick={() => handleUpdateCustomPricing('rating', star)}
                                                 className={`h-10 w-10 rounded-xl border-2 transition-all flex items-center justify-center
-                                                    ${(editData.contact?.rating || 5) >= star ? 'bg-amber-400 border-amber-400 text-white shadow-lg shadow-amber-200' : 'bg-white border-gray-100 text-gray-200'}`}
+                                                    ${(editData.contact?.rating || 5) >= star ? 'bg-amber-400 border-amber-400 text-white shadow-lg shadow-amber-200' : 'bg-card border-border text-gray-200'}`}
                                             >
                                                 <Award className="h-5 w-5" />
                                             </button>
@@ -455,15 +455,15 @@ export default function UserProfilePage() {
                                 </div>
 
                                 {/* Blacklist Toggle */}
-                                <div className="flex items-center justify-between p-4 bg-white rounded-2xl border border-gray-100 shadow-sm">
+                                <div className="flex items-center justify-between p-4 bg-card rounded-2xl border border-border shadow-sm">
                                     <div className="space-y-0.5">
-                                        <span className="text-[10px] font-black text-gray-900 uppercase tracking-widest">Protocol Blacklist</span>
-                                        <p className="text-[8px] font-bold text-gray-400 uppercase tracking-widest">Deny further booking clearance</p>
+                                        <span className="text-[10px] font-black text-foreground uppercase tracking-widest">Protocol Blacklist</span>
+                                        <p className="text-[8px] font-bold text-muted-foreground uppercase tracking-widest">Deny further booking clearance</p>
                                     </div>
                                     <button
                                         onClick={() => handleUpdateCustomPricing('isBlacklisted', !editData.contact?.isBlacklisted)}
                                         disabled={!isEditing}
-                                        className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all ${editData.contact?.isBlacklisted ? 'bg-rose-600 text-white shadow-lg shadow-rose-200' : 'bg-gray-100 text-gray-400'}`}
+                                        className={`px-4 py-2 rounded-xl text-[9px] font-black uppercase tracking-widest transition-all ${editData.contact?.isBlacklisted ? 'bg-rose-600 text-white shadow-lg shadow-rose-200' : 'bg-gray-100 text-muted-foreground'}`}
                                     >
                                         {editData.contact?.isBlacklisted ? 'ACTIVE' : 'INACTIVE'}
                                     </button>
@@ -483,10 +483,10 @@ export default function UserProfilePage() {
                                 )}
 
                                 <div className="space-y-2">
-                                    <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest ml-1">Internal Staff Ledger</label>
+                                    <label className="text-[9px] font-black text-muted-foreground uppercase tracking-widest ml-1">Internal Staff Ledger</label>
                                     <textarea
                                         disabled={!isEditing}
-                                        className="w-full p-4 bg-white border border-gray-100 rounded-2xl text-[11px] font-medium text-gray-700 placeholder:text-gray-300 outline-none min-h-[120px]"
+                                        className="w-full p-4 bg-card border border-border rounded-2xl text-[11px] font-medium text-gray-700 placeholder:text-gray-300 outline-none min-h-[120px]"
                                         placeholder="Private notes on client behavior, billing issues, or special handling..."
                                         value={editData.contact?.internalStaffNotes || ''}
                                         onChange={(e) => handleUpdateCustomPricing('internalStaffNotes', e.target.value)}
@@ -531,13 +531,13 @@ export default function UserProfilePage() {
                 {/* Main Content Area */}
                 <div className="lg:col-span-2 space-y-12">
                     {/* Mission Operations (Tasks) */}
-                    <div className="glass-panel rounded-[3.5rem] overflow-hidden border border-gray-100 bg-white shadow-xl">
-                        <div className="px-10 py-8 border-b border-gray-100 bg-slate-50/50 flex items-center justify-between">
+                    <div className="glass-panel rounded-[3.5rem] overflow-hidden border border-border bg-card shadow-xl">
+                        <div className="px-10 py-8 border-b border-border bg-muted/50 flex items-center justify-between">
                             <div>
-                                <h3 className="text-sm font-black text-gray-900 uppercase tracking-[0.3em] mb-1">
+                                <h3 className="text-sm font-black text-foreground uppercase tracking-[0.3em] mb-1">
                                     {user.role === 'REPORTER' ? 'Assigned Tasks' : 'Assigned Tasks'}
                                 </h3>
-                                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest italic">
+                                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest italic">
                                     {user.role === 'REPORTER'
                                         ? 'Internal to-dos and follow-ups for this reporter'
                                         : 'Internal to-dos and follow-ups for this contact'}
@@ -554,7 +554,7 @@ export default function UserProfilePage() {
                             {!user.assignedTasks || user.assignedTasks.length === 0 ? (
                                 <div className="py-20 text-center">
                                     <Briefcase className="h-16 w-16 text-gray-100 mx-auto mb-6" />
-                                    <p className="text-xs font-black text-gray-400 uppercase tracking-widest italic">No tasks assigned</p>
+                                    <p className="text-xs font-black text-muted-foreground uppercase tracking-widest italic">No tasks assigned</p>
                                 </div>
                             ) : (
                                 user.assignedTasks?.map((task: any) => (
@@ -563,20 +563,20 @@ export default function UserProfilePage() {
                                             <div className="flex items-start gap-6">
                                                 <button
                                                     onClick={() => handleToggleTaskStatus(task.id, task.status)}
-                                                    className={`mt-1 h-8 w-8 rounded-xl border-2 flex items-center justify-center transition-all ${task.status === 'COMPLETED' ? 'bg-primary border-primary text-white shadow-lg' : 'border-gray-200 hover:border-primary'}`}
+                                                    className={`mt-1 h-8 w-8 rounded-xl border-2 flex items-center justify-center transition-all ${task.status === 'COMPLETED' ? 'bg-primary border-primary text-white shadow-lg' : 'border-border hover:border-primary'}`}
                                                 >
                                                     {task.status === 'COMPLETED' && <CheckCircle className="h-4 w-4" />}
                                                 </button>
                                                 <div>
                                                     <div className="flex items-center gap-4 mb-2">
-                                                        <h4 className={`text-lg font-black uppercase tracking-tight ${task.status === 'COMPLETED' ? 'text-gray-400 line-through' : 'text-gray-900'}`}>{task.title}</h4>
+                                                        <h4 className={`text-lg font-black uppercase tracking-tight ${task.status === 'COMPLETED' ? 'text-muted-foreground line-through' : 'text-foreground'}`}>{task.title}</h4>
                                                         <span className={`px-3 py-1 rounded-full text-[8px] font-black uppercase tracking-widest border ${task.priority === 'URGENT' ? 'bg-rose-50 text-rose-600 border-rose-100' : task.priority === 'HIGH' ? 'bg-amber-50 text-amber-600 border-amber-100' : 'bg-primary/10 text-primary border-primary/20'}`}>
                                                             {task.priority}
                                                         </span>
                                                     </div>
-                                                    <p className="text-xs font-medium text-gray-500 mb-4 max-w-xl">{task.description || 'No briefing.'}</p>
+                                                    <p className="text-xs font-medium text-muted-foreground mb-4 max-w-xl">{task.description || 'No briefing.'}</p>
                                                     <div className="flex items-center gap-6">
-                                                        <div className="flex items-center gap-2 text-gray-400">
+                                                        <div className="flex items-center gap-2 text-muted-foreground">
                                                             <Clock className="h-3.5 w-3.5" />
                                                             <span className="text-[10px] font-black uppercase tracking-widest">Due {task.dueDate ? format(new Date(task.dueDate), 'MMM dd') : 'Soon'}</span>
                                                         </div>
@@ -624,15 +624,15 @@ export default function UserProfilePage() {
                                         {customPricing.map((pricing: any) => {
                                             const service = services.find(s => s.id === pricing.serviceId)
                                             return (
-                                                <div key={pricing.id} className="p-6 bg-white rounded-3xl border border-blue-100 group hover:border-blue-300 transition-all shadow-sm">
+                                                <div key={pricing.id} className="p-6 bg-card rounded-3xl border border-blue-100 group hover:border-blue-300 transition-all shadow-sm">
                                                     <div className="flex items-start justify-between mb-4">
                                                         <div className="space-y-1">
-                                                            <h4 className="text-lg font-black text-slate-900 uppercase tracking-tight">{service?.serviceName || 'Custom Service'}</h4>
+                                                            <h4 className="text-lg font-black text-foreground uppercase tracking-tight">{service?.serviceName || 'Custom Service'}</h4>
                                                             <div className="flex gap-4 overflow-x-auto no-scrollbar pt-2">
-                                                                {pricing.pageRate && <div className="flex flex-col"><span className="text-[7px] font-black text-slate-400 uppercase">Page</span><span className="text-[11px] font-bold text-blue-600">${pricing.pageRate}</span></div>}
-                                                                {pricing.appearanceFeeRemote && <div className="flex flex-col"><span className="text-[7px] font-black text-slate-400 uppercase">Remote</span><span className="text-[11px] font-bold text-blue-600">${pricing.appearanceFeeRemote}</span></div>}
-                                                                {pricing.appearanceFeeInPerson && <div className="flex flex-col"><span className="text-[7px] font-black text-slate-400 uppercase">In-Person</span><span className="text-[11px] font-bold text-blue-600">${pricing.appearanceFeeInPerson}</span></div>}
-                                                                {pricing.minimumFee && <div className="flex flex-col"><span className="text-[7px] font-black text-slate-400 uppercase">Min</span><span className="text-[11px] font-bold text-blue-600">${pricing.minimumFee}</span></div>}
+                                                                {pricing.pageRate && <div className="flex flex-col"><span className="text-[7px] font-black text-muted-foreground uppercase">Page</span><span className="text-[11px] font-bold text-blue-600">${pricing.pageRate}</span></div>}
+                                                                {pricing.appearanceFeeRemote && <div className="flex flex-col"><span className="text-[7px] font-black text-muted-foreground uppercase">Remote</span><span className="text-[11px] font-bold text-blue-600">${pricing.appearanceFeeRemote}</span></div>}
+                                                                {pricing.appearanceFeeInPerson && <div className="flex flex-col"><span className="text-[7px] font-black text-muted-foreground uppercase">In-Person</span><span className="text-[11px] font-bold text-blue-600">${pricing.appearanceFeeInPerson}</span></div>}
+                                                                {pricing.minimumFee && <div className="flex flex-col"><span className="text-[7px] font-black text-muted-foreground uppercase">Min</span><span className="text-[11px] font-bold text-blue-600">${pricing.minimumFee}</span></div>}
                                                             </div>
                                                         </div>
                                                         <button onClick={() => handleDeletePricing(pricing.id)} className="p-2 text-slate-200 hover:text-rose-600 transition-colors opacity-10 group-hover:opacity-100">
@@ -640,7 +640,7 @@ export default function UserProfilePage() {
                                                         </button>
                                                     </div>
                                                     {pricing.notes && (
-                                                        <p className="text-[10px] text-slate-500 italic border-t border-slate-50 pt-2">{pricing.notes}</p>
+                                                        <p className="text-[10px] text-muted-foreground italic border-t border-slate-50 pt-2">{pricing.notes}</p>
                                                     )}
                                                 </div>
                                             )
@@ -656,19 +656,19 @@ export default function UserProfilePage() {
             {/* Task Modal remains similar but styled */}
             {showTaskModal && (
                 <div className="fixed inset-0 z-[200] flex items-center justify-center p-6 backdrop-blur-md bg-slate-900/40">
-                    <div className="relative w-full max-w-xl bg-white rounded-[3rem] p-12 shadow-2xl border border-slate-100 animate-in zoom-in-95 duration-300">
+                    <div className="relative w-full max-w-xl bg-card rounded-[3rem] p-12 shadow-2xl border border-border animate-in zoom-in-95 duration-300">
                         <div className="flex items-center justify-between mb-10">
-                            <h2 className="text-2xl font-black text-slate-900 uppercase tracking-tighter italic">New Objective</h2>
-                            <button onClick={() => setShowTaskModal(false)} className="p-3 rounded-xl bg-slate-50 text-slate-400 hover:text-slate-900"><X className="h-6 w-6"/></button>
+                            <h2 className="text-2xl font-black text-foreground uppercase tracking-tighter italic">New Objective</h2>
+                            <button onClick={() => setShowTaskModal(false)} className="p-3 rounded-xl bg-muted text-muted-foreground hover:text-foreground"><X className="h-6 w-6"/></button>
                         </div>
                         <form onSubmit={handleCreateTask} className="space-y-6">
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-2">Objective Title</label>
+                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-2">Objective Title</label>
                                 <input required className="luxury-input h-14" placeholder="Brief directive..." value={newTask.title} onChange={e => setNewTask({...newTask, title: e.target.value})} />
                             </div>
                             <div className="grid grid-cols-2 gap-6">
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-2">Priority</label>
+                                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-2">Priority</label>
                                     <select className="luxury-input h-14" value={newTask.priority} onChange={e => setNewTask({...newTask, priority: e.target.value})}>
                                         <option value="LOW">LOW</option>
                                         <option value="MEDIUM">MEDIUM</option>
@@ -677,13 +677,13 @@ export default function UserProfilePage() {
                                     </select>
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-2">Deadline</label>
+                                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-2">Deadline</label>
                                     <input type="date" className="luxury-input h-14" value={newTask.dueDate} onChange={e => setNewTask({...newTask, dueDate: e.target.value})} />
                                 </div>
                             </div>
                             <textarea className="luxury-input min-h-[120px] py-6 resize-none" placeholder="Detailed mission briefing..." value={newTask.description} onChange={e => setNewTask({...newTask, description: e.target.value})} />
                             <div className="flex gap-4 pt-8">
-                                <button type="button" onClick={() => setShowTaskModal(false)} className="flex-1 py-5 bg-slate-50 rounded-2xl text-[10px] font-black uppercase tracking-widest text-slate-400">Abort</button>
+                                <button type="button" onClick={() => setShowTaskModal(false)} className="flex-1 py-5 bg-muted rounded-2xl text-[10px] font-black uppercase tracking-widest text-muted-foreground">Abort</button>
                                 <button type="submit" disabled={savingTask} className="flex-[2] py-5 bg-primary text-white rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-xl shadow-primary/20 flex items-center justify-center gap-3">
                                     {savingTask ? <Loader2 className="animate-spin" /> : <Save className="h-4 w-4" />} Save Objective
                                 </button>
@@ -696,14 +696,14 @@ export default function UserProfilePage() {
             {/* Custom Pricing Modal */}
             {showPricingModal && (
                 <div className="fixed inset-0 z-[200] flex items-center justify-center p-6 backdrop-blur-md bg-slate-900/40">
-                    <div className="relative w-full max-w-2xl bg-white rounded-[3rem] p-12 shadow-2xl border border-slate-100 animate-in zoom-in-95 duration-300 max-h-[90vh] overflow-y-auto">
+                    <div className="relative w-full max-w-2xl bg-card rounded-[3rem] p-12 shadow-2xl border border-border animate-in zoom-in-95 duration-300 max-h-[90vh] overflow-y-auto">
                         <div className="flex items-center justify-between mb-10">
-                            <h2 className="text-2xl font-black text-slate-900 uppercase tracking-tighter italic">Service Pricing Override</h2>
-                            <button onClick={() => setShowPricingModal(false)} className="p-3 rounded-xl bg-slate-50 text-slate-400 hover:text-slate-900"><X className="h-6 w-6"/></button>
+                            <h2 className="text-2xl font-black text-foreground uppercase tracking-tighter italic">Service Pricing Override</h2>
+                            <button onClick={() => setShowPricingModal(false)} className="p-3 rounded-xl bg-muted text-muted-foreground hover:text-foreground"><X className="h-6 w-6"/></button>
                         </div>
                         <form onSubmit={handleCreatePricing} className="space-y-8">
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-2">Select Target Service</label>
+                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-2">Select Target Service</label>
                                 <select 
                                     required 
                                     className="luxury-input h-14" 
@@ -719,30 +719,30 @@ export default function UserProfilePage() {
 
                             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
                                 <div className="space-y-2">
-                                    <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-2">Page Rate ($)</label>
+                                    <label className="text-[9px] font-black text-muted-foreground uppercase tracking-widest ml-2">Page Rate ($)</label>
                                     <input type="number" step="0.01" className="luxury-input h-12" placeholder="4.25" value={newPricing.pageRate} onChange={e => setNewPricing({...newPricing, pageRate: e.target.value})} />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-2">Min Fee ($)</label>
+                                    <label className="text-[9px] font-black text-muted-foreground uppercase tracking-widest ml-2">Min Fee ($)</label>
                                     <input type="number" step="0.01" className="luxury-input h-12" placeholder="400" value={newPricing.minimumFee} onChange={e => setNewPricing({...newPricing, minimumFee: e.target.value})} />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-2">Remote ($)</label>
+                                    <label className="text-[9px] font-black text-muted-foreground uppercase tracking-widest ml-2">Remote ($)</label>
                                     <input type="number" step="0.01" className="luxury-input h-12" placeholder="100" value={newPricing.appearanceFeeRemote} onChange={e => setNewPricing({...newPricing, appearanceFeeRemote: e.target.value})} />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-2">In-Person ($)</label>
+                                    <label className="text-[9px] font-black text-muted-foreground uppercase tracking-widest ml-2">In-Person ($)</label>
                                     <input type="number" step="0.01" className="luxury-input h-12" placeholder="200" value={newPricing.appearanceFeeInPerson} onChange={e => setNewPricing({...newPricing, appearanceFeeInPerson: e.target.value})} />
                                 </div>
                             </div>
 
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-2">Pricing Protocol Notes</label>
+                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-2">Pricing Protocol Notes</label>
                                 <textarea className="luxury-input min-h-[100px] py-6 resize-none" placeholder="Reasoning for deviation from standard matrix..." value={newPricing.notes} onChange={e => setNewPricing({...newPricing, notes: e.target.value})} />
                             </div>
 
                             <div className="flex gap-4 pt-4">
-                                <button type="button" onClick={() => setShowPricingModal(false)} className="flex-1 py-5 bg-slate-50 rounded-2xl text-[10px] font-black uppercase tracking-widest text-slate-400">Cancel</button>
+                                <button type="button" onClick={() => setShowPricingModal(false)} className="flex-1 py-5 bg-muted rounded-2xl text-[10px] font-black uppercase tracking-widest text-muted-foreground">Cancel</button>
                                 <button type="submit" disabled={savingPricing} className="flex-[2] py-5 bg-blue-600 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-xl shadow-blue-200 flex items-center justify-center gap-3">
                                     {savingPricing ? <Loader2 className="animate-spin" /> : <DollarSign className="h-4 w-4" />} Commit Override
                                 </button>
@@ -758,29 +758,29 @@ export default function UserProfilePage() {
 function ProfileField({ icon, label, value, isEditing, field, val, onChange }: any) {
     return (
         <div className="flex gap-5 group">
-            <div className="h-10 w-10 flex-shrink-0 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 group-hover:text-primary transition-colors">
+            <div className="h-10 w-10 flex-shrink-0 rounded-xl bg-muted flex items-center justify-center text-muted-foreground group-hover:text-primary transition-colors">
                 {icon}
             </div>
             <div className="flex-1 space-y-1">
-                <p className="text-[8px] font-black text-slate-400 uppercase tracking-[0.2em]">{label}</p>
+                <p className="text-[8px] font-black text-muted-foreground uppercase tracking-[0.2em]">{label}</p>
                 {isEditing && field ? (
                     <input
-                        className="w-full bg-transparent border-b border-primary text-sm font-black text-slate-900 focus:outline-none py-1"
+                        className="w-full bg-transparent border-b border-primary text-sm font-black text-foreground focus:outline-none py-1"
                         value={val || ''}
                         onChange={(e) => onChange(e.target.value)}
                     />
                 ) : (
-                    <p className="text-sm font-black text-slate-900 truncate">{value || 'UNSPECIFIED'}</p>
+                    <p className="text-sm font-black text-foreground truncate">{value || 'UNSPECIFIED'}</p>
                 )}
             </div>
         </div>
     )
 }
 
-function ClearanceLevel({ label, level, color = "text-slate-900" }: any) {
+function ClearanceLevel({ label, level, color = "text-foreground" }: any) {
     return (
-        <div className="flex items-center justify-between p-5 bg-white rounded-[1.5rem] border border-slate-100 shadow-sm group hover:border-primary/20 transition-all">
-            <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{label}</span>
+        <div className="flex items-center justify-between p-5 bg-card rounded-[1.5rem] border border-border shadow-sm group hover:border-primary/20 transition-all">
+            <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">{label}</span>
             <span className={`text-[10px] font-black uppercase tracking-tighter italic ${color}`}>{level}</span>
         </div>
     )
@@ -788,13 +788,13 @@ function ClearanceLevel({ label, level, color = "text-slate-900" }: any) {
 
 function StatsCard({ title, value, icon }: any) {
     return (
-        <div className="glass-panel p-10 rounded-[3rem] border border-slate-100 bg-white shadow-xl flex items-center gap-8 group hover:shadow-2xl hover:-translate-y-1 transition-all">
-            <div className="h-20 w-20 rounded-[1.75rem] bg-slate-50 flex items-center justify-center transition-transform group-hover:rotate-6 duration-500">
+        <div className="glass-panel p-10 rounded-[3rem] border border-border bg-card shadow-xl flex items-center gap-8 group hover:shadow-2xl hover:-translate-y-1 transition-all">
+            <div className="h-20 w-20 rounded-[1.75rem] bg-muted flex items-center justify-center transition-transform group-hover:rotate-6 duration-500">
                 {icon}
             </div>
             <div>
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">{title}</p>
-                <p className="text-3xl font-black text-slate-900 uppercase tracking-tighter italic">{value}</p>
+                <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-1">{title}</p>
+                <p className="text-3xl font-black text-foreground uppercase tracking-tighter italic">{value}</p>
             </div>
         </div>
     )

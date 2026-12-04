@@ -134,7 +134,7 @@ export default function ServicesAdmin() {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div className="space-y-1">
                     <h1 className="text-3xl font-black text-foreground tracking-tighter uppercase flex items-center gap-4">
-                        Service <span className="brand-gradient italic">Catalog</span>
+                        Service <span className="brand-gradient">Catalog</span>
                         <div className="flex items-center gap-2 px-3 py-1 bg-emerald-500/10 text-emerald-500 rounded-full text-[10px] tracking-widest font-black uppercase border border-emerald-500/20 italic">
                             <Activity className="h-3 w-3 animate-pulse" /> Live Grid
                         </div>
@@ -144,8 +144,8 @@ export default function ServicesAdmin() {
                 
                 <div className="flex items-center gap-4">
                     <div className="flex bg-muted p-1.5 rounded-2xl border border-border">
-                        <button onClick={() => setView('ACTIVE')} className={`px-6 py-3 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all ${view === 'ACTIVE' ? 'bg-white text-primary shadow-lg shadow-black/5' : 'text-slate-400 hover:text-slate-600'}`}>Standard Catalog</button>
-                        <button onClick={() => setView('TEMPLATES')} className={`px-6 py-3 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all ${view === 'TEMPLATES' ? 'bg-white text-primary shadow-lg shadow-black/5' : 'text-slate-400 hover:text-slate-600'}`}>Reusable Templates</button>
+                        <button onClick={() => setView('ACTIVE')} className={`px-6 py-3 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all ${view === 'ACTIVE' ? 'bg-card text-primary shadow-lg shadow-black/5' : 'text-muted-foreground hover:text-muted-foreground'}`}>Standard Catalog</button>
+                        <button onClick={() => setView('TEMPLATES')} className={`px-6 py-3 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all ${view === 'TEMPLATES' ? 'bg-card text-primary shadow-lg shadow-black/5' : 'text-muted-foreground hover:text-muted-foreground'}`}>Reusable Templates</button>
                     </div>
                     <button
                         onClick={() => { setIsAdding(true); resetForm(); }}

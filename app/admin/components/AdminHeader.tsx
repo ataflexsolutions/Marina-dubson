@@ -19,6 +19,9 @@ const PAGE_TITLES: Record<string, string> = {
     '/admin/clients': 'Clients',
     '/admin/reporters': 'Reporters',
     '/admin/messages': 'Messages',
+    '/admin/inquiries': 'Website Inquiries',
+    '/admin/jobs': 'Jobs',
+    '/admin/documents': 'Documents',
     '/admin/content': 'Content',
     '/admin/blogs': 'Blog Management',
     '/admin/email-campaigns': 'Email Campaigns',
@@ -301,7 +304,7 @@ export default function AdminHeader({ onToggleSidebar }: { onToggleSidebar: () =
                                     ))
                                 ) : (
                                     <div className="py-8 text-center">
-                                        <MessageSquare className="h-8 w-8 text-muted-foreground/20 mx-auto mb-2" />
+                                        <MessageSquare className="h-8 w-8 text-muted-foreground/50 mx-auto mb-2" />
                                         <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">No messages yet</p>
                                     </div>
                                 )}
@@ -345,7 +348,7 @@ export default function AdminHeader({ onToggleSidebar }: { onToggleSidebar: () =
                             <div className="max-h-[350px] overflow-y-auto">
                                 {notifications.length === 0 && pendingBookings.length === 0 && addonAlerts.length === 0 && (
                                     <div className="py-8 text-center">
-                                        <Bell className="h-8 w-8 text-muted-foreground/20 mx-auto mb-2" />
+                                        <Bell className="h-8 w-8 text-muted-foreground/50 mx-auto mb-2" />
                                         <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">All clear</p>
                                     </div>
                                 )}
@@ -360,7 +363,7 @@ export default function AdminHeader({ onToggleSidebar }: { onToggleSidebar: () =
                                         }}
                                         className={`w-full px-4 py-3 flex gap-3 hover:bg-muted transition-colors border-b border-border/50 text-left last:border-0 group ${!n.isRead ? 'bg-amber-500/5' : ''}`}
                                     >
-                                        <div className="h-8 w-8 rounded-lg bg-amber-500/10 text-amber-600 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                                        <div className="h-8 w-8 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-300 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
                                             <Bell className="h-4 w-4" />
                                         </div>
                                         <div className="flex-1 min-w-0">
@@ -385,7 +388,7 @@ export default function AdminHeader({ onToggleSidebar }: { onToggleSidebar: () =
                                         }}
                                         className="w-full px-4 py-3 flex gap-3 hover:bg-muted transition-colors border-b border-border/50 text-left last:border-0 group"
                                     >
-                                        <div className="h-8 w-8 rounded-lg bg-amber-500/10 text-amber-600 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                                        <div className="h-8 w-8 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-300 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
                                             <Clock className="h-4 w-4" />
                                         </div>
                                         <div className="flex-1 min-w-0">

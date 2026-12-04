@@ -182,16 +182,16 @@ export default function TeamManagementPage() {
             {/* ── Header ── */}
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="space-y-1 min-w-0">
-                    <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight uppercase truncate">
+                    <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-foreground tracking-tight uppercase truncate">
                         Team <span className="text-blue-600 italic">Management</span>
                     </h1>
-                    <p className="text-slate-500 font-medium font-poppins text-sm">
+                    <p className="text-muted-foreground font-medium font-poppins text-sm">
                         Coordinate internal staff, roles, and task management.
                     </p>
                 </div>
                 <div className="flex flex-col xs:flex-row items-stretch xs:items-center gap-3 w-full sm:w-auto">
                     <div className="relative group flex-1 sm:flex-none font-poppins">
-                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 group-focus-within:text-primary transition-colors" />
+                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                         <input
                             className="w-full sm:min-w-[260px] px-12 py-3 rounded-2xl bg-muted/50 border border-border text-xs font-black uppercase tracking-widest outline-none focus:ring-2 focus:ring-primary/10 text-foreground"
                             placeholder="Search Personnel..."
@@ -237,7 +237,7 @@ export default function TeamManagementPage() {
                             </h3>
                             <button
                                 onClick={() => setShowMemberModal(true)}
-                                className="h-9 w-9 rounded-xl bg-gray-900 dark:bg-white flex items-center justify-center text-white dark:text-gray-900 hover:scale-105 transition-all shadow-lg"
+                                className="h-9 w-9 rounded-xl bg-gray-900 dark:bg-card flex items-center justify-center text-white dark:text-foreground hover:scale-105 transition-all shadow-lg"
                             >
                                 <UserPlus className="h-4 w-4" />
                             </button>

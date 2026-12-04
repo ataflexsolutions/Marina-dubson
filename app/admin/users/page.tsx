@@ -30,7 +30,7 @@ export default function AdminUserRegistryPage() {
     const [filters, setFilters] = useState({
         role: 'All Roles',
         clientType: 'All Clients',
-        search: ''
+        search: '',
     })
     const [loadingUsers, setLoadingUsers] = useState(true)
     const [creating, setCreating] = useState(false)
@@ -56,9 +56,7 @@ export default function AdminUserRegistryPage() {
             if (filters.search.trim()) query.set('search', filters.search.trim())
 
             const resp = await fetch(`/api/admin/users?${query.toString()}`, {
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
+                headers: { Authorization: `Bearer ${token}` },
             })
 
             if (!resp.ok) {
@@ -85,19 +83,16 @@ export default function AdminUserRegistryPage() {
     }, [fetchUsers])
 
     const handleFormChange = (field: keyof FormState, value: string) => {
-        setForm(prev => ({
-            ...prev,
-            [field]: value
-        }))
+        setForm((prev) => ({ ...prev, [field]: value }))
         setStatusHint('')
         setTempPassword(null)
     }
 
     const handleRoleChange = (value: string) => {
-        setForm(prev => ({
+        setForm((prev) => ({
             ...prev,
             role: value,
-            clientType: value === 'AGENCY' ? 'AGENCY' : prev.clientType || 'PRIVATE'
+            clientType: value === 'AGENCY' ? 'AGENCY' : prev.clientType || 'PRIVATE',
         }))
         setStatusHint('')
         setTempPassword(null)
@@ -123,40 +118,26 @@ export default function AdminUserRegistryPage() {
                 email: form.email.trim(),
                 role: form.role,
                 company: form.company.trim() || undefined,
-                password: form.password.trim() || undefined,
             }
+            if (showClientTypeSelect) payload.clientType = form.clientType
+            if (form.password.trim()) payload.password = form.password.trim()
 
-            if (showClientTypeSelect) {
-                payload.clientType = form.clientType
-            }
-
-            const response = await fetch('/api/admin/users', {
+            const resp = await fetch('/api/admin/users', {
                 method: 'POST',
                 headers: {
+                    Authorization: `Bearer ${token}`,
                     'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`
                 },
-                body: JSON.stringify(payload)
+                body: JSON.stringify(payload),
             })
+            const body = await resp.json().catch(() => ({}))
+            if (!resp.ok) throw new Error(body.error || 'Unable to create this account.')
 
-            if (!response.ok) {
-                if (response.status === 401) {
-                    window.location.href = '/login'
-                    return
-                }
-                const body = await response.json().catch(() => null)
-                throw new Error(body?.error || 'Failed to create account.')
-            }
-
-            const data = await response.json()
-            setStatusHint(`${data.user.firstName} ${data.user.lastName} added as ${data.user.role}.`)
-            if (data.temporaryPassword) {
-                setTempPassword(data.temporaryPassword)
-            }
+            setStatusHint(`Created ${form.firstName} ${form.lastName}.`)
+            if (body.temporaryPassword) setTempPassword(body.temporaryPassword)
             setForm({ ...DEFAULT_FORM })
-            fetchUsers()
+            await fetchUsers()
         } catch (error: any) {
-            console.error('Create user failed:', error)
             setErrorMessage(error.message || 'Unable to create this account.')
         } finally {
             setCreating(false)
@@ -164,165 +145,98 @@ export default function AdminUserRegistryPage() {
     }
 
     return (
-        <div className="max-w-[1600px] mx-auto px-4 py-8 lg:px-10 space-y-8">
-            <header className="flex flex-col gap-1">
-                <p className="text-xs uppercase tracking-[0.4em] text-muted-foreground">CRM Command Center</p>
-                <h1 className="text-3xl font-black text-foreground flex items-center gap-3">
-                    <ShieldCheck className="h-6 w-6 text-primary" /> Account Management
+        <div className="portal-page">
+            <header className="space-y-1">
+                <p className="text-xs uppercase tracking-widest text-muted-foreground">CRM</p>
+                <h1 className="text-2xl sm:text-3xl font-bold text-foreground flex items-center gap-2">
+                    <ShieldCheck className="h-6 w-6 text-primary" /> User Accounts
                 </h1>
                 <p className="text-sm text-muted-foreground max-w-2xl">
-                    Provision reporters, clients, agencies, and staff from one stable surface. Use the filters to find existing accounts, then spin up a new user with the correct role and client type.
+                    Create and find reporters, clients, agencies, and staff.
                 </p>
             </header>
 
-            <div className="grid gap-8 lg:grid-cols-[minmax(280px,360px),1fr]">
-                <section className="space-y-6 p-6 bg-card border border-border rounded-[2rem] shadow-lg shadow-primary/10">
-                    <div className="flex items-center gap-3 text-sm font-black uppercase tracking-[0.4em] text-primary">
-                        <UserPlus className="h-5 w-5" />
-                        <span>Create Account</span>
+            <div className="grid gap-6 lg:grid-cols-[320px,1fr]">
+                <section className="portal-card p-5 space-y-4 h-fit">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-primary">
+                        <UserPlus className="h-4 w-4" />
+                        Create account
                     </div>
 
-                    <form className="space-y-4" onSubmit={handleSubmit}>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <input
-                                value={form.firstName}
-                                onChange={(e) => handleFormChange('firstName', e.target.value)}
-                                placeholder="First Name"
-                                required
-                                className="luxury-input"
-                            />
-                            <input
-                                value={form.lastName}
-                                onChange={(e) => handleFormChange('lastName', e.target.value)}
-                                placeholder="Last Name"
-                                required
-                                className="luxury-input"
-                            />
+                    <form className="space-y-3" onSubmit={handleSubmit}>
+                        <div className="grid grid-cols-2 gap-2">
+                            <input value={form.firstName} onChange={(e) => handleFormChange('firstName', e.target.value)} placeholder="First name" required className="luxury-input" />
+                            <input value={form.lastName} onChange={(e) => handleFormChange('lastName', e.target.value)} placeholder="Last name" required className="luxury-input" />
                         </div>
-
-                        <input
-                            value={form.email}
-                            onChange={(e) => handleFormChange('email', e.target.value)}
-                            placeholder="Email"
-                            type="email"
-                            required
-                            className="luxury-input"
-                        />
-
-                        <input
-                            value={form.company}
-                            onChange={(e) => handleFormChange('company', e.target.value)}
-                            placeholder="Company"
-                            className="luxury-input"
-                        />
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <select
-                                value={form.role}
-                                onChange={(e) => handleRoleChange(e.target.value)}
-                                className="luxury-input"
-                            >
-                                {ADMIN_ROLE_OPTIONS.map(role => (
+                        <input value={form.email} onChange={(e) => handleFormChange('email', e.target.value)} placeholder="Email" type="email" required className="luxury-input" />
+                        <input value={form.company} onChange={(e) => handleFormChange('company', e.target.value)} placeholder="Company (optional)" className="luxury-input" />
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <select value={form.role} onChange={(e) => handleRoleChange(e.target.value)} className="portal-select">
+                                {ADMIN_ROLE_OPTIONS.map((role) => (
                                     <option key={role} value={role}>{role}</option>
                                 ))}
                             </select>
-
                             {showClientTypeSelect ? (
-                                <select
-                                    value={form.clientType}
-                                    onChange={(e) => handleFormChange('clientType', e.target.value)}
-                                    className="luxury-input"
-                                >
-                                    <option value="PRIVATE">Private Client</option>
-                                    <option value="AGENCY">Agency Client</option>
+                                <select value={form.clientType} onChange={(e) => handleFormChange('clientType', e.target.value)} className="portal-select">
+                                    <option value="PRIVATE">Private</option>
+                                    <option value="AGENCY">Agency</option>
                                 </select>
                             ) : (
-                                <div className="text-xs uppercase tracking-[0.3em] text-muted-foreground py-3 px-4 rounded-xl border border-border bg-muted/50 text-center">
-                                    Role does not require client type
+                                <div className="text-xs text-muted-foreground py-3 px-3 rounded-xl border border-border bg-muted/50 text-center">
+                                    No client type
                                 </div>
                             )}
                         </div>
-
-                        <input
-                            value={form.password}
-                            onChange={(e) => handleFormChange('password', e.target.value)}
-                            type="password"
-                            placeholder="Set temporary password (leave blank to auto-generate)"
-                            className="luxury-input"
-                        />
-
-                        <p className="text-[10px] uppercase tracking-[0.3em] text-muted-foreground">Passwords auto-generate when blank. Share the generated string if you want to self-manage onboarding.</p>
-
-                        <button
-                            type="submit"
-                            disabled={creating}
-                            className="w-full py-3 rounded-2xl bg-primary text-white font-black uppercase tracking-[0.3em] text-xs hover:bg-primary/90 transition disabled:opacity-50 flex items-center justify-center gap-2"
-                        >
-                            {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Provision Account'}
+                        <input value={form.password} onChange={(e) => handleFormChange('password', e.target.value)} type="password" placeholder="Temp password (optional)" className="luxury-input" />
+                        <p className="text-xs text-muted-foreground">Leave password blank to auto-generate.</p>
+                        <button type="submit" disabled={creating} className="w-full py-3 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-2">
+                            {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Create account'}
                         </button>
-
-                        {statusHint && (
-                            <p className="text-sm text-emerald-500 font-semibold">{statusHint}</p>
-                        )}
-
+                        {statusHint && <p className="text-sm text-emerald-600 dark:text-emerald-400">{statusHint}</p>}
                         {tempPassword && (
-                            <div className="p-3 bg-emerald-50 border border-emerald-100 rounded-xl text-sm text-emerald-700">
+                            <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-sm text-emerald-700 dark:text-emerald-300">
                                 Temporary password: <span className="font-semibold">{tempPassword}</span>
                             </div>
                         )}
-
-                        {errorMessage && (
-                            <p className="text-sm text-red-500 font-semibold">{errorMessage}</p>
-                        )}
+                        {errorMessage && <p className="text-sm text-rose-500">{errorMessage}</p>}
                     </form>
                 </section>
 
-                <section className="space-y-4">
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="flex items-center gap-2 text-xs uppercase tracking-[0.4em] text-muted-foreground">
-                            <Users className="h-4 w-4" />
-                            <span>Directory</span>
+                <section className="space-y-3">
+                    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                        <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                            <Users className="h-4 w-4" /> Directory
                         </div>
-                        <div className="flex flex-wrap gap-3">
-                            <div className="flex items-center gap-2 border border-border rounded-xl px-3 py-2 bg-muted/50">
-                                <Search className="h-4 w-4 text-muted-foreground" />
+                        <div className="grid grid-cols-1 sm:grid-cols-[minmax(220px,1fr)_160px_160px] lg:grid-cols-[minmax(260px,1fr)_170px_170px] gap-2 w-full lg:w-auto">
+                            <div className="flex items-center gap-2 border border-border rounded-xl px-3 py-2 bg-card min-w-0">
+                                <Search className="h-4 w-4 text-muted-foreground shrink-0" />
                                 <input
                                     value={filters.search}
-                                    onChange={(e) => setFilters(prev => ({ ...prev, search: e.target.value }))}
-                                    placeholder="Search by name or email"
-                                    className="bg-transparent text-sm focus:outline-none"
+                                    onChange={(e) => setFilters((prev) => ({ ...prev, search: e.target.value }))}
+                                    placeholder="Search name or email"
+                                    className="bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none w-full"
                                 />
                             </div>
-                            <select
-                                value={filters.role}
-                                onChange={(e) => setFilters(prev => ({ ...prev, role: e.target.value }))}
-                                className="luxury-input min-w-[150px]"
-                            >
-                                {ROLE_FILTERS.map(role => (
+                            <select value={filters.role} onChange={(e) => setFilters((prev) => ({ ...prev, role: e.target.value }))} className="portal-select">
+                                {ROLE_FILTERS.map((role) => (
                                     <option key={role} value={role}>{role}</option>
                                 ))}
                             </select>
-                            <select
-                                value={filters.clientType}
-                                onChange={(e) => setFilters(prev => ({ ...prev, clientType: e.target.value }))}
-                                className="luxury-input min-w-[150px]"
-                            >
-                                {CLIENT_TYPE_FILTERS.map(type => (
+                            <select value={filters.clientType} onChange={(e) => setFilters((prev) => ({ ...prev, clientType: e.target.value }))} className="portal-select">
+                                {CLIENT_TYPE_FILTERS.map((type) => (
                                     <option key={type} value={type}>{type}</option>
                                 ))}
                             </select>
                         </div>
                     </div>
 
-                    <div className="overflow-hidden border border-border rounded-[2rem] bg-card">
-                        <div className="flex items-center justify-between px-5 py-3 bg-muted/40 border-b border-border text-[10px] uppercase tracking-[0.4em] text-muted-foreground">
+                    <div className="portal-card overflow-hidden">
+                        <div className="hidden md:grid grid-cols-[1.4fr_0.7fr_0.7fr_1fr_0.7fr] gap-3 px-5 py-3 bg-muted/50 border-b border-border text-xs font-semibold text-muted-foreground">
                             <span>User</span>
-                            <div className="flex items-center gap-6">
-                                <span>Role</span>
-                                <span>Client Type</span>
-                                <span>Company</span>
-                                <span>Date</span>
-                            </div>
+                            <span>Role</span>
+                            <span>Client</span>
+                            <span>Company</span>
+                            <span>Joined</span>
                         </div>
 
                         {loadingUsers ? (
@@ -330,25 +244,21 @@ export default function AdminUserRegistryPage() {
                                 <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
                             </div>
                         ) : users.length === 0 ? (
-                            <div className="p-8 text-center text-sm text-muted-foreground">
-                                No accounts match the current filters.
-                            </div>
+                            <div className="p-8 text-center text-sm text-muted-foreground">No accounts match the current filters.</div>
                         ) : (
-                            <div className="space-y-2">
-                                {users.map(user => (
-                                    <div key={user.id} className="flex flex-col gap-3 px-5 py-4 border-b last:border-b-0 border-border bg-background/50">
-                                        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                                            <div>
-                                                <p className="text-sm font-black text-foreground">{user.firstName} {user.lastName}</p>
-                                                <p className="text-xs uppercase tracking-[0.3em] text-muted-foreground">{user.email}</p>
-                                            </div>
-                                            <div className="flex items-center gap-4 text-xs font-semibold uppercase tracking-[0.3em]">
-                                                <span>{user.role}</span>
-                                                <span>{user.contact?.clientType || '—'}</span>
-                                                <span>{user.contact?.companyName || user.company || '—'}</span>
-                                                <span>{new Date(user.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
-                                            </div>
+                            <div>
+                                {users.map((user) => (
+                                    <div key={user.id} className="portal-list-row md:grid md:grid-cols-[1.4fr_0.7fr_0.7fr_1fr_0.7fr] md:gap-3 md:items-center">
+                                        <div className="min-w-0">
+                                            <p className="portal-list-title truncate">{user.firstName} {user.lastName}</p>
+                                            <p className="portal-list-meta truncate">{user.email}</p>
                                         </div>
+                                        <p className="text-sm text-foreground"><span className="md:hidden text-muted-foreground">Role · </span>{user.role}</p>
+                                        <p className="text-sm text-foreground"><span className="md:hidden text-muted-foreground">Client · </span>{user.contact?.clientType || '—'}</p>
+                                        <p className="text-sm text-muted-foreground truncate"><span className="md:hidden">Company · </span>{user.contact?.companyName || user.company || '—'}</p>
+                                        <p className="text-sm text-muted-foreground">
+                                            {new Date(user.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                                        </p>
                                     </div>
                                 ))}
                             </div>

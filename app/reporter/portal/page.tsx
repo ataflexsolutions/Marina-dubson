@@ -499,7 +499,7 @@ export default function ReporterPortal() {
                                 <div className="relative z-10">
                                     <p className="text-[10px] font-black uppercase tracking-widest opacity-80 mb-2">Net Earnings</p>
                                     <h3 className="text-4xl font-black tracking-tighter mb-4">$8,420.50</h3>
-                                    <div className="flex items-center gap-2 text-[10px] font-bold bg-white/20 w-fit px-3 py-1 rounded-lg backdrop-blur-sm">
+                                    <div className="flex items-center gap-2 text-[10px] font-bold bg-card/20 w-fit px-3 py-1 rounded-lg backdrop-blur-sm">
                                         <TrendingUp className="h-3 w-3" />
                                         <span>+12.5% this month</span>
                                     </div>

@@ -357,7 +357,7 @@ export default function AdministrativeSettingsPage() {
                 {/* Control Sidebar */}
                 <aside className="lg:col-span-1 space-y-6">
                     <div className="space-y-1">
-                        <h3 className="text-[9px] font-black text-gray-400 uppercase tracking-[0.3em] mb-4">Hierarchy Controls</h3>
+                        <h3 className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.3em] mb-4">Hierarchy Controls</h3>
                         <nav className="flex flex-col gap-1.5">
                             <SettingsTab active={activeTab === 'PROFILE'} onClick={() => setActiveTab('PROFILE')} icon={<User />} label="Root Identity" />
                             <SettingsTab active={activeTab === 'SECURITY'} onClick={() => setActiveTab('SECURITY')} icon={<Shield />} label="Security" />
@@ -369,11 +369,11 @@ export default function AdministrativeSettingsPage() {
                         </nav>
                     </div>
 
-                    <div className="p-6 rounded-[2rem] bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 shadow-inner group">
+                    <div className="p-6 rounded-[2rem] bg-gray-100 dark:bg-card/5 border border-border dark:border-white/10 shadow-inner group">
                         <Power className="h-6 w-6 text-gray-300 dark:text-gray-600 mb-3 group-hover:text-rose-500 transition-colors" />
-                        <h4 className="text-[10px] font-black text-gray-900 dark:text-white uppercase tracking-widest mb-0.5">Emergency Off-Grid</h4>
-                        <p className="text-[9px] text-gray-400 font-bold uppercase leading-relaxed tracking-tighter">Temporarily disable all external API endpoints and secure the system.</p>
-                        <button className="w-full py-3 mt-4 bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 text-[9px] font-black uppercase text-rose-500 hover:bg-rose-500 hover:text-white rounded-lg transition-all">Enable Lockdown</button>
+                        <h4 className="text-[10px] font-black text-foreground dark:text-white uppercase tracking-widest mb-0.5">Emergency Off-Grid</h4>
+                        <p className="text-[9px] text-muted-foreground font-bold uppercase leading-relaxed tracking-tighter">Temporarily disable all external API endpoints and secure the system.</p>
+                        <button className="w-full py-3 mt-4 bg-card dark:bg-card/5 border border-border dark:border-white/10 text-[9px] font-black uppercase text-rose-500 hover:bg-rose-500 hover:text-white rounded-lg transition-all">Enable Lockdown</button>
                     </div>
                 </aside>
 
@@ -381,7 +381,7 @@ export default function AdministrativeSettingsPage() {
                 <div className="lg:col-span-3 space-y-8">
                     {activeTab === 'PROFILE' && (
                         <div className="glass-panel rounded-[2rem] p-8 space-y-8 animate-in slide-in-from-right-8 duration-500">
-                            <div className="flex flex-col md:flex-row md:items-center gap-8 pb-8 border-b border-gray-100 dark:border-white/5">
+                            <div className="flex flex-col md:flex-row md:items-center gap-8 pb-8 border-b border-border dark:border-white/5">
                                 <div className="flex-shrink-0">
                                     <ProfileUpload
                                         label="Command Identity"
@@ -390,10 +390,10 @@ export default function AdministrativeSettingsPage() {
                                     />
                                 </div>
                                 <div className="space-y-0.5">
-                                    <h3 className="text-xl font-black text-gray-900 dark:text-white uppercase tracking-tight">
+                                    <h3 className="text-xl font-black text-foreground dark:text-white uppercase tracking-tight">
                                         {formData.firstName} {formData.lastName}
                                     </h3>
-                                    <p className="text-[10px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-[0.3em]">
+                                    <p className="text-[10px] font-black text-muted-foreground dark:text-muted-foreground uppercase tracking-[0.3em]">
                                         {user?.role || 'ADMINISTRATOR'} • Access Point
                                     </p>
                                 </div>
@@ -456,15 +456,15 @@ export default function AdministrativeSettingsPage() {
                                 />
                             </div>
 
-                            <div className="pt-10 border-t border-gray-100 dark:border-white/5 flex items-center justify-between">
+                            <div className="pt-10 border-t border-border dark:border-white/5 flex items-center justify-between">
                                 <div className="flex items-center gap-4">
                                     <Command className="h-10 w-10 text-gray-200 dark:text-gray-700" />
                                     <div>
-                                        <p className="text-sm font-black text-gray-900 dark:text-white uppercase">Change Security Access Key</p>
-                                        <p className="text-[10px] text-gray-400 dark:text-gray-500 font-bold uppercase tracking-widest mt-0.5">Last updated 14 days ago</p>
+                                        <p className="text-sm font-black text-foreground dark:text-white uppercase">Change Security Access Key</p>
+                                        <p className="text-[10px] text-muted-foreground dark:text-muted-foreground font-bold uppercase tracking-widest mt-0.5">Last updated 14 days ago</p>
                                     </div>
                                 </div>
-                                <button className="px-6 py-3 rounded-xl bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/10 text-[10px] font-black uppercase text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-white/10 transition-all">Initiate Reset</button>
+                                <button className="px-6 py-3 rounded-xl bg-muted dark:bg-card/5 border border-border dark:border-white/10 text-[10px] font-black uppercase text-foreground dark:text-white hover:bg-gray-100 dark:hover:bg-card/10 transition-all">Initiate Reset</button>
                             </div>
                         </div>
                     )}
@@ -472,8 +472,8 @@ export default function AdministrativeSettingsPage() {
                     {activeTab === 'NETWORK' && (
                         <div className="glass-panel rounded-[2rem] p-8 space-y-8 animate-in slide-in-from-right-8 duration-500">
                             <div>
-                                <h3 className="text-lg font-black text-gray-900 dark:text-white uppercase tracking-tight">Network Grid Coordination</h3>
-                                <p className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest mt-1.5">Manage the links between legal clients and stenographic professionals.</p>
+                                <h3 className="text-lg font-black text-foreground dark:text-white uppercase tracking-tight">Network Grid Coordination</h3>
+                                <p className="text-[10px] font-bold text-muted-foreground dark:text-muted-foreground uppercase tracking-widest mt-1.5">Manage the links between legal clients and stenographic professionals.</p>
                             </div>
                             <div className="space-y-6">
                                 <SecurityToggle
@@ -656,8 +656,8 @@ export default function AdministrativeSettingsPage() {
                         <div className="glass-panel rounded-[2rem] p-8 space-y-6 animate-in slide-in-from-right-8 duration-500">
                             <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
                                 <div>
-                                    <h3 className="text-lg font-black text-gray-900 dark:text-white uppercase tracking-tight">Add-On Services</h3>
-                                    <p className="text-[10px] text-gray-400 dark:text-gray-500 uppercase tracking-widest mt-1.5">Create, edit, or remove add-on services and expedite tiers.</p>
+                                    <h3 className="text-lg font-black text-foreground dark:text-white uppercase tracking-tight">Add-On Services</h3>
+                                    <p className="text-[10px] text-muted-foreground dark:text-muted-foreground uppercase tracking-widest mt-1.5">Create, edit, or remove add-on services and expedite tiers.</p>
                                 </div>
                                 <div className="flex gap-2">
                                     <button
@@ -665,7 +665,7 @@ export default function AdministrativeSettingsPage() {
                                             setNewAddOn({ label: '', value: '', category: 'ADD_ON', description: '' })
                                             setEditingOption(null)
                                         }}
-                                        className="px-4 py-2 rounded-full bg-white border border-border text-[10px] font-black uppercase tracking-[0.3em] hover:bg-primary/5 transition"
+                                        className="px-4 py-2 rounded-full bg-card border border-border text-[10px] font-black uppercase tracking-[0.3em] hover:bg-primary/5 transition"
                                     >
                                         Reset Form
                                     </button>
@@ -775,7 +775,7 @@ function SettingsTab({ icon, label, active, onClick }: any) {
             onClick={onClick}
             className={`flex items-center gap-4 w-full p-4 rounded-xl transition-all duration-500 group ${active
                 ? 'bg-primary text-white shadow-xl shadow-primary/20 translate-x-1'
-                : 'text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white hover:bg-white dark:hover:bg-white/5 hover:shadow-lg hover:shadow-gray-200/20'
+                : 'text-muted-foreground dark:text-muted-foreground hover:text-foreground dark:hover:text-white hover:bg-card dark:hover:bg-card/5 hover:shadow-lg hover:shadow-gray-200/20'
                 }`}
         >
             <div className={`transition-all duration-500 ${active ? 'text-white' : 'text-gray-300 group-hover:text-primary group-hover:rotate-12'}`}>
@@ -816,19 +816,19 @@ function SecurityToggle({ label, status, icon, active, onClick }: any) {
     return (
         <div
             onClick={onClick}
-            className="flex items-center justify-between p-6 rounded-[2rem] bg-gray-50/50 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 border border-transparent hover:border-gray-100 dark:hover:border-white/10 hover:shadow-lg transition-all cursor-pointer group"
+            className="flex items-center justify-between p-6 rounded-[2rem] bg-muted/50 dark:bg-card/5 hover:bg-card dark:hover:bg-card/10 border border-transparent hover:border-border dark:hover:border-white/10 hover:shadow-lg transition-all cursor-pointer group"
         >
             <div className="flex items-center gap-6">
-                <div className="h-12 w-12 rounded-2xl bg-white dark:bg-white/5 flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform">
+                <div className="h-12 w-12 rounded-2xl bg-card dark:bg-card/5 flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform">
                     {icon}
                 </div>
                 <div>
-                    <h4 className="text-sm font-black text-gray-900 dark:text-white uppercase tracking-tight">{label}</h4>
-                    <p className="text-[10px] text-gray-400 dark:text-gray-500 font-bold uppercase tracking-widest mt-0.5">{status}</p>
+                    <h4 className="text-sm font-black text-foreground dark:text-white uppercase tracking-tight">{label}</h4>
+                    <p className="text-[10px] text-muted-foreground dark:text-muted-foreground font-bold uppercase tracking-widest mt-0.5">{status}</p>
                 </div>
             </div>
             <div className={`h-8 w-14 rounded-full p-1 flex items-center transition-all ${active ? 'bg-emerald-500 justify-end' : 'bg-gray-200 dark:bg-gray-700 justify-start'} relative shadow-inner`}>
-                <div className="h-6 w-6 rounded-full bg-white shadow-lg"></div>
+                <div className="h-6 w-6 rounded-full bg-card shadow-lg"></div>
             </div>
         </div>
     )
@@ -836,24 +836,24 @@ function SecurityToggle({ label, status, icon, active, onClick }: any) {
 
 function InfrastructureCard({ label, status, icon, load }: any) {
     return (
-        <div className="glass-panel p-6 rounded-[2rem] space-y-6 border border-gray-100 dark:border-white/5 hover:shadow-xl transition-all group">
+        <div className="glass-panel p-6 rounded-[2rem] space-y-6 border border-border dark:border-white/5 hover:shadow-xl transition-all group">
             <div className="flex justify-between items-start">
-                <div className="h-10 w-10 rounded-xl bg-gray-50 dark:bg-white/5 flex items-center justify-center group-hover:bg-white dark:group-hover:bg-white/10 group-hover:shadow-md transition-all">
+                <div className="h-10 w-10 rounded-xl bg-muted dark:bg-card/5 flex items-center justify-center group-hover:bg-card dark:group-hover:bg-card/10 group-hover:shadow-md transition-all">
                     <div className="scale-90">{icon}</div>
                 </div>
                 <div className="text-right">
-                    <p className="text-[8px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-widest">Active Load</p>
-                    <p className="text-lg font-black text-gray-900 dark:text-white tracking-tighter">{load}</p>
+                    <p className="text-[8px] font-black text-muted-foreground dark:text-muted-foreground uppercase tracking-widest">Active Load</p>
+                    <p className="text-lg font-black text-foreground dark:text-white tracking-tighter">{load}</p>
                 </div>
             </div>
             <div>
-                <h4 className="text-xs font-black text-gray-900 dark:text-white uppercase tracking-tight mb-1.5">{label}</h4>
+                <h4 className="text-xs font-black text-foreground dark:text-white uppercase tracking-tight mb-1.5">{label}</h4>
                 <div className="flex items-center gap-1.5">
                     <CheckCircle2 className="h-3 w-3 text-emerald-500" />
                     <span className="text-[8px] font-black text-emerald-500 uppercase tracking-widest">{status}</span>
                 </div>
             </div>
-            <div className="h-1 w-full bg-gray-100 dark:bg-white/5 rounded-full overflow-hidden">
+            <div className="h-1 w-full bg-gray-100 dark:bg-card/5 rounded-full overflow-hidden">
                 <div className="h-full bg-primary transition-all duration-1000" style={{ width: load }}></div>
             </div>
         </div>
