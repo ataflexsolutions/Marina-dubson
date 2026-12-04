@@ -29,6 +29,7 @@ interface Reporter {
     avatar?: string | null
     certification?: string | null
     approvalStatus?: string | null
+    emailVerified?: boolean | null
 }
 
 export default function ReportersPage() {
@@ -54,7 +55,10 @@ export default function ReportersPage() {
             if (!res.ok) throw new Error('Failed to fetch users')
 
             const data = await res.json()
-            const reporters = (data.users || []).filter((u: any) => u.role === 'REPORTER')
+            // Hide unverified signups — admin only sees reporters after email confirmation
+            const reporters = (data.users || []).filter(
+                (u: any) => u.role === 'REPORTER' && u.emailVerified !== false
+            )
             setUsers(reporters)
         } catch (error) {
             console.error('Failed to fetch reporters:', error)

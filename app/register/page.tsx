@@ -48,7 +48,6 @@ export default function RegisterPage() {
 
             if (response.ok) {
                 setSuccess(true)
-                setTimeout(() => router.push('/login'), 2000)
             } else {
                 setError(data.error || 'Registration failed. Please try again.')
             }
@@ -79,8 +78,8 @@ export default function RegisterPage() {
                             <div className="h-24 w-24 bg-emerald-50 rounded-[2.5rem] flex items-center justify-center mx-auto mb-8 shadow-inner">
                                 <CheckCircle2 className="h-12 w-12 text-emerald-500" />
                             </div>
-                            <h2 className="text-2xl font-black text-gray-900 uppercase">Account Created</h2>
-                            <p className="text-gray-500 font-medium mt-3 max-w-xs mx-auto">Welcome to the team! You can now log in to access your portal.</p>
+                            <h2 className="text-2xl font-black text-gray-900 uppercase">Check Your Email</h2>
+                            <p className="text-gray-500 font-medium mt-3 max-w-xs mx-auto">We sent a verification link. Confirm your email before signing in{formData.role === 'REPORTER' ? ' — then admin can approve your application' : ''}.</p>
                             <button onClick={() => router.push('/login')} className="mt-8 text-blue-600 font-black text-xs uppercase tracking-widest hover:underline flex items-center justify-center gap-2 mx-auto">
                                 Go to Login <ArrowRight className="h-4 w-4" />
                             </button>
@@ -145,7 +144,7 @@ export default function RegisterPage() {
                                         required
                                         value={formData.firstName}
                                         onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-                                        className="w-full px-5 py-4 rounded-2xl bg-gray-50 border-transparent focus:bg-white focus:ring-2 focus:ring-blue-100 outline-none transition-all placeholder:text-gray-400 font-medium text-sm"
+                                        className="w-full px-5 py-4 rounded-2xl bg-gray-50 border-transparent text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-100 outline-none transition-all placeholder:text-gray-400 font-medium text-sm"
                                         placeholder="Jane"
                                     />
                                 </div>
@@ -155,7 +154,7 @@ export default function RegisterPage() {
                                         required
                                         value={formData.lastName}
                                         onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-                                        className="w-full px-5 py-4 rounded-2xl bg-gray-50 border-transparent focus:bg-white focus:ring-2 focus:ring-blue-100 outline-none transition-all placeholder:text-gray-400 font-medium text-sm"
+                                        className="w-full px-5 py-4 rounded-2xl bg-gray-50 border-transparent text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-100 outline-none transition-all placeholder:text-gray-400 font-medium text-sm"
                                         placeholder="Doe"
                                     />
                                 </div>
@@ -170,7 +169,7 @@ export default function RegisterPage() {
                                         required
                                         value={formData.email}
                                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                        className="w-full pl-12 pr-4 py-4 rounded-2xl bg-gray-50 border-transparent focus:bg-white focus:ring-2 focus:ring-blue-100 outline-none transition-all placeholder:text-gray-400 font-medium text-sm"
+                                        className="w-full pl-12 pr-4 py-4 rounded-2xl bg-gray-50 border-transparent text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-100 outline-none transition-all placeholder:text-gray-400 font-medium text-sm"
                                         placeholder="jane.doe@firm.com"
                                     />
                                 </div>
@@ -186,7 +185,7 @@ export default function RegisterPage() {
                                         minLength={8}
                                         value={formData.password}
                                         onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                                        className="w-full pl-12 pr-4 py-4 rounded-2xl bg-gray-50 border-transparent focus:bg-white focus:ring-2 focus:ring-blue-100 outline-none transition-all placeholder:text-gray-400 font-medium text-sm"
+                                        className="w-full pl-12 pr-4 py-4 rounded-2xl bg-gray-50 border-transparent text-slate-900 focus:bg-white focus:ring-2 focus:ring-blue-100 outline-none transition-all placeholder:text-gray-400 font-medium text-sm"
                                         placeholder="••••••••"
                                     />
                                 </div>

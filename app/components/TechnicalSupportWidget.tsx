@@ -23,7 +23,9 @@ function roleForUser(user: any): TsRole | null {
     const role = String(user?.role || '').toUpperCase()
     if (role === 'ADMIN' || role === 'MANAGER' || role === 'SUPER_ADMIN' || role === 'STAFF') return 'admin'
     if (role === 'REPORTER') return 'reporter'
-    if (role === 'CLIENT') return user?.clientType === 'AGENCY' ? 'agency' : 'private'
+    if (role === 'CLIENT' || role === 'AGENCY') {
+        return role === 'AGENCY' || user?.clientType === 'AGENCY' ? 'agency' : 'private'
+    }
     return null
 }
 

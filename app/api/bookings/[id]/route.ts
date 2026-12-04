@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 import { extractTokenFromHeader, verifyToken } from '@/lib/auth'
 import { sendEmail } from '@/lib/email'
+import { notifyAdmins, resolveAdminEmail } from '@/lib/admin-notifications'
 import { z } from 'zod'
 const updateSchema = z.object({
     specialRequirements: z.string().optional(),
@@ -102,9 +103,14 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
             // Client submitted add-ons -> notify admin
             if (!isAdmin) {
                 try {
+                    const clientLabel =
+                        booking.contact?.companyName ||
+                        (booking.contact
+                            ? `${booking.contact.firstName} ${booking.contact.lastName}`
+                            : 'Unknown')
                     await sendEmail({
-                        to: 'admin@marinadubson.com',
-                        subject: `Add-on update for booking ${booking.bookingNumber} (${booking.contact?.companyName || (booking.contact ? `${booking.contact.firstName} ${booking.contact.lastName}` : 'Unknown')})`,
+                        to: resolveAdminEmail(),
+                        subject: `Add-on update for booking ${booking.bookingNumber} (${clientLabel})`,
                         html: `
                             <p>A client updated add-ons/special requirements for their booking.</p>
                             <p><strong>Booking:</strong> ${booking.bookingNumber}</p>
@@ -113,6 +119,14 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
                             <p><strong>New Notes:</strong></p>
                             <pre>${(data.specialRequirements || '').replace(/</g, '&lt;')}</pre>
                         `
+                    })
+                    await notifyAdmins({
+                        type: 'BOOKING_ADDON',
+                        title: `Add-on update — ${booking.bookingNumber}`,
+                        body: clientLabel,
+                        href: `/admin/bookings?id=${bookingId}`,
+                        entityType: 'booking',
+                        entityId: bookingId,
                     })
                 } catch (notifyErr) {
                     console.error('Admin notification failed (non-fatal):', notifyErr)

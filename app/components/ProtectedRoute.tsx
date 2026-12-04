@@ -30,7 +30,18 @@ export default function ProtectedRoute({
 
                 if (allowedRoles && !allowedRoles.includes(role)) {
                     console.log(`Role ${role} not authorized. Expected: ${allowedRoles}`)
-                    router.push('/login')
+                    // Send to the correct portal instead of /login (avoids redirect blink loops)
+                    if (role === 'ADMIN' || role === 'MANAGER' || role === 'SUPER_ADMIN') {
+                        router.replace('/admin/dashboard')
+                    } else if (role === 'REPORTER') {
+                        router.replace('/reporter/portal')
+                    } else if (role === 'STAFF') {
+                        router.replace('/staff/portal')
+                    } else if (role === 'CLIENT' || role === 'AGENCY') {
+                        router.replace('/client/portal')
+                    } else {
+                        router.replace('/login')
+                    }
                     return
                 }
 

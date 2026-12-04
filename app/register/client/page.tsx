@@ -2,23 +2,19 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import {
     Mail,
     Lock,
     User,
-    Globe,
     ArrowRight,
     Loader2,
     CheckCircle2,
-    ShieldCheck,
     AlertCircle,
     Building2,
     Phone
 } from 'lucide-react'
 
 export default function ClientRegisterPage() {
-    const router = useRouter()
     const [formData, setFormData] = useState({
         firstName: '',
         lastName: '',
@@ -46,7 +42,6 @@ export default function ClientRegisterPage() {
 
             if (response.ok) {
                 setSuccess(true)
-                setTimeout(() => router.push('/login'), 2000)
             } else {
                 const data = await response.json()
                 setError(data.error || 'Identity verification failed.')
@@ -79,10 +74,18 @@ export default function ClientRegisterPage() {
                     {success ? (
                         <div className="text-center py-12 animate-in zoom-in-95 duration-500">
                             <div className="h-24 w-24 bg-emerald-500/10 rounded-[2.5rem] flex items-center justify-center mx-auto mb-8 border border-emerald-500/20">
-                                <CheckCircle2 className="h-12 w-12 text-emerald-500 animate-bounce" />
+                                <CheckCircle2 className="h-12 w-12 text-emerald-500" />
                             </div>
-                            <h2 className="text-2xl font-black text-gray-900 uppercase tracking-tight">Account Synchronized</h2>
-                            <p className="text-gray-500 font-bold mt-3 uppercase tracking-widest text-[10px]">Redirecting to Secure Gate...</p>
+                            <h2 className="text-2xl font-black text-gray-900 uppercase tracking-tight">Check Your Email</h2>
+                            <p className="text-gray-500 font-bold mt-3 uppercase tracking-widest text-[10px] leading-relaxed max-w-sm mx-auto">
+                                We sent a verification link to your inbox. Confirm your email, then sign in.
+                            </p>
+                            <Link
+                                href="/login"
+                                className="inline-flex mt-8 text-[10px] font-black uppercase tracking-widest text-blue-600 hover:underline"
+                            >
+                                Back to login
+                            </Link>
                         </div>
                     ) : (
                         <form onSubmit={handleSubmit} className="space-y-8">
@@ -102,7 +105,7 @@ export default function ClientRegisterPage() {
                                             required
                                             value={formData.firstName}
                                             onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-                                            className="luxury-input pl-16"
+                                            className="luxury-input pl-16 text-slate-900 placeholder:text-slate-400"
                                             placeholder="FIRST NAME"
                                         />
                                     </div>
@@ -113,7 +116,7 @@ export default function ClientRegisterPage() {
                                         required
                                         value={formData.lastName}
                                         onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-                                        className="luxury-input"
+                                        className="luxury-input text-slate-900 placeholder:text-slate-400"
                                         placeholder="LAST NAME"
                                     />
                                 </div>
@@ -128,7 +131,7 @@ export default function ClientRegisterPage() {
                                             required
                                             value={formData.company}
                                             onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-                                            className="luxury-input pl-16"
+                                            className="luxury-input pl-16 text-slate-900 placeholder:text-slate-400"
                                             placeholder="LAW FIRM INC."
                                         />
                                     </div>
@@ -141,7 +144,7 @@ export default function ClientRegisterPage() {
                                             required
                                             value={formData.phone}
                                             onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                                            className="luxury-input pl-16"
+                                            className="luxury-input pl-16 text-slate-900 placeholder:text-slate-400"
                                             placeholder="(555) 000-0000"
                                         />
                                     </div>
@@ -157,7 +160,7 @@ export default function ClientRegisterPage() {
                                         required
                                         value={formData.email}
                                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                        className="luxury-input pl-16"
+                                        className="luxury-input pl-16 text-slate-900 placeholder:text-slate-400"
                                         placeholder="WORK@FIRM.COM"
                                     />
                                 </div>
@@ -172,7 +175,7 @@ export default function ClientRegisterPage() {
                                         minLength={8}
                                         value={formData.password}
                                         onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                                        className="luxury-input pl-16"
+                                        className="luxury-input pl-16 text-slate-900 placeholder:text-slate-400"
                                         placeholder="CREATE SECURE PASSWORD"
                                     />
                                 </div>

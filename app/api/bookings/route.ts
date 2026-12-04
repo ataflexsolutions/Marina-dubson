@@ -292,11 +292,16 @@ export async function POST(request: NextRequest) {
             html: emailTemplate.html,
         })
 
-        // Notify Admin of New Booking
+        // Notify Admin of New Booking (email + in-app bell)
         try {
+            const { notifyAdmins, resolveAdminEmail } = await import('@/lib/admin-notifications')
+            const clientLabel =
+                b.contact?.companyName ||
+                (b.contact ? `${b.contact.firstName} ${b.contact.lastName}` : 'Unknown')
+            const subject = `ALERT: New booking ${bookingNumber} (${clientLabel})`
             await sendEmail({
-                to: process.env.ADMIN_EMAIL || 'admin@marinadubson.com',
-                subject: `ALERT: New booking ${bookingNumber} (${b.contact?.companyName || (b.contact ? b.contact.firstName + ' ' + b.contact.lastName : 'Unknown')})`,
+                to: resolveAdminEmail(),
+                subject,
                 html: `
                     <div style="font-family: sans-serif;">
                         <h2>New Booking Strategy Detected</h2>
@@ -321,6 +326,14 @@ export async function POST(request: NextRequest) {
                         <a href="${process.env.NEXT_PUBLIC_APP_URL}/admin/bookings?id=${booking.id}" style="background: #0284c7; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">View in Admin Portal</a>
                     </div>
                 `
+            })
+            await notifyAdmins({
+                type: 'BOOKING_NEW',
+                title: `New booking ${bookingNumber}`,
+                body: `${booking.proceedingType} — ${clientLabel}`,
+                href: `/admin/bookings?id=${booking.id}`,
+                entityType: 'booking',
+                entityId: booking.id,
             })
         } catch (adminNotifyErr) {
             console.error('New booking admin notification failed:', adminNotifyErr)

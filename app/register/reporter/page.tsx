@@ -85,9 +85,9 @@ export default function ReporterRegisterPage() {
                             <div className="h-24 w-24 bg-emerald-500/10 rounded-[2.5rem] flex items-center justify-center mx-auto mb-8 border border-emerald-500/20">
                                 <CheckCircle2 className="h-12 w-12 text-emerald-500" />
                             </div>
-                            <h2 className="text-2xl font-black text-gray-900 uppercase tracking-tight">Application Received</h2>
+                            <h2 className="text-2xl font-black text-gray-900 uppercase tracking-tight">Check Your Email</h2>
                             <p className="text-gray-500 font-bold mt-3 uppercase tracking-widest text-[10px] leading-relaxed max-w-sm mx-auto">
-                                Your reporter account is pending admin approval. You will be able to sign in after Marina reviews your application.
+                                We sent a verification link to your inbox. Confirm your email first — then Marina can review and approve your application.
                             </p>
                             <Link
                                 href="/login"
@@ -114,7 +114,7 @@ export default function ReporterRegisterPage() {
                                             required
                                             value={formData.firstName}
                                             onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-                                            className="luxury-input pl-16 focus:border-emerald-100 focus:ring-emerald-50/50"
+                                            className="luxury-input pl-16 text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:ring-emerald-50/50"
                                             placeholder="FIRST NAME"
                                         />
                                     </div>
@@ -125,7 +125,7 @@ export default function ReporterRegisterPage() {
                                         required
                                         value={formData.lastName}
                                         onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-                                        className="luxury-input focus:border-emerald-100 focus:ring-emerald-50/50"
+                                        className="luxury-input text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:ring-emerald-50/50"
                                         placeholder="LAST NAME"
                                     />
                                 </div>
@@ -141,7 +141,7 @@ export default function ReporterRegisterPage() {
                                         <input
                                             value={formData.certification}
                                             onChange={(e) => setFormData({ ...formData, certification: e.target.value })}
-                                            className="luxury-input pl-16 focus:border-emerald-100 focus:ring-emerald-50/50"
+                                            className="luxury-input pl-16 text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:ring-emerald-50/50"
                                             placeholder="e.g. CSR, RPR, CRR — or leave blank"
                                         />
                                     </div>
@@ -154,7 +154,7 @@ export default function ReporterRegisterPage() {
                                             required
                                             value={formData.phone}
                                             onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                                            className="luxury-input pl-16 focus:border-emerald-100 focus:ring-emerald-50/50"
+                                            className="luxury-input pl-16 text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:ring-emerald-50/50"
                                             placeholder="MOBILE NUMBER"
                                         />
                                     </div>
@@ -170,7 +170,7 @@ export default function ReporterRegisterPage() {
                                         required
                                         value={formData.email}
                                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                        className="luxury-input pl-16 focus:border-emerald-100 focus:ring-emerald-50/50"
+                                        className="luxury-input pl-16 text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:ring-emerald-50/50"
                                         placeholder="PROFESSIONAL EMAIL"
                                     />
                                 </div>
@@ -185,7 +185,7 @@ export default function ReporterRegisterPage() {
                                         minLength={8}
                                         value={formData.password}
                                         onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                                        className="luxury-input pl-16 focus:border-emerald-100 focus:ring-emerald-50/50"
+                                        className="luxury-input pl-16 text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:ring-emerald-50/50"
                                         placeholder="SECURE ACCESS KEY"
                                     />
                                 </div>

@@ -4,6 +4,7 @@ import prisma from '@/lib/prisma'
 import { extractTokenFromHeader, verifyToken } from '@/lib/auth'
 import { z } from 'zod'
 import { sendEmail } from '@/lib/email'
+import { notifyAdmins } from '@/lib/admin-notifications'
 
 const escapeHtml = (value: string) =>
     value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
@@ -67,9 +68,18 @@ export async function POST(request: NextRequest) {
             },
         })
 
-        // Email notification is best-effort: the inquiry is already saved, so a mail failure must not fail the form.
+        // Email + in-app bell — best-effort: inquiry is already saved.
         try {
             await notifyNewInquiry(data)
+            const name = [data.firstName, data.lastName].filter(Boolean).join(' ')
+            await notifyAdmins({
+                type: 'CONTACT_INQUIRY',
+                title: 'New website inquiry',
+                body: `${name} (${data.email})${data.source ? ` — ${data.source}` : ''}`,
+                href: '/admin/inquiries',
+                entityType: 'contactInquiry',
+                entityId: inquiry.id,
+            })
         } catch (notifyError) {
             console.error('Contact inquiry notification error:', notifyError)
         }

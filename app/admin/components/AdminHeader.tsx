@@ -36,6 +36,8 @@ export default function AdminHeader({ onToggleSidebar }: { onToggleSidebar: () =
     const [isNotifOpen, setIsNotifOpen] = useState(false)
     const [isMsgOpen, setIsMsgOpen] = useState(false)
 
+    const [notifications, setNotifications] = useState<any[]>([])
+    const [unreadNotifCount, setUnreadNotifCount] = useState(0)
     const [pendingBookings, setPendingBookings] = useState<any[]>([])
     const [addonAlerts, setAddonAlerts] = useState<any[]>([])
     const [recentMessages, setRecentMessages] = useState<any[]>([])
@@ -80,20 +82,24 @@ export default function AdminHeader({ onToggleSidebar }: { onToggleSidebar: () =
         try {
             const token = localStorage.getItem('token')
             if (!token) return
+            const headers = { Authorization: `Bearer ${token}` }
 
-            // Fetch Pending Bookings (Notifications)
-            const bookingRes = await fetch('/api/bookings?status=SUBMITTED&limit=10', {
-                headers: { 'Authorization': `Bearer ${token}` }
-            })
+            // In-app admin notifications (mirrors Marina email alerts)
+            const notifRes = await fetch('/api/admin/notifications?limit=20', { headers })
+            if (notifRes.ok) {
+                const data = await notifRes.json()
+                setNotifications(data.notifications || [])
+                setUnreadNotifCount(data.unreadCount || 0)
+            }
+
+            // Live booking queue (supplemental)
+            const bookingRes = await fetch('/api/bookings?status=SUBMITTED&limit=10', { headers })
             if (bookingRes.ok) {
                 const data = await bookingRes.json()
                 setPendingBookings(data.bookings || [])
             }
 
-            // Fetch add-on alerts (bookings with special requirements)
-            const addonRes = await fetch('/api/bookings?limit=25', {
-                headers: { 'Authorization': `Bearer ${token}` }
-            })
+            const addonRes = await fetch('/api/bookings?limit=25', { headers })
             if (addonRes.ok) {
                 const data = await addonRes.json()
                 const list = (data.bookings || []).filter((b: any) =>
@@ -103,10 +109,7 @@ export default function AdminHeader({ onToggleSidebar }: { onToggleSidebar: () =
                 setAddonAlerts(list.slice(0, 5))
             }
 
-            // Fetch Messages
-            const msgRes = await fetch('/api/messages?limit=5', {
-                headers: { 'Authorization': `Bearer ${token}` }
-            })
+            const msgRes = await fetch('/api/messages?limit=5', { headers })
             if (msgRes.ok) {
                 const data = await msgRes.json()
                 const msgs = data.messages || []
@@ -115,6 +118,44 @@ export default function AdminHeader({ onToggleSidebar }: { onToggleSidebar: () =
             }
         } catch { /* silent */ }
     }, [user?.id, user?.userId])
+
+    const markNotificationRead = async (id: string) => {
+        try {
+            const token = localStorage.getItem('token')
+            if (!token) return
+            await fetch('/api/admin/notifications', {
+                method: 'PATCH',
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ id }),
+            })
+            setNotifications((prev) =>
+                prev.map((n) => (n.id === id ? { ...n, isRead: true } : n))
+            )
+            setUnreadNotifCount((c) => Math.max(0, c - 1))
+        } catch { /* silent */ }
+    }
+
+    const markAllNotificationsRead = async () => {
+        try {
+            const token = localStorage.getItem('token')
+            if (!token) return
+            await fetch('/api/admin/notifications', {
+                method: 'PATCH',
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ markAllRead: true }),
+            })
+            setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })))
+            setUnreadNotifCount(0)
+        } catch { /* silent */ }
+    }
+
+    const bellCount = unreadNotifCount + pendingBookings.length + addonAlerts.length
 
     useEffect(() => {
         fetchData()
@@ -276,10 +317,10 @@ export default function AdminHeader({ onToggleSidebar }: { onToggleSidebar: () =
                         className={`relative p-2 rounded-lg transition-all border ${isNotifOpen ? 'bg-muted border-border text-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-muted border-transparent hover:border-border'}`}
                         aria-label="Notifications">
                         <Bell className="h-4 w-4" />
-                        {(pendingBookings.length > 0 || addonAlerts.length > 0) && (
+                        {bellCount > 0 && (
                             <span className="absolute -top-0.5 -right-0.5 h-4 min-w-[16px] px-0.5 text-[10px] font-bold
                                              bg-amber-500 text-white rounded-full flex items-center justify-center border border-card animate-pulse">
-                                {pendingBookings.length + addonAlerts.length}
+                                {bellCount}
                             </span>
                         )}
                     </button>
@@ -288,15 +329,52 @@ export default function AdminHeader({ onToggleSidebar }: { onToggleSidebar: () =
                         <div className="absolute right-0 mt-2 w-80 bg-card border border-border rounded-xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-200 z-[500]">
                             <div className="px-4 py-3 border-b border-border flex justify-between items-center bg-muted/30">
                                 <h3 className="text-xs font-black uppercase tracking-widest text-foreground">Notifications</h3>
-                                <Link href="/admin/bookings" onClick={() => setIsNotifOpen(false)} className="text-[10px] font-bold text-primary hover:underline">Monitor All</Link>
+                                <div className="flex items-center gap-3">
+                                    {unreadNotifCount > 0 && (
+                                        <button
+                                            type="button"
+                                            onClick={markAllNotificationsRead}
+                                            className="text-[10px] font-bold text-muted-foreground hover:text-foreground"
+                                        >
+                                            Mark all read
+                                        </button>
+                                    )}
+                                    <Link href="/admin/bookings" onClick={() => setIsNotifOpen(false)} className="text-[10px] font-bold text-primary hover:underline">Monitor</Link>
+                                </div>
                             </div>
                             <div className="max-h-[350px] overflow-y-auto">
-                                {pendingBookings.length === 0 && addonAlerts.length === 0 && (
+                                {notifications.length === 0 && pendingBookings.length === 0 && addonAlerts.length === 0 && (
                                     <div className="py-8 text-center">
                                         <Bell className="h-8 w-8 text-muted-foreground/20 mx-auto mb-2" />
                                         <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">All clear</p>
                                     </div>
                                 )}
+
+                                {notifications.map((n) => (
+                                    <button
+                                        key={n.id}
+                                        onClick={() => {
+                                            if (!n.isRead) markNotificationRead(n.id)
+                                            if (n.href) router.push(n.href)
+                                            setIsNotifOpen(false)
+                                        }}
+                                        className={`w-full px-4 py-3 flex gap-3 hover:bg-muted transition-colors border-b border-border/50 text-left last:border-0 group ${!n.isRead ? 'bg-amber-500/5' : ''}`}
+                                    >
+                                        <div className="h-8 w-8 rounded-lg bg-amber-500/10 text-amber-600 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                                            <Bell className="h-4 w-4" />
+                                        </div>
+                                        <div className="flex-1 min-w-0">
+                                            <div className="flex justify-between items-start gap-2">
+                                                <p className="text-xs font-bold text-foreground tracking-tight mb-0.5 truncate">{n.title}</p>
+                                                {!n.isRead && <span className="h-1.5 w-1.5 rounded-full bg-amber-500 mt-1.5 flex-shrink-0" />}
+                                            </div>
+                                            <p className="text-[10px] font-medium text-muted-foreground line-clamp-2">{n.body}</p>
+                                            <p className="text-[8px] font-bold text-muted-foreground/70 uppercase tracking-widest mt-1">
+                                                {format(new Date(n.createdAt), 'MMM d · HH:mm')}
+                                            </p>
+                                        </div>
+                                    </button>
+                                ))}
 
                                 {pendingBookings.slice(0, 5).map((booking) => (
                                     <button

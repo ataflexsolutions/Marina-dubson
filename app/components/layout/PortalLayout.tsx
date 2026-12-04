@@ -15,9 +15,11 @@ interface PortalLayoutProps {
 
 export default function PortalLayout({ children, navigation, userRole }: PortalLayoutProps) {
     const [isCollapsed, setIsCollapsed] = useState(false)
+    // Agency accounts use role AGENCY but share the client portal with CLIENT
+    const allowedRoles = userRole === 'CLIENT' ? ['CLIENT', 'AGENCY'] : [userRole]
 
     return (
-        <ProtectedRoute allowedRoles={[userRole]}>
+        <ProtectedRoute allowedRoles={allowedRoles}>
             <div className="flex h-screen overflow-hidden bg-background transition-colors duration-300">
 
                 {/* Sidebar */}

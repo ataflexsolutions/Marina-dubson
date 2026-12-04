@@ -17,6 +17,9 @@ model User {
   // PENDING = awaiting admin vetting (reporters self-signup)
   // APPROVED = can log in / work | REJECTED = blocked
   approvalStatus   String    @default("APPROVED")
+  emailVerified        Boolean   @default(true)
+  emailVerifyToken     String?
+  emailVerifyExpires   DateTime?
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
   avatar           String?
@@ -346,6 +349,25 @@ model EmailLog {
   @@index([recipient])
   @@index([emailType])
   @@index([sentAt])
+}
+
+/// In-app admin bell items (mirrors admin/Marina email alerts)
+model AdminNotification {
+  id         String    @id @default(cuid())
+  userId     String? // null = visible to all admins; set to target a specific admin
+  type       String // BOOKING_NEW, BOOKING_ADDON, CONTACT_INQUIRY, SIGNUP_VERIFIED, REPORTER_APPROVAL, ...
+  title      String
+  body       String
+  href       String?
+  entityType String?
+  entityId   String?
+  isRead     Boolean   @default(false)
+  readAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId, isRead, createdAt])
+  @@index([type, entityId])
+  @@index([createdAt])
 }
 
 model Campaign {

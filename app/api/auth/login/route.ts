@@ -79,6 +79,12 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: 'Auth failed' }, { status: 401 })
         }
 
+        if (!user.emailVerified) {
+            return NextResponse.json(
+                { error: 'Please verify your email first. Check your inbox for the verification link.' },
+                { status: 403 }
+            )
+        }
         if (user.approvalStatus === 'PENDING') {
             return NextResponse.json(
                 { error: 'Your account is pending admin approval. You will be able to sign in once approved.' },

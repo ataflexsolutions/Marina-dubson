@@ -276,7 +276,26 @@ body {
   }
 
   .luxury-input {
-    @apply w-full bg-white border-2 border-slate-200 rounded-xl px-5 py-4 text-base font-medium text-foreground placeholder:text-slate-400 outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-50/50 transition-all duration-200;
+    @apply w-full bg-white border-2 border-slate-200 rounded-xl px-5 py-4 text-base font-medium outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-50/50 transition-all duration-200;
+    color: #0f172a !important;
+    caret-color: #0f172a !important;
+    -webkit-text-fill-color: #0f172a;
+  }
+
+  .luxury-input::placeholder {
+    color: #94a3b8 !important;
+    -webkit-text-fill-color: #94a3b8;
+    opacity: 1;
+  }
+
+  /* Keep typed/autofilled text readable on white inputs (dark pages / browser autofill) */
+  .luxury-input:-webkit-autofill,
+  .luxury-input:-webkit-autofill:hover,
+  .luxury-input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #0f172a !important;
+    caret-color: #0f172a;
+    box-shadow: 0 0 0px 1000px #ffffff inset;
+    transition: background-color 9999s ease-in-out 0s;
   }
 
   .luxury-btn {
