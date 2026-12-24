@@ -4,6 +4,7 @@ import prisma from '@/lib/prisma'
 import { blockStatusOf, NO_NEW_WORK_MESSAGE } from '@/lib/account-block'
 import { getAuth, isManager, PUBLIC_CONTACT_SELECT } from '@/lib/access'
 import { announceBookingChange } from '@/lib/booking-emails'
+import { findOfficeAdmin } from '@/lib/admin-notifications'
 import { assignReporterData, CLOSED_STATUSES } from '@/lib/booking-status'
 import { MARKET_JOB_SELECT, toMarketJob } from '@/lib/market-view'
 import { z } from 'zod'
@@ -71,10 +72,7 @@ export async function POST(request: NextRequest) {
             const reporter = await prisma.user.findUnique({
                 where: { id: payload.userId }
             })
-            const admin = await prisma.user.findFirst({
-                where: { role: 'ADMIN' },
-                orderBy: { createdAt: 'asc' }
-            })
+            const admin = await findOfficeAdmin(['ADMIN'])
 
             if (admin && reporter) {
                 const content = data.notInterested

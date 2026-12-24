@@ -5,6 +5,7 @@ import { extractTokenFromHeader, verifyToken } from '@/lib/auth'
 import { z } from 'zod'
 import { isManager, isStaff } from '@/lib/access'
 import { getBookingThread, threadCounterpart } from '@/lib/booking-thread'
+import { findOfficeAdmin } from '@/lib/admin-notifications'
 
 const messageSchema = z.object({
     content: z.string().min(1),
@@ -138,12 +139,7 @@ export async function POST(request: NextRequest) {
         // Find recipient: use provided ID or default to an admin node for client/reporter/staff.
         let recipientId = data.recipientId
         let claimRecord = null
-        const defaultAdmin = await prisma.user.findFirst({
-            where: {
-                role: { in: ['ADMIN', 'SUPER_ADMIN', 'MANAGER', 'STAFF'] }
-            },
-            orderBy: { createdAt: 'asc' }
-        })
+        const defaultAdmin = await findOfficeAdmin(['ADMIN', 'SUPER_ADMIN', 'MANAGER', 'STAFF'])
 
         if (data.claimId) {
             claimRecord = await prisma.jobClaim.findUnique({ where: { id: data.claimId } })

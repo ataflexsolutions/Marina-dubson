@@ -8,6 +8,20 @@ export function resolveAdminEmail(): string {
     )
 }
 
+/**
+ * The admin account that receives the office's messages: the one whose email is ADMIN_EMAIL,
+ * or the oldest admin if there is no such account. Roles default to admins only.
+ */
+export async function findOfficeAdmin(roles: string[] = ['ADMIN', 'SUPER_ADMIN']) {
+    const email = resolveAdminEmail()
+    return (
+        (await prisma.user.findFirst({
+            where: { email: { equals: email, mode: 'insensitive' }, role: { in: roles } },
+        })) ||
+        (await prisma.user.findFirst({ where: { role: { in: roles } }, orderBy: { createdAt: 'asc' } }))
+    )
+}
+
 export type AdminNotifyInput = {
     type: string
     title: string

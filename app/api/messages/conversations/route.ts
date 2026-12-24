@@ -4,6 +4,7 @@ import prisma from '@/lib/prisma'
 import { extractTokenFromHeader, verifyToken } from '@/lib/auth'
 import { findClientContact, isReporter, isStaff } from '@/lib/access'
 import { bookingThreadWhere } from '@/lib/booking-thread'
+import { findOfficeAdmin } from '@/lib/admin-notifications'
 
 export async function GET(request: NextRequest) {
     try {
@@ -82,10 +83,7 @@ export async function GET(request: NextRequest) {
         }).sort((a, b) => (b.time?.getTime() || 0) - (a.time?.getTime() || 0))
 
         // Build claim-specific threads
-        const adminNode = await prisma.user.findFirst({
-            where: { role: { in: ['ADMIN', 'SUPER_ADMIN', 'MANAGER'] } },
-            orderBy: { createdAt: 'asc' }
-        })
+        const adminNode = await findOfficeAdmin(['ADMIN', 'SUPER_ADMIN', 'MANAGER'])
 
         const claimFilter = user.role === 'REPORTER'
             ? { reporterId: userId }
