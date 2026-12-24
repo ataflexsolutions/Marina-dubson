@@ -157,7 +157,7 @@ export default function AdminUserRegistryPage() {
                 </p>
             </header>
 
-            <div className="grid gap-6 lg:grid-cols-[320px,1fr]">
+            <div className="grid gap-6 lg:grid-cols-[320px,minmax(0,1fr)]">
                 <section className="portal-card p-5 space-y-4 h-fit">
                     <div className="flex items-center gap-2 text-sm font-semibold text-primary">
                         <UserPlus className="h-4 w-4" />
@@ -204,11 +204,11 @@ export default function AdminUserRegistryPage() {
                 </section>
 
                 <section className="space-y-3">
-                    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="flex flex-col gap-3 2xl:flex-row 2xl:items-center 2xl:justify-between">
                         <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
                             <Users className="h-4 w-4" /> Directory
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-[minmax(220px,1fr)_160px_160px] lg:grid-cols-[minmax(260px,1fr)_170px_170px] gap-2 w-full lg:w-auto">
+                        <div className="grid grid-cols-1 sm:grid-cols-[minmax(220px,1fr)_160px_160px] 2xl:grid-cols-[minmax(260px,1fr)_170px_170px] gap-2 w-full 2xl:w-auto">
                             <div className="flex items-center gap-2 border border-border rounded-xl px-3 py-2 bg-card min-w-0">
                                 <Search className="h-4 w-4 text-muted-foreground shrink-0" />
                                 <input
@@ -232,7 +232,7 @@ export default function AdminUserRegistryPage() {
                     </div>
 
                     <div className="portal-card overflow-hidden">
-                        <div className="hidden md:grid grid-cols-[1.4fr_0.7fr_0.7fr_1fr_0.7fr_1fr] gap-3 px-5 py-3 bg-muted/50 border-b border-border text-xs font-semibold text-muted-foreground">
+                        <div className="hidden md:grid grid-cols-[minmax(0,1.4fr)_minmax(0,0.7fr)_minmax(0,0.7fr)_minmax(0,1fr)_minmax(0,0.8fr)_auto] gap-3 px-5 py-3 bg-muted/50 border-b border-border text-xs font-semibold text-muted-foreground">
                             <span>User</span>
                             <span>Role</span>
                             <span>Client</span>
@@ -250,10 +250,11 @@ export default function AdminUserRegistryPage() {
                         ) : (
                             <div>
                                 {users.map((user) => (
-                                    <div key={user.id} className="portal-list-row md:grid md:grid-cols-[1.4fr_0.7fr_0.7fr_1fr_0.7fr_1fr] md:gap-3 md:items-center">
+                                    <div key={user.id} className="portal-list-row md:grid md:grid-cols-[minmax(0,1.4fr)_minmax(0,0.7fr)_minmax(0,0.7fr)_minmax(0,1fr)_minmax(0,0.8fr)_auto] md:gap-3 md:items-center">
                                         <div className="min-w-0">
                                             <p className="portal-list-title truncate">{user.firstName} {user.lastName}</p>
                                             <p className="portal-list-meta truncate">{user.email}</p>
+                                            {user.approvalStatus?.startsWith('BLOCKED') && <div className="mt-1"><BlockBadge status={user.approvalStatus} /></div>}
                                         </div>
                                         <p className="text-sm text-foreground"><span className="md:hidden text-muted-foreground">Role · </span>{user.role}</p>
                                         <p className="text-sm text-foreground"><span className="md:hidden text-muted-foreground">Client · </span>{user.contact?.clientType || '—'}</p>
@@ -261,8 +262,7 @@ export default function AdminUserRegistryPage() {
                                         <p className="text-sm text-muted-foreground">
                                             {new Date(user.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                                         </p>
-                                        <div className="flex flex-wrap items-center gap-2 mt-2 md:mt-0">
-                                            <BlockBadge status={user.approvalStatus} />
+                                        <div className="flex items-center mt-2 md:mt-0">
                                             <BlockButton
                                                 userId={user.id}
                                                 name={`${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email}

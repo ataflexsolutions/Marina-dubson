@@ -92,7 +92,7 @@ export function BlockButton({
             <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); setError(''); setOpen(true) }}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[10px] font-black uppercase tracking-widest transition-colors ${blocked ? 'border-emerald-200 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-500/10' : 'border-rose-200 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10'}`}
+                className={`inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 px-3 py-2 rounded-lg border text-[10px] font-black uppercase tracking-widest transition-colors ${blocked ? 'border-emerald-200 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-500/10' : 'border-rose-200 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10'}`}
             >
                 {blocked ? <ShieldCheck className="h-3 w-3" /> : <Ban className="h-3 w-3" />} {blocked ? 'Unblock' : 'Block'}
             </button>

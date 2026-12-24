@@ -210,11 +210,10 @@ function ClientCard({ user, onBlockChange }: { user: any; onBlockChange: (status
                         <div className="flex items-center gap-2">
                             <span className="px-2 py-0.5 rounded bg-primary/10 text-[8px] font-black text-primary uppercase tracking-widest border border-primary/20">{type === 'PRIVATE' ? 'Private' : type === 'AGENCY' ? 'Agency' : 'Client'}</span>
                             <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest truncate max-w-[120px]">{company}</span>
-                            <BlockBadge status={user.approvalStatus} />
                         </div>
+                        <BlockBadge status={user.approvalStatus} />
                     </div>
                 </div>
-                <BlockButton userId={user.id} name={name} status={user.approvalStatus} onChange={onBlockChange} />
             </div>
 
             <div className="space-y-2 relative z-10">
@@ -244,8 +243,8 @@ function ClientCard({ user, onBlockChange }: { user: any; onBlockChange: (status
                 </div>
             </div>
 
-            <div className="mt-4 pt-4 border-t border-border flex items-center justify-between relative z-10">
-                <div className="flex -space-x-1.5">
+            <div className="mt-4 pt-4 border-t border-border flex items-center justify-between gap-2 relative z-10">
+                <div className="flex -space-x-1.5 min-w-0 overflow-hidden">
                     {[1, 2, 3].map(i => (
                         <div key={i} className="h-6 w-6 rounded-full border border-card bg-muted flex items-center justify-center shadow-sm">
                             <Briefcase className="h-2.5 w-2.5 text-muted-foreground/30" />
@@ -253,13 +252,16 @@ function ClientCard({ user, onBlockChange }: { user: any; onBlockChange: (status
                     ))}
                     <div className="h-6 w-6 rounded-full border border-card bg-primary/10 flex items-center justify-center text-[7px] font-black text-primary shadow-sm">+4</div>
                 </div>
+                <div className="flex items-center gap-2 shrink-0">
+                <BlockButton userId={user.id} name={name} status={user.approvalStatus} onChange={onBlockChange} />
                 <button
                     onClick={() => router.push(`/admin/clients/${user.id}`)}
-                    className="luxury-button flex items-center gap-1.5 px-4 py-2 shadow-lg"
+                    className="luxury-button shrink-0 whitespace-nowrap flex items-center gap-1.5 px-4 py-2 shadow-lg"
                 >
                     <span className="text-[7px] font-black uppercase tracking-widest">Profile</span>
                     <ArrowRight className="h-3 w-3 group-hover:translate-x-1 transition-transform" />
                 </button>
+                </div>
             </div>
         </div>
     )

@@ -349,20 +349,17 @@ function ReporterCard({
                         type="button"
                         disabled={busy}
                         onClick={onApprove}
-                        className="luxury-button flex items-center gap-1.5 px-3 py-2 text-[10px] bg-emerald-600 hover:bg-emerald-700"
+                        className="luxury-button shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 py-2 text-[10px] bg-emerald-600 hover:bg-emerald-700"
                     >
                         <Award className="h-2.5 w-2.5" /> Approve now
                     </button>
                 ) : (
-                    <span className="text-[11px] font-medium text-muted-foreground">
-                        {status === 'APPROVED' ? 'Vetted reporter' : isBlocked(status) ? 'Blocked' : 'Rejected'}
-                    </span>
+                    <BlockButton userId={user.id} name={name} status={status} onChange={onBlockChange} />
                 )}
-                <BlockButton userId={user.id} name={name} status={status} onChange={onBlockChange} />
                 <button
                     type="button"
                     onClick={() => router.push(`/admin/reporters/${user.id}`)}
-                    className="luxury-button flex items-center gap-1.5 px-3 py-2 text-[10px]"
+                    className="luxury-button shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 py-2 text-[10px] ml-auto"
                 >
                     Profile <ArrowRight className="h-2.5 w-2.5" />
                 </button>
