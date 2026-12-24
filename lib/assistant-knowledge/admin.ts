@@ -20,7 +20,7 @@ To create a booking for a client: click Schedule Booking, select a date, then ch
 Filter tabs at the top:
 - Full Matrix: every booking.
 - Requires Review: newly submitted requests waiting for approval.
-- Active Operations: accepted bookings.
+- Active Operations: assigned and accepted bookings.
 - Reporter Availability: list of reporters to see who is available.
 You can search by case or client. Unopened bookings are highlighted until you open them.
 
@@ -31,7 +31,7 @@ How to review and approve a new booking:
 How to assign a reporter:
 1. Click Assign on the booking row. The Direct Assignment window opens.
 2. Pick a reporter from the list, or click Assign to Myself.
-3. To change it later, click the reporter name to reassign, or click Unassign. Assignment is locked once a booking is Completed.
+3. To change it later, click the reporter name to reassign, or click Unassign, which puts the job back on the open jobs board. Assignment is locked once a booking is Completed.
 
 How to post a booking to the reporter marketplace: on an unassigned booking click Publish (click Unpublish to pull it back). Reporters can then claim it from the Jobs area.
 
@@ -57,13 +57,16 @@ Two sections:
 
 Invoice a client: client invoices are created automatically when you use Complete & Bill on a booking. Open an invoice to see the line items (pages, copies, appearance fee, minimum fee, add-ons, expedite, wait time, after-hours, cancellation or late payment fees). On the invoice page you can:
 - Edit Invoice, change amounts, then Save Overrides (or Cancel Edit).
+- Send to Client: a new bill is a Draft that the client cannot see. Check it, then click Send to Client to email it and show it in their portal. Send Again emails it once more.
 - Settle Invoice to mark it paid.
-- Print, or copy the Payment Link to send the client.
+- Print, or create a Payment Link (valid for 24 hours) to send the client. Card payments include the 3.5% processing fee, and the bill is marked Paid automatically. Payment Link only appears once Stripe keys are set; until then the client settles the bill with one click and you get a "Client marked ... as paid" alert to confirm the money arrived.
 
 Pay a reporter (payout offer):
 1. In Invoices, open Reporter Matrix and click Generate Payout Offer.
 2. Select the booking and reporter (Select Operative), enter Pages, Page Rate ($), Appearance ($), Min Fee ($) and any notes, then click Transmit Offer.
 3. The reporter accepts or declines it in their portal. Open an offer to view its timeline, edit it (Save Offer) and add Admin Notes.
+
+4. When a reporter delivers the final transcript, a Draft payout is prepared automatically from their rates. Open it in Reporter Matrix, check the amounts and click Send Offer. The reporter cannot see drafts.
 
 ## Reports
 Reports & Analytics shows Total Bookings, Revenue Collected, Outstanding Balance, Active Clients, Cancellation Rate, Monthly Revenue (last 6 months, collected vs. outstanding), Booking Status Breakdown, Bill Status Breakdown and top clients by revenue paid. Choose a period (This Month, Last Month, All Time, etc.) and download Bookings CSV or Full Report CSV.
@@ -90,19 +93,22 @@ Set client-specific pricing:
 Block a client (stop new bookings): in Edit Profile & Pricing, use Protocol Blacklist ("Deny further booking clearance"), set it to ACTIVE and enter a reason. You can also set a Client Reliability Rating. The client page also has an Internal Staff Ledger for internal tasks (New Objective, Save Objective).
 
 ## Reporters (Admin only)
-Vet and manage court reporters. Filter by All, Pending, Approved, Rejected. Actions on each reporter: Approve (or Approve now), Reject / Block, and Remove. Remove erases the account if possible, or blocks it if it has linked records.
+Vet and manage court reporters. Filter by All, Pending, Approved, Rejected, Blocked. New sign-ups can be approved (Approve or Approve now) or rejected. Admins can Block or Unblock any reporter.
 
-Deactivating users: the portal has no separate "deactivate" button. For reporters use Reject / Block or Remove; for clients use Protocol Blacklist.
+Blocking users (admins only): use the Block button on Reporters, User Accounts, Private Clients, Agency Clients or Team (team members with a sign-in account). You confirm in an "are you sure" window. Nothing is deleted. If the account still has current work (a reporter's open assignments or payouts, a client's open bookings or unpaid bills), it shows "Blocked · finishing jobs": it can still sign in to finish that work, but sees no new jobs and cannot book; once the work is done it becomes fully blocked. Otherwise it is blocked at once and sees "You are temporarily blocked by admin. Kindly contact the administrator." at sign-in. Unblock restores normal access. You cannot block your own account, and managers cannot block. For clients you can also use Protocol Blacklist.
 
 ## Messages
 Internal messaging with clients and reporters. Use Find Clients & Reporters / Load Contacts to start a conversation, then type and Send. You can attach files, insert links, record voice notes, use emoji, Generate Video Link for a call, Copy Chat Log, and delete messages.
 
 ## Documents
-Document Archive for portal files. Click Upload New Document, choose a category (General Document, Rate Sheet, Contract, Invoice, Transcript, Résumé (public site)), optionally attach it to a booking, select the file (PDF, DOC, DOCX or TXT only) and click Upload. Filter by booking or category, search by filename, Download, or Reset filters.
+Document Archive for portal files. Click Upload New Document, choose a category (General Document, Rate Sheet, Contract, Invoice, Transcript, Rough Draft, Certified Transcript, Case Info / Exhibits, Client Upload, Résumé (public site)). Transcripts must be attached to a booking; the client is emailed when one is uploaded. Then optionally attach it to a booking, select the file (PDF, DOC, DOCX or TXT only) and click Upload. Filter by booking or category, search by filename, Download, or Reset filters.
 To update the résumé shown on the public website, upload a new file under the Résumé (public site) category; the most recently uploaded one is what visitors see.
 
 ## Website Inquiries
 Messages sent through the public website contact form. Filter by status and update each inquiry to New, Responded or Archived as you handle it.
+- Log Phone / Email Request: record a request that came in by phone or email so it follows the same path.
+- Create Booking: turn an inquiry into a booking. Choose the service, date, time and place, then keep it for review, take the job yourself, or post it to the jobs board. The client record is created or matched by email.
+- Invite to Portal: email the client a link to create their account. Their existing bookings appear once they sign up with the same email. The same button is on the booking details page.
 
 ## Campaigns (Admin only)
 Email outreach. Create a campaign with a Campaign Name (Internal), Subject Line and message, choose the audience (Clients, Reporters, Teams or All of Them), review recipients, then Launch / Broadcast Campaign. The list shows reach, opens and click performance.
@@ -129,7 +135,7 @@ Tabs: Overview, Data Requests, Data Retention, Security Incidents, Access Audit.
 Data deletion and other privacy requests: the Data Requests tab lists each request with its type (Right to Access, Right to Erasure, Right to Rectification, Right to Data Portability, Right to Restrict Processing), the requester's name and email, date, status, and days remaining to respond. All requests should be handled within 30 days; the Overview shows "Action Required" while any are pending. The screen tracks requests; carrying out an erasure (for example removing a reporter or blocking a client) is done in the relevant section. Other tabs: Data Retention policies, Report Incident for security incidents, Search Logs in Access Audit, and Export Compliance Reports (access audit, data requests, retention, security incidents).
 
 ## Booking and fee rules (as built)
-- Booking lifecycle: Submitted (Pending Review), then Accepted when an admin approves, Confirmed when the client confirms the terms, then Completed. Bookings can also be Cancelled or Declined.
+- Booking lifecycle: Submitted (Pending Review), then Assigned when a reporter has been given the job but has not accepted it yet, Accepted when the reporter accepts or an admin approves, Confirmed when the client confirms the terms, then Completed. Bookings can also be Cancelled or Declined.
 - Cancellation deadline: 3:00 PM on the previous business day before the proceeding (weekends are skipped, so a Monday job's deadline is Friday 3:00 PM). Cancelling before the deadline is free.
 - Late cancellation fees for private clients: $300 if cancelled between 3:00 PM and 6:00 PM on the previous business day; $400 after 6:00 PM through the day of the job.
 - Late cancellation fees for agency clients: $400 for arbitration/hearings, hearings and realtime proceedings; $300 for other proceedings.

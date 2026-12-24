@@ -14,7 +14,8 @@ export async function GET(request: NextRequest) {
 
         const invoices = await prisma.reporterInvoice.findMany({
             where: {
-                reporterId: payload.userId
+                reporterId: payload.userId,
+                status: { not: 'DRAFT' } // still being prepared by the admin
             },
             include: {
                 booking: {

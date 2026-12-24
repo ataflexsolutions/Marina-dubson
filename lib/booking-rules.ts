@@ -82,9 +82,8 @@ export class BookingRulesService {
         }
 
         const calculatedFee = this.determineLateCancellationFee(booking)
-        // Generate invoice number
-        const invoiceCount = await prisma.invoice.count()
-        const invoiceNumber = `INV-${new Date().getFullYear()}-${String(invoiceCount + 1).padStart(5, '0')}`
+        // One bill per booking, so the booking number keeps it unique
+        const invoiceNumber = `INV-${booking.bookingNumber}`
 
         // Create cancellation invoice
         const minFee = options?.feeAmount ?? calculatedFee.amount ?? booking.lockedMinimumFee ?? MINIMUM_BOOKING_FEE
@@ -177,18 +176,20 @@ export class BookingRulesService {
             throw new Error(`Confirmation validation failed: ${validation.errors.join(', ')}`)
         }
 
-        // Create confirmation record
-        const confirmation = await prisma.clientConfirmation.create({
-            data: {
-                bookingId: data.bookingId,
-                contactId: data.contactId,
-                confirmedScheduling: data.confirmedScheduling,
-                confirmedCancellation: data.confirmedCancellation,
-                confirmedFinancial: data.confirmedFinancial,
-                ipAddress: data.ipAddress,
-                userAgent: data.userAgent,
-                confirmedAt: new Date()
-            }
+        // One record per booking: confirming again refreshes it
+        const record = {
+            contactId: data.contactId,
+            confirmedScheduling: data.confirmedScheduling,
+            confirmedCancellation: data.confirmedCancellation,
+            confirmedFinancial: data.confirmedFinancial,
+            ipAddress: data.ipAddress,
+            userAgent: data.userAgent,
+            confirmedAt: new Date()
+        }
+        const confirmation = await prisma.clientConfirmation.upsert({
+            where: { bookingId: data.bookingId },
+            create: { bookingId: data.bookingId, ...record },
+            update: record
         })
 
         // Update booking status to CONFIRMED

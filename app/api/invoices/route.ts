@@ -1,9 +1,11 @@
 export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
+import { cardPaymentsEnabled } from '@/lib/online-payments'
 import { sendEmail, emailTemplates } from '@/lib/email'
 import { z } from 'zod'
 import { integrationOrchestrator } from '@/lib/integration-orchestrator'
+import { findClientContact, getAuth, isReporter, isStaff } from '@/lib/access'
 
 const invoiceSchema = z.object({
     bookingId: z.string(),
@@ -28,8 +30,15 @@ const invoiceSchema = z.object({
 // GET all invoices
 export async function GET(request: NextRequest) {
     try {
+        const payload = getAuth(request)
+        if (!payload) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        if (isReporter(payload)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+
         const { searchParams } = new URL(request.url)
-        const contactId = searchParams.get('contactId')
+        // Clients only ever get their own invoices
+        const contactId = isStaff(payload)
+            ? searchParams.get('contactId')
+            : (await findClientContact(payload))?.id || 'none'
         const status = searchParams.get('status')
         const limit = parseInt(searchParams.get('limit') || '50')
         const offset = parseInt(searchParams.get('offset') || '0')
@@ -37,6 +46,7 @@ export async function GET(request: NextRequest) {
         const where: any = {}
         if (contactId) where.contactId = contactId
         if (status) where.status = status
+        if (!isStaff(payload)) where.AND = { status: { not: 'DRAFT' } }
 
         const [invoices, total] = await Promise.all([
             prisma.invoice.findMany({
@@ -90,6 +100,11 @@ export async function GET(request: NextRequest) {
 // POST create new invoice
 export async function POST(request: NextRequest) {
     try {
+        const payload = getAuth(request)
+        if (!payload || !isStaff(payload)) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        }
+
         const body = await request.json()
         const data = invoiceSchema.parse(body)
 
@@ -128,12 +143,15 @@ export async function POST(request: NextRequest) {
 
         // Build Stripe checkout session (Optional addition to standard flow)
         let stripePaymentUrl: string | null = null
-        try {
+        if (cardPaymentsEnabled()) try {
             const stripeRes = await fetch(
                 `${process.env.NEXT_PUBLIC_APP_URL}/api/invoices/${result.localInvoice.id}/payment-link`,
                 {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: request.headers.get('Authorization') || ''
+                    },
                     body: JSON.stringify({ invoiceId: result.localInvoice.id }),
                 }
             )

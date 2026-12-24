@@ -12,16 +12,7 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { format } from 'date-fns'
-
-const CATEGORY_LABELS: Record<string, string> = {
-    RESUME: 'Résumé (public site)',
-    RATE_SHEET: 'Rate Sheet',
-    CONTRACT: 'Contract',
-    INVOICE: 'Invoice',
-    CLIENT_UPLOAD: 'Client Upload',
-    TRANSCRIPT: 'Transcript',
-    DOCUMENT: 'General Document'
-}
+import { DOCUMENT_CATEGORY_LABELS as CATEGORY_LABELS } from '@/lib/document-categories'
 
 const ALLOWED_FILE_TYPES = '.pdf,.doc,.docx,.txt'
 

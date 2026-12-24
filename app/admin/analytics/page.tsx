@@ -76,7 +76,7 @@ export default function AdministrativeAnalyticsPage() {
             }
 
             // Utilization (percentage of reporters assigned to active jobs)
-            const activeBookings = allBookings.filter((b: any) => ['ACCEPTED', 'CONFIRMED'].includes(b.bookingStatus))
+            const activeBookings = allBookings.filter((b: any) => ['ASSIGNED', 'ACCEPTED', 'CONFIRMED'].includes(b.bookingStatus))
             const assignedBookings = activeBookings.filter((b: any) => b.reporterId)
             const utilization = activeBookings.length > 0 ? (assignedBookings.length / activeBookings.length) * 100 : 0
 

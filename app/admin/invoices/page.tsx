@@ -277,7 +277,7 @@ export default function InvoicesPage() {
                         </div>
 
                         <div className="flex items-center gap-2 p-1.5 rounded-2xl bg-muted/50 border border-border overflow-x-auto no-scrollbar">
-                            {(activeSection === 'CLIENT' ? ['ALL', 'SENT', 'PAID', 'OVERDUE', 'DRAFT'] : ['ALL', 'PENDING', 'ACCEPTED', 'DECLINED', 'PAID']).map(s => (
+                            {(activeSection === 'CLIENT' ? ['ALL', 'SENT', 'PAID', 'OVERDUE', 'DRAFT'] : ['ALL', 'DRAFT', 'PENDING', 'ACCEPTED', 'DECLINED', 'PAID']).map(s => (
                                 <button
                                     key={s}
                                     onClick={() => setFilter(s)}
@@ -315,6 +315,7 @@ export default function InvoicesPage() {
                         filtered.map(inv => {
                             const scClient = statusConfig[inv.status] || statusConfig.DRAFT
                             const scReporter: any = {
+                                DRAFT: { label: 'Draft', color: 'bg-muted text-muted-foreground border-border' },
                                 PENDING: { label: 'Pending', color: 'bg-amber-100 text-amber-700 border-amber-200' },
                                 ACCEPTED: { label: 'Accepted', color: 'bg-emerald-100 text-emerald-700 border-emerald-200' },
                                 DECLINED: { label: 'Declined', color: 'bg-red-100 text-red-700 border-red-200' },

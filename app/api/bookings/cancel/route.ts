@@ -8,6 +8,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyToken } from '@/lib/auth'
 import BookingRulesService, { MINIMUM_BOOKING_FEE } from '@/lib/booking-rules'
 import prisma from '@/lib/prisma'
+import { isBookingClient, isManager, redactBooking } from '@/lib/access'
+import { announceBookingChange } from '@/lib/booking-emails'
+import { CANCELLABLE_STATUSES } from '@/lib/booking-status'
 
 export async function POST(request: NextRequest) {
     try {
@@ -38,12 +41,12 @@ export async function POST(request: NextRequest) {
         }
 
         // Verify access
-        if (decoded.role === 'CLIENT' && booking.contact.email !== decoded.email) {
+        if (!isManager(decoded) && !isBookingClient(booking, decoded)) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
         }
 
         // Check if booking can be cancelled
-        if (!['SUBMITTED', 'ACCEPTED', 'CONFIRMED'].includes(booking.bookingStatus)) {
+        if (!CANCELLABLE_STATUSES.includes(booking.bookingStatus)) {
             return NextResponse.json({
                 error: 'Booking cannot be cancelled in current status',
                 currentStatus: booking.bookingStatus
@@ -72,10 +75,13 @@ export async function POST(request: NextRequest) {
                 where: { id: bookingId },
                 data: {
                     bookingStatus: 'CANCELLED',
-                    notes: `${booking.notes || ''}\n\nCancelled: ${new Date().toLocaleString()}\nReason: ${reason || 'Not specified'}\nCancelled by: ${decoded.email}`
+                    isMarketplace: false,
+                    internalNotes: `${booking.internalNotes || ''}\n\nCancelled: ${new Date().toLocaleString()}\nReason: ${reason || 'Not specified'}\nCancelled by: ${decoded.email}`.trim()
                 }
             })
         }
+
+        await announceBookingChange(bookingId, booking, decoded.userId)
 
         // Get updated booking
         const updatedBooking = await prisma.booking.findUnique({
@@ -92,7 +98,7 @@ export async function POST(request: NextRequest) {
             message: feeApplied
                 ? `Booking cancelled. Cancellation fee of $${feeAmount.toFixed(2)} has been applied and invoice generated.`
                 : 'Booking cancelled successfully. No cancellation fee applied.',
-            booking: updatedBooking,
+            booking: updatedBooking && redactBooking(updatedBooking, decoded),
             feeApplied,
             invoice,
             cancellationInfo
@@ -136,7 +142,7 @@ export async function GET(request: NextRequest) {
         }
 
         // Verify access
-        if (decoded.role === 'CLIENT' && booking.contact.email !== decoded.email) {
+        if (!isManager(decoded) && !isBookingClient(booking, decoded)) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
         }
 
@@ -146,7 +152,7 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({
             booking,
             cancellationInfo,
-            canCancel: ['SUBMITTED', 'ACCEPTED', 'CONFIRMED'].includes(booking.bookingStatus),
+            canCancel: CANCELLABLE_STATUSES.includes(booking.bookingStatus),
             currentStatus: booking.bookingStatus
         })
 

@@ -1,5 +1,5 @@
 -- CreateTable
-CREATE TABLE "ContactInquiry" (
+CREATE TABLE IF NOT EXISTS "ContactInquiry" (
     "id" TEXT NOT NULL,
     "firstName" TEXT NOT NULL,
     "lastName" TEXT,
@@ -14,7 +14,7 @@ CREATE TABLE "ContactInquiry" (
 );
 
 -- CreateIndex
-CREATE INDEX "ContactInquiry_status_idx" ON "ContactInquiry"("status");
+CREATE INDEX IF NOT EXISTS "ContactInquiry_status_idx" ON "ContactInquiry"("status");
 
 -- CreateIndex
-CREATE INDEX "ContactInquiry_createdAt_idx" ON "ContactInquiry"("createdAt");
+CREATE INDEX IF NOT EXISTS "ContactInquiry_createdAt_idx" ON "ContactInquiry"("createdAt");

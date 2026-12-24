@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import {
     Mail,
@@ -27,6 +27,18 @@ export default function ClientRegisterPage() {
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
     const [success, setSuccess] = useState(false)
+
+    // Portal invitations link here with the client's details
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search)
+        setFormData((prev) => ({
+            ...prev,
+            firstName: params.get('firstName') || prev.firstName,
+            lastName: params.get('lastName') || prev.lastName,
+            company: params.get('company') || prev.company,
+            email: params.get('email') || prev.email,
+        }))
+    }, [])
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()

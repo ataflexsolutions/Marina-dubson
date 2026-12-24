@@ -3,6 +3,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 import { z } from 'zod'
 import { verifyToken, extractTokenFromHeader } from '@/lib/auth'
+import { isBookingClient, isStaff, redactBooking } from '@/lib/access'
+import { cardPaymentsEnabled } from '@/lib/online-payments'
+
 const updateSchema = z.object({
     pages: z.number().optional(),
     originalCopies: z.number().optional(),
@@ -52,8 +55,11 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
         }
 
         const invoiceId = params.id
+        // The edit form sends the whole bill back, with null for every fee that does not apply
         const body = await request.json()
-        const data = updateSchema.parse(body)
+        const data = updateSchema.parse(
+            Object.fromEntries(Object.entries(body).filter(([, value]) => value !== null))
+        )
 
         const invoice = await prisma.invoice.findUnique({ where: { id: invoiceId } })
         if (!invoice) {
@@ -70,8 +76,15 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
             data: {
                 ...data,
                 paidAt: data.paidAt ? new Date(data.paidAt) : undefined
-            }
+            },
+            include: { contact: true, booking: true }
         })
+        if (data.status) {
+            await prisma.booking.update({
+                where: { id: invoice.bookingId },
+                data: { invoiceStatus: updated.status }
+            })
+        }
 
         return NextResponse.json(updated)
     } catch (error: any) {
@@ -104,7 +117,19 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
             return NextResponse.json({ error: 'Not found' }, { status: 404 })
         }
 
-        return NextResponse.json(invoice)
+        if (!isStaff(payload) && !isBookingClient(invoice, payload)) {
+            return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+        }
+        if (invoice.status === 'DRAFT' && !isStaff(payload)) {
+            return NextResponse.json({ error: 'This bill has not been issued yet' }, { status: 404 })
+        }
+
+        return NextResponse.json({
+            ...redactBooking(invoice, payload),
+            notes: invoice.notes,
+            booking: redactBooking(invoice.booking, payload),
+            cardPayments: cardPaymentsEnabled(),
+        })
     } catch (error) {
         console.error('Fetch invoice error:', error)
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 })

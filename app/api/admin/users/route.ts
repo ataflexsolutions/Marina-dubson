@@ -97,7 +97,7 @@ export async function GET(request: NextRequest) {
             ? hydratedUsers.filter(u => u.contact?.clientType === clientType)
             : hydratedUsers
 
-        return NextResponse.json({ users: filtered })
+        return NextResponse.json({ users: filtered.map(({ password: _password, ...u }) => u) })
     } catch (error) {
         console.error('Fetch users error:', error)
         return NextResponse.json(

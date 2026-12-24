@@ -1,11 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
+import { getAuth, isManager } from '@/lib/access'
 
 export async function PATCH(
     request: NextRequest,
     { params }: { params: { taskId: string } }
 ) {
     try {
+        const payload = getAuth(request)
+        if (!payload || !isManager(payload)) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        }
+
         const id = params.taskId
         const { title, description, priority, status, dueDate } = await request.json()
 
@@ -39,6 +45,11 @@ export async function DELETE(
     { params }: { params: { taskId: string } }
 ) {
     try {
+        const payload = getAuth(request)
+        if (!payload || !isManager(payload)) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        }
+
         const id = params.taskId
         await prisma.task.delete({ where: { id } })
         return NextResponse.json({ message: 'Task deleted successfully' })

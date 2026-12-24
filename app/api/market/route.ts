@@ -1,39 +1,37 @@
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
-import { extractTokenFromHeader, verifyToken } from '@/lib/auth'
+import { getAuth, isReporter, isStaff } from '@/lib/access'
+import { blockStatusOf, NO_NEW_WORK_MESSAGE } from '@/lib/account-block'
+import { MARKET_JOB_SELECT, toMarketJob } from '@/lib/market-view'
 
 export const dynamic = 'force-dynamic'
 
 export async function GET(request: NextRequest) {
     try {
-        const authHeader = request.headers.get('Authorization')
-        const token = extractTokenFromHeader(authHeader)
-        const payload = token ? verifyToken(token) : null
+        const payload = getAuth(request)
 
         if (!payload) {
             console.error('[Market API] Unauthorized access attempt')
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
+        if (!isReporter(payload) && !isStaff(payload)) {
+            return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+        }
 
-        const marketplaceJobs = await prisma.booking.findMany({
+        if (isReporter(payload) && (await blockStatusOf(payload.userId))) {
+            return NextResponse.json({ success: true, jobs: [], bookings: [], blocked: true, message: NO_NEW_WORK_MESSAGE })
+        }
+
+        const openJobs = await prisma.booking.findMany({
             where: {
                 isMarketplace: true,
                 bookingStatus: { notIn: ['COMPLETED', 'CANCELLED', 'DECLINED'] },
             },
-            include: {
-                service: true,
-                contact: {
-                    select: {
-                        companyName: true,
-                        firstName: true,
-                        lastName: true
-                    }
-                },
-            },
+            select: MARKET_JOB_SELECT,
             orderBy: { createdAt: 'desc' }
         })
 
-        console.log(`[Market API] Found ${marketplaceJobs.length} marketplace jobs for ${payload.email}`)
+        const marketplaceJobs = openJobs.map(toMarketJob)
 
         return NextResponse.json({
             success: true,

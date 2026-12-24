@@ -159,7 +159,18 @@ model Booking {
   appearanceType       String
   turnaroundTime       String?
   specialRequirements  String?
+  // Case information the client shares for the assigned reporter
+  caseName             String?
+  participantNames     String?             @db.Text // attorneys, witnesses, spellings
+  keyTerms             String?             @db.Text // terminology / glossary
+  exhibitNotes         String?             @db.Text // exhibit list (files go to Document, category CASE_INFO)
+  // SUBMITTED | PENDING | ASSIGNED | ACCEPTED | CONFIRMED | COMPLETED | CANCELLED | DECLINED
+  // See lib/booking-status.ts for what each one means.
   bookingStatus        String              @default("SUBMITTED")
+  // Set when the assigned reporter has agreed to cover the job. Kept apart from
+  // bookingStatus because the client may confirm before the reporter does.
+  internalNotes         String? // staff only; `notes` holds integration metadata as JSON
+  reporterAcceptedAt   DateTime?
   invoiceStatus        String?
   notes                String?
   cancellationDeadline DateTime?
@@ -173,7 +184,7 @@ model Booking {
   lockedPageRate       Float?
   lockedRealtimeFee    Float?
   hasRough             Boolean             @default(false)
-  hasRealtime          Boolean             @default(false)
+  hasRealtime          Boolean             @default(false) // billing flag only: there is no in-app realtime stream
   hasCart              Boolean             @default(false)
   hasVideographer      Boolean             @default(false)
   hasInterpreter       Boolean             @default(false)
@@ -194,6 +205,8 @@ model Booking {
   reporterInvoice      ReporterInvoice?    @relation("ReporterBookingInvoice")
   tasks                Task[]
   documents            Document[]
+  messages             Message[]
+  inquiry              ContactInquiry?
 
   @@index([contactId])
   @@index([bookingStatus])
@@ -283,12 +296,14 @@ model Message {
   recipientId String
   contactId   String?
   claimId     String?
+  bookingId   String? // set for client <-> assigned reporter threads
   subject     String?
   content     String
   isRead      Boolean  @default(false)
   createdAt   DateTime @default(now())
   contact     Contact? @relation(fields: [contactId], references: [id], onDelete: Cascade)
   claim       JobClaim? @relation(fields: [claimId], references: [id], onDelete: Cascade)
+  booking     Booking? @relation(fields: [bookingId], references: [id], onDelete: Cascade)
   recipient   User     @relation("ReceivedMessages", fields: [recipientId], references: [id])
   sender      User     @relation("SentMessages", fields: [senderId], references: [id])
 
@@ -296,6 +311,7 @@ model Message {
   @@index([recipientId])
   @@index([contactId])
   @@index([claimId])
+  @@index([bookingId])
   @@index([isRead])
 }
 
@@ -304,7 +320,7 @@ model Document {
   fileName   String
   fileType   String
   fileUrl    String
-  category   String
+  category   String // see lib/document-categories.ts
   contactId  String?
   bookingId  String?
   uploadedBy String?
@@ -387,6 +403,7 @@ model Campaign {
   @@index([createdAt])
 }
 
+/// DEPRECATED: the marketplace uses JobClaim. Kept only so existing rows are not dropped.
 model Bid {
   id         String   @id @default(cuid())
   bookingId  String
@@ -409,7 +426,7 @@ model JobClaim {
   id         String   @id @default(cuid())
   bookingId  String
   reporterId String
-  status     String   @default("PENDING") // PENDING, ASSIGNED, DECLINED
+  status     String   @default("PENDING") // PENDING, ACCEPTED, DECLINED
   notes      String?
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
@@ -431,7 +448,7 @@ model ReporterInvoice {
   reporterId           String
   invoiceDate          DateTime  @default(now())
   dueDate              DateTime?
-  status               String    @default("PENDING") // PENDING, ACCEPTED, DECLINED, PAID
+  status               String    @default("PENDING") // DRAFT (admin only), PENDING, ACCEPTED, DECLINED, PAID
   
   // Offering Rates
   pageRate             Float
@@ -593,8 +610,10 @@ model ContactInquiry {
   email     String
   phone     String?
   message   String   @db.Text
-  source    String?  // which page/form the inquiry came from, e.g. /contact
-  status    String   @default("NEW") // NEW, READ, RESPONDED, ARCHIVED
+  source    String?  // page/form it came from, e.g. /contact, or "Phone" / "Email" when logged by staff
+  status    String   @default("NEW") // NEW, READ, RESPONDED, CONVERTED, ARCHIVED
+  bookingId String?  @unique // booking created from this inquiry
+  booking   Booking? @relation(fields: [bookingId], references: [id], onDelete: SetNull)
   createdAt DateTime @default(now())
 
   @@index([status])

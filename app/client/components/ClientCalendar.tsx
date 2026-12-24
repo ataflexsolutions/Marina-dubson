@@ -189,7 +189,7 @@ export default function ClientCalendar({ bookings, onBookingCreated, services }:
                                     <div
                                         key={b.id}
                                         className={`px-2 py-1 rounded-lg border text-[7px] font-black uppercase truncate transition-all ${b.bookingStatus === 'COMPLETED' ? 'bg-emerald-50 border-emerald-100 text-emerald-600' :
-                                            ['CONFIRMED', 'ACCEPTED'].includes(b.bookingStatus) ? 'bg-primary/5 border-primary/10 text-primary' :
+                                            ['CONFIRMED', 'ACCEPTED', 'ASSIGNED'].includes(b.bookingStatus) ? 'bg-primary/5 border-primary/10 text-primary' :
                                                 'bg-amber-50 border-amber-100 text-amber-600'
                                             }`}
                                     >
@@ -242,7 +242,7 @@ export default function ClientCalendar({ bookings, onBookingCreated, services }:
                                 <div key={b.id} className="p-4 rounded-2xl bg-muted/50 border border-border hover:border-primary/20 transition-all group">
                                     <div className="flex justify-between items-start mb-3">
                                         <span className={`px-2 py-0.5 rounded-lg text-[7px] font-black uppercase tracking-widest border ${b.bookingStatus === 'COMPLETED' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' :
-                                            ['CONFIRMED', 'ACCEPTED'].includes(b.bookingStatus) ? 'bg-primary/5 text-primary border-primary/10' :
+                                            ['CONFIRMED', 'ACCEPTED', 'ASSIGNED'].includes(b.bookingStatus) ? 'bg-primary/5 text-primary border-primary/10' :
                                                 'bg-amber-50 text-amber-600 border-amber-100'
                                             }`}>
                                             {b.bookingStatus}

@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
+import { BLOCKED, BLOCKED_MESSAGE, BLOCKED_STATUSES, settleBlock } from '@/lib/account-block'
 import prisma from '@/lib/prisma'
 import { verifyPassword, hashPassword, generateToken } from '@/lib/auth'
 import { z } from 'zod'
@@ -11,7 +12,8 @@ const loginSchema = z.object({
 })
 
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@marinadubson.com'
-const ADMIN_PASSWORD = process.env.DEFAULT_PASSWORD || 'MarinaAdmin@123##!'
+// Only for creating the first admin. Without it, admins sign in with their own password.
+const ADMIN_PASSWORD = process.env.DEFAULT_PASSWORD
 
 export async function POST(request: NextRequest) {
     try {
@@ -20,7 +22,7 @@ export async function POST(request: NextRequest) {
         // ─── Admin Bootstrap ────────────────────────────────────────────────────
         // If logging in with the default admin credentials, ensure the admin user
         // actually exists in the database so foreign keys work across the app.
-        if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
+        if (ADMIN_PASSWORD && email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
             // Try to find existing admin user
             let adminUser = await prisma.user.findUnique({ where: { email: ADMIN_EMAIL } })
 
@@ -90,6 +92,9 @@ export async function POST(request: NextRequest) {
                 { error: 'Your account is pending admin approval. You will be able to sign in once approved.' },
                 { status: 403 }
             )
+        }
+        if (BLOCKED_STATUSES.includes(user.approvalStatus) && (await settleBlock(user)) === BLOCKED) {
+            return NextResponse.json({ error: BLOCKED_MESSAGE, blocked: true }, { status: 403 })
         }
         if (user.approvalStatus === 'REJECTED') {
             return NextResponse.json(

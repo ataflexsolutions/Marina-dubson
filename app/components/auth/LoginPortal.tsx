@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { BLOCKED_MESSAGE } from '@/lib/account-block-text'
 import {
     Mail,
     Lock,
@@ -28,6 +29,10 @@ export default function LoginPortal() {
     const [error, setError] = useState('')
     const [success, setSuccess] = useState(false)
     const [rememberMe, setRememberMe] = useState(false)
+
+    useEffect(() => {
+        if (new URLSearchParams(window.location.search).has('blocked')) setError(BLOCKED_MESSAGE)
+    }, [])
 
     // On mount: restore remembered email, check if already logged in
     useEffect(() => {

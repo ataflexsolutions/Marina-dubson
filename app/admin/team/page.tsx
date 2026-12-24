@@ -21,6 +21,7 @@ import {
     EyeOff,
     Check
 } from 'lucide-react'
+import { BlockBadge, BlockButton } from '../components/BlockAccount'
 import ProfileUpload from '@/app/components/ui/ProfileUpload'
 
 export default function TeamManagementPage() {
@@ -280,6 +281,7 @@ export default function TeamManagementPage() {
                                                 <div className="flex flex-wrap items-center gap-2 mb-1">
                                                     <h3 className="text-sm sm:text-base font-black text-foreground uppercase tracking-tight truncate">{member.firstName} {member.lastName}</h3>
                                                     <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[8px] font-black uppercase tracking-widest border border-primary/20 flex-shrink-0">{member.position || member.role || 'MEMBER'}</span>
+                                                    <BlockBadge status={member.approvalStatus} />
                                                 </div>
                                                 <div className="flex items-center gap-2 text-muted-foreground">
                                                     <Mail className="h-3 w-3 flex-shrink-0" />
@@ -302,6 +304,12 @@ export default function TeamManagementPage() {
                                                     {(member.assignedTasks || []).length}
                                                 </p>
                                             </div>
+                                            <BlockButton
+                                                userId={member.userId}
+                                                name={`${member.firstName || ''} ${member.lastName || ''}`.trim() || member.email}
+                                                status={member.approvalStatus}
+                                                onChange={(approvalStatus) => setTeam((prev) => prev.map((m) => (m.id === member.id ? { ...m, approvalStatus } : m)))}
+                                            />
                                             <button
                                                 onClick={() => openTaskModal(member)}
                                                 className="h-10 px-4 rounded-xl bg-muted border border-border text-[9px] font-black uppercase tracking-widest hover:bg-primary hover:text-primary-foreground hover:border-primary transition-all"

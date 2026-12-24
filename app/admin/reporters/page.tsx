@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { format } from 'date-fns'
+import { BlockBadge, BlockButton, isBlocked } from '../components/BlockAccount'
 import {
     Search,
     ArrowRight,
@@ -15,7 +16,6 @@ import {
     ShieldCheck,
     Clock,
     Check,
-    Trash2,
     X,
 } from 'lucide-react'
 
@@ -37,7 +37,7 @@ export default function ReportersPage() {
     const [users, setUsers] = useState<Reporter[]>([])
     const [loading, setLoading] = useState(true)
     const [searchQuery, setSearchQuery] = useState('')
-    const [filter, setFilter] = useState<'ALL' | 'PENDING' | 'APPROVED' | 'REJECTED'>('ALL')
+    const [filter, setFilter] = useState<'ALL' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'BLOCKED'>('ALL')
     const [busyId, setBusyId] = useState<string | null>(null)
 
     const fetchUsers = useCallback(async () => {
@@ -93,34 +93,11 @@ export default function ReportersPage() {
         }
     }
 
-    const removeReporter = async (id: string, name: string) => {
-        if (!confirm(`Remove ${name}? This erases the account if possible, or blocks it if linked records exist.`)) {
-            return
-        }
-        setBusyId(id)
-        try {
-            const token = localStorage.getItem('token')
-            const res = await fetch(`/api/admin/users/${id}`, {
-                method: 'DELETE',
-                headers: { Authorization: `Bearer ${token}` },
-            })
-            const data = await res.json().catch(() => ({}))
-            if (!res.ok) throw new Error(data.error || 'Delete failed')
-            if (data.removed === false) {
-                alert(data.message || 'Account blocked (could not fully erase due to linked records).')
-            }
-            await fetchUsers()
-        } catch (e) {
-            console.error(e)
-            alert('Could not remove reporter.')
-        } finally {
-            setBusyId(null)
-        }
-    }
-
     const filteredUsers = useMemo(() => {
         let list = users || []
-        if (filter !== 'ALL') {
+        if (filter === 'BLOCKED') {
+            list = list.filter((u) => isBlocked(u.approvalStatus))
+        } else if (filter !== 'ALL') {
             list = list.filter((u) => (u.approvalStatus || 'APPROVED') === filter)
         }
         if (!searchQuery) return list
@@ -155,7 +132,7 @@ export default function ReportersPage() {
                 </div>
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                     <div className="flex rounded-xl border border-border overflow-hidden text-[10px] font-semibold uppercase tracking-wide">
-                        {(['ALL', 'PENDING', 'APPROVED', 'REJECTED'] as const).map((f) => (
+                        {(['ALL', 'PENDING', 'APPROVED', 'REJECTED', 'BLOCKED'] as const).map((f) => (
                             <button
                                 key={f}
                                 type="button"
@@ -205,11 +182,8 @@ export default function ReportersPage() {
                             busy={busyId === user.id}
                             onApprove={() => updateStatus(user.id, 'APPROVED')}
                             onReject={() => updateStatus(user.id, 'REJECTED')}
-                            onRemove={() =>
-                                removeReporter(
-                                    user.id,
-                                    `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email
-                                )
+                            onBlockChange={(approvalStatus) =>
+                                setUsers((prev) => prev.map((u) => (u.id === user.id ? { ...u, approvalStatus } : u)))
                             }
                         />
                     ))}
@@ -224,13 +198,13 @@ function ReporterCard({
     busy,
     onApprove,
     onReject,
-    onRemove,
+    onBlockChange,
 }: {
     user: Reporter
     busy: boolean
     onApprove: () => void
     onReject: () => void
-    onRemove: () => void
+    onBlockChange: (status: string) => void
 }) {
     const router = useRouter()
     const [menuOpen, setMenuOpen] = useState(false)
@@ -289,6 +263,7 @@ function ReporterCard({
                     </div>
                 </div>
 
+                {(status === 'PENDING' || status === 'REJECTED') && (
                 <div className="relative" ref={menuRef}>
                     <button
                         type="button"
@@ -301,7 +276,7 @@ function ReporterCard({
                     </button>
                     {menuOpen && (
                         <div className="absolute right-0 top-9 z-50 w-48 rounded-xl border border-border bg-card shadow-xl overflow-hidden py-1">
-                            {status !== 'APPROVED' && (
+                            {(status === 'PENDING' || status === 'REJECTED') && (
                                 <button
                                     type="button"
                                     className="w-full flex items-center gap-2 px-3 py-2.5 text-left text-[10px] font-black uppercase tracking-widest text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-500/10"
@@ -313,7 +288,7 @@ function ReporterCard({
                                     <Check className="h-3.5 w-3.5" /> Approve
                                 </button>
                             )}
-                            {status !== 'REJECTED' && (
+                            {status === 'PENDING' && (
                                 <button
                                     type="button"
                                     className="w-full flex items-center gap-2 px-3 py-2.5 text-left text-[10px] font-black uppercase tracking-widest text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-500/10"
@@ -322,22 +297,13 @@ function ReporterCard({
                                         onReject()
                                     }}
                                 >
-                                    <X className="h-3.5 w-3.5" /> Reject / Block
+                                    <X className="h-3.5 w-3.5" /> Reject
                                 </button>
                             )}
-                            <button
-                                type="button"
-                                className="w-full flex items-center gap-2 px-3 py-2.5 text-left text-[10px] font-black uppercase tracking-widest text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10"
-                                onClick={() => {
-                                    setMenuOpen(false)
-                                    onRemove()
-                                }}
-                            >
-                                <Trash2 className="h-3.5 w-3.5" /> Remove
-                            </button>
                         </div>
                     )}
                 </div>
+                )}
             </div>
 
             <div className="mt-4 space-y-2 relative z-10">
@@ -353,6 +319,8 @@ function ReporterCard({
                                 Approved
                             </span>
                         </div>
+                    ) : isBlocked(status) ? (
+                        <BlockBadge status={status} />
                     ) : status === 'PENDING' ? (
                         <div className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-500/10 shrink-0">
                             <Clock className="h-2 w-2 text-amber-600" />
@@ -387,9 +355,10 @@ function ReporterCard({
                     </button>
                 ) : (
                     <span className="text-[11px] font-medium text-muted-foreground">
-                        {status === 'APPROVED' ? 'Vetted reporter' : 'Blocked'}
+                        {status === 'APPROVED' ? 'Vetted reporter' : isBlocked(status) ? 'Blocked' : 'Rejected'}
                     </span>
                 )}
+                <BlockButton userId={user.id} name={name} status={status} onChange={onBlockChange} />
                 <button
                     type="button"
                     onClick={() => router.push(`/admin/reporters/${user.id}`)}

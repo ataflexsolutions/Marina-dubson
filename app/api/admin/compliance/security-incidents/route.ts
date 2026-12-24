@@ -1,9 +1,16 @@
+export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
+import { getAuth, isManager } from '@/lib/access'
 
 // Get all security incidents
 export async function GET(request: NextRequest) {
     try {
+        const payload = getAuth(request)
+        if (!payload || !isManager(payload)) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        }
+
         const incidents = await prisma.securityIncident.findMany({
             orderBy: { detectedAt: 'desc' },
             take: 100
@@ -22,6 +29,11 @@ export async function GET(request: NextRequest) {
 // Report a new security incident
 export async function POST(request: NextRequest) {
     try {
+        const payload = getAuth(request)
+        if (!payload || !isManager(payload)) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        }
+
         const body = await request.json()
         const { incidentType, severity, description, affectedData, affectedUsers } = body
 

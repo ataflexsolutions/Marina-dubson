@@ -37,6 +37,7 @@ const STATUS_COLORS: Record<string, string> = {
     SUBMITTED: 'bg-muted  text-foreground  border-border',
     PENDING: 'bg-amber-100  text-amber-700  border-amber-200',
     MAYBE: 'bg-purple-100 text-purple-700 border-purple-200',
+    ASSIGNED: 'bg-indigo-100 text-indigo-700 border-indigo-200',
     ACCEPTED: 'bg-emerald-100 text-emerald-700 border-emerald-200',
     CONFIRMED: 'bg-blue-100   text-blue-700   border-blue-200',
     DECLINED: 'bg-red-100    text-red-700    border-red-200',
@@ -44,7 +45,7 @@ const STATUS_COLORS: Record<string, string> = {
     COMPLETED: 'bg-teal-100   text-teal-700   border-teal-200',
 }
 
-const BLOCKED_STATUSES = ['ACCEPTED', 'CONFIRMED', 'COMPLETED']
+const BLOCKED_STATUSES = ['ASSIGNED', 'ACCEPTED', 'CONFIRMED', 'COMPLETED']
 
 export default function CalendarPage() {
     const router = useRouter()
@@ -208,7 +209,7 @@ export default function CalendarPage() {
 
             {/* Legend */}
             <div className="flex flex-wrap items-center gap-3">
-                {Object.entries({ ACCEPTED: 'Accepted', CONFIRMED: 'Confirmed', COMPLETED: 'Completed', PENDING: 'Pending', SUBMITTED: 'Submitted' }).map(([k, v]) => (
+                {Object.entries({ ASSIGNED: 'Assigned', ACCEPTED: 'Accepted', CONFIRMED: 'Confirmed', COMPLETED: 'Completed', PENDING: 'Pending', SUBMITTED: 'Submitted' }).map(([k, v]) => (
                     <span key={k} className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${STATUS_COLORS[k]}`}>
                         <span className="h-2 w-2 rounded-full bg-current" />
                         {v}
@@ -384,7 +385,7 @@ export default function CalendarPage() {
                             <Activity className="h-4 w-4 text-primary opacity-30 group-hover:opacity-100 transition-opacity" />
                         </div>
                         <div className="space-y-4">
-                            {['ACCEPTED', 'CONFIRMED', 'PENDING', 'COMPLETED', 'CANCELLED'].map(s => {
+                            {['ASSIGNED', 'ACCEPTED', 'CONFIRMED', 'PENDING', 'COMPLETED', 'CANCELLED'].map(s => {
                                 const count = bookings.filter(b => {
                                     const d = new Date(b.bookingDate)
                                     return isSameMonth(d, currentMonth) && b.bookingStatus === s

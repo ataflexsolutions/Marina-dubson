@@ -106,7 +106,7 @@ export default function AdminHeader({ onToggleSidebar }: { onToggleSidebar: () =
                 const data = await addonRes.json()
                 const list = (data.bookings || []).filter((b: any) =>
                     b.specialRequirements && b.specialRequirements.trim().length > 0 &&
-                    ['SUBMITTED', 'ACCEPTED', 'CONFIRMED'].includes(b.bookingStatus)
+                    ['SUBMITTED', 'ASSIGNED', 'ACCEPTED', 'CONFIRMED'].includes(b.bookingStatus)
                 )
                 setAddonAlerts(list.slice(0, 5))
             }

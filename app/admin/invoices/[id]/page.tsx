@@ -3,7 +3,8 @@
 import { useEffect, useState, useRef } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { format } from 'date-fns'
-import { Printer, Download, ArrowLeft, ExternalLink, CheckCircle, Clock, AlertCircle, CreditCard, Activity, Zap, FileText, Edit3, Save, Settings2 } from 'lucide-react'
+import { applyBillEdit } from '@/lib/billing'
+import { Printer, Download, ArrowLeft, ExternalLink, Send, CheckCircle, Clock, AlertCircle, CreditCard, Activity, Zap, FileText, Edit3, Save, Settings2 } from 'lucide-react'
 
 export default function InvoiceDetailPage() {
     const { id } = useParams()
@@ -16,6 +17,7 @@ export default function InvoiceDetailPage() {
     const [editData, setEditData] = useState<any>({})
     const [saving, setSaving] = useState(false)
     const [markingPaid, setMarkingPaid] = useState(false)
+    const [sending, setSending] = useState(false)
     const printRef = useRef<HTMLDivElement>(null)
 
     useEffect(() => {
@@ -51,11 +53,37 @@ export default function InvoiceDetailPage() {
             if (res.ok) {
                 const data = await res.json()
                 setPayUrl(data.url)
+                await navigator.clipboard?.writeText(data.url).catch(() => undefined)
+                prompt('Payment link (valid for 24 hours). Copy it to send to the client:', data.url)
+            } else {
+                alert((await res.json().catch(() => null))?.error || 'Payment link could not be created.')
             }
         } catch (e) {
             console.error(e)
         } finally {
             setGenerating(false)
+        }
+    }
+
+    const handleSend = async () => {
+        if (!confirm(`Email bill ${invoice.invoiceNumber} for $${invoice.total.toFixed(2)} to ${invoice.contact.email}?`)) return
+        setSending(true)
+        try {
+            const res = await fetch(`/api/invoices/${id}/send`, {
+                method: 'POST',
+                headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+            })
+            const data = await res.json().catch(() => ({}))
+            if (!res.ok) throw new Error(data.error || 'The bill could not be sent.')
+            setInvoice(data.invoice)
+            setEditData(data.invoice)
+            alert(data.emailed
+                ? 'Bill sent to the client.'
+                : 'The bill is now visible in the client portal, but the email could not be delivered. Please check the email settings.')
+        } catch (e: any) {
+            alert(e.message)
+        } finally {
+            setSending(false)
         }
     }
 
@@ -158,7 +186,7 @@ export default function InvoiceDetailPage() {
         {
             label: 'Appearance Fee',
             detail: `${invoice.booking?.appearanceType === 'REMOTE' ? 'Remote' : 'In-Person'} (incl. $${invoice.congestionFee?.toFixed(2) || '9.00'} congestion)`,
-            amount: invoice.appearanceFee + (invoice.congestionFee || 9),
+            amount: invoice.appearanceFee + (invoice.congestionFee ?? 9),
         },
         invoice.realtimeFee && {
             label: 'Realtime',
@@ -220,6 +248,11 @@ export default function InvoiceDetailPage() {
             detail: `Late cancellation — minimum booking fee`,
             amount: invoice.cancellationFee,
         },
+        invoice.cartFee > 0 && {
+            label: 'CART Services',
+            detail: `${pages} pgs`,
+            amount: invoice.cartFee,
+        },
         invoice.locationBaseFee > 0 && {
             label: 'Location / Travel Base Fee',
             detail: `Out-of-radius travel or specific region charge`,
@@ -255,7 +288,17 @@ export default function InvoiceDetailPage() {
                         Back to Matrix
                     </button>
                     <div className="flex flex-nowrap items-center gap-2 w-full sm:w-auto">
-                        {invoice.status !== 'PAID' && (
+                        {invoice.status !== 'PAID' && !isEditing && (
+                            <button
+                                onClick={handleSend}
+                                disabled={sending}
+                                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2 sm:px-6 sm:py-3 rounded-xl bg-primary text-primary-foreground text-[8px] sm:text-[9px] font-black uppercase tracking-widest shadow-xl active:scale-95 transition-all shrink-0 disabled:opacity-60"
+                            >
+                                <Send className="h-3.5 w-3.5" />
+                                {sending ? 'Sending...' : invoice.status === 'DRAFT' ? 'Send to Client' : 'Send Again'}
+                            </button>
+                        )}
+                        {invoice.status !== 'PAID' && invoice.cardPayments && (
                             <button
                                 onClick={handleGeneratePaymentLink}
                                 disabled={paymentButtonDisabled}
@@ -303,7 +346,11 @@ export default function InvoiceDetailPage() {
                                         if (res.ok) {
                                             const updated = await res.json()
                                             setInvoice(updated)
+                                            setEditData(updated)
+                                            setPayUrl(null)
                                             setIsEditing(false)
+                                        } else {
+                                            alert((await res.json().catch(() => null))?.error || 'Changes could not be saved.')
                                         }
                                     } catch (e) {
                                         console.error(e)
@@ -410,7 +457,7 @@ export default function InvoiceDetailPage() {
                                         </div>
                                         <div className="flex justify-between items-center text-[9px] sm:text-[10px] font-black uppercase tracking-widest gap-4">
                                             <span className="text-muted-foreground whitespace-nowrap">Booking Ref</span>
-                                            <span className="text-foreground truncate">#BK{invoice.jobNumber || '—'}</span>
+                                            <span className="text-foreground truncate">#{invoice.jobNumber || '—'}</span>
                                         </div>
                                         <div className="flex justify-between items-center text-[9px] sm:text-[10px] font-black uppercase tracking-widest gap-4">
                                             <span className="text-muted-foreground whitespace-nowrap">Invoice Date</span>
@@ -467,13 +514,13 @@ export default function InvoiceDetailPage() {
                                     </div>
                                 ) : (
                                     <div className="space-y-3">
-                                        <EditRow label="Original Transcript" pages={editData.pages} onPagesChange={(v: number) => setEditData({ ...editData, pages: v })} rate={editData.pageRate} onRateChange={(v: number) => setEditData({ ...editData, pageRate: v })} yieldAmount={editData.pages * editData.pageRate * editData.originalCopies} />
-                                        <EditRow label="Appearance Fee" rate={editData.appearanceFee} onRateChange={(v: number) => setEditData({ ...editData, appearanceFee: v })} yieldAmount={editData.appearanceFee} />
-                                        <EditRow label="Rough Draft Fee" rate={editData.roughFee} onRateChange={(v: number) => setEditData({ ...editData, roughFee: v })} yieldAmount={editData.roughFee} />
-                                        <EditRow label="Realtime Fee" rate={editData.realtimeFee} onRateChange={(v: number) => setEditData({ ...editData, realtimeFee: v })} yieldAmount={editData.realtimeFee} />
-                                        <EditRow label="Wait Time Fee" rate={editData.waitTimeFee} onRateChange={(v: number) => setEditData({ ...editData, waitTimeFee: v })} yieldAmount={editData.waitTimeFee} />
-                                        <EditRow label="After-Hours Fee" rate={editData.afterHoursFee} onRateChange={(v: number) => setEditData({ ...editData, afterHoursFee: v })} yieldAmount={editData.afterHoursFee} />
-                                        <EditRow label="Minimum Fee Guarantee" rate={editData.minimumFee} onRateChange={(v: number) => setEditData({ ...editData, minimumFee: v })} yieldAmount={editData.minimumFee} />
+                                        <EditRow label="Original Transcript" pages={editData.pages} onPagesChange={(v: number) => setEditData(applyBillEdit(editData, { pages: v }))} rate={editData.pageRate} onRateChange={(v: number) => setEditData(applyBillEdit(editData, { pageRate: v }))} yieldAmount={editData.pages * editData.pageRate * editData.originalCopies} />
+                                        <EditRow label="Appearance Fee" rate={editData.appearanceFee} onRateChange={(v: number) => setEditData(applyBillEdit(editData, { appearanceFee: v }))} yieldAmount={editData.appearanceFee} />
+                                        <EditRow label="Rough Draft Fee" rate={editData.roughFee} onRateChange={(v: number) => setEditData(applyBillEdit(editData, { roughFee: v }))} yieldAmount={editData.roughFee} />
+                                        <EditRow label="Realtime Fee" rate={editData.realtimeFee} onRateChange={(v: number) => setEditData(applyBillEdit(editData, { realtimeFee: v }))} yieldAmount={editData.realtimeFee} />
+                                        <EditRow label="Wait Time Fee" rate={editData.waitTimeFee} onRateChange={(v: number) => setEditData(applyBillEdit(editData, { waitTimeFee: v }))} yieldAmount={editData.waitTimeFee} />
+                                        <EditRow label="After-Hours Fee" rate={editData.afterHoursFee} onRateChange={(v: number) => setEditData(applyBillEdit(editData, { afterHoursFee: v }))} yieldAmount={editData.afterHoursFee} />
+                                        <EditRow label="Minimum Fee Guarantee" rate={editData.minimumFee} onRateChange={(v: number) => setEditData(applyBillEdit(editData, { minimumFee: v }))} yieldAmount={editData.minimumFee} />
                                         <div className="p-4 bg-muted/20 rounded-2xl border border-border border-dashed space-y-4">
                                             <div className="grid grid-cols-2 gap-4">
                                                 <div className="space-y-2">

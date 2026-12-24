@@ -6,6 +6,7 @@
 import { zohoCRM } from './zoho-crm'
 import { zohoBooks } from './zoho-books'
 import { mailchimp } from './mailchimp'
+import { amountDue } from '@/lib/billing'
 import prisma from './prisma'
 import { PricingEngine, BookingRates } from './pricing-engine'
 import { sendEmail, emailTemplates } from './email'
@@ -22,6 +23,15 @@ interface BookingIntegrationData {
     bookingDate: string
     bookingNumber: string
     proceedingType: string
+}
+
+/** Booking.notes holds JSON metadata, but older cancellations appended plain text to it. */
+function parseMetadata(notes: string | null): Record<string, any> {
+    try {
+        return JSON.parse(notes || '{}') || {}
+    } catch {
+        return {}
+    }
 }
 
 export class IntegrationOrchestrator {
@@ -201,7 +211,7 @@ export class IntegrationOrchestrator {
 
             const { subtotal, total, expediteFee, expediteLabel } = PricingEngine.calculateTotal(rates, {
                 ...billingData,
-                isRemote: (booking.location || '').toLowerCase().includes('remote')
+                isRemote: booking.appearanceType === 'REMOTE'
             })
 
             const invoiceData: any = {
@@ -210,13 +220,13 @@ export class IntegrationOrchestrator {
                 bookingId: booking.id,
                 invoiceDate: new Date(),
                 dueDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
-                status: options.sendNow ? 'SENT' : 'DRAFT',
+                status: 'DRAFT', // issueInvoice() sends it
                 pages: billingData.pages,
                 originalCopies: billingData.originalCopies,
                 additionalCopies: billingData.additionalCopies,
                 pageRate: rates.pageRate,
                 copyRate: rates.copyRate,
-                appearanceFee: (booking.location || '').toLowerCase().includes('remote') ? rates.appearanceFeeRemote : rates.appearanceFeeInPerson,
+                appearanceFee: booking.appearanceType === 'REMOTE' ? rates.appearanceFeeRemote : rates.appearanceFeeInPerson,
                 congestionFee: rates.rateTier === 'PRIVATE' ? 0 : rates.congestionFee,
                 realtimeFee: billingData.realtimeDevices ? (billingData.pages * rates.realtimeFee * billingData.realtimeDevices) : 0,
                 realtimeDevices: billingData.realtimeDevices,
@@ -246,121 +256,97 @@ export class IntegrationOrchestrator {
             }
 
             const existingInvoice = await prisma.invoice.findUnique({ where: { bookingId: booking.id } })
+            if (existingInvoice?.status === 'PAID') {
+                throw new Error('The bill for this booking is already paid')
+            }
             const localInvoice = existingInvoice
                 ? await prisma.invoice.update({ where: { id: existingInvoice.id }, data: invoiceData })
-                : await prisma.invoice.create({ data: { invoiceNumber: `INV-${Date.now().toString().slice(-6)}`, ...invoiceData } })
+                : await prisma.invoice.create({ data: { invoiceNumber: `INV-${booking.bookingNumber}`, ...invoiceData } })
 
-            let zohoInvoiceId = null
-            if (options.sendNow) {
-                try {
-                    const customerResult = await zohoBooks.upsertCustomer({
-                        contact_name: `${booking.contact.firstName} ${booking.contact.lastName}`,
-                        company_name: booking.contact.companyName ?? undefined,
-                        email: booking.contact.email
-                    })
-
-                    const lineItems: any[] = [
-                        {
-                            name: 'Original Transcript',
-                            description: `(${billingData.pages} pgs x $${rates.pageRate})`,
-                            rate: rates.pageRate,
-                            quantity: billingData.pages * billingData.originalCopies
-                        }
-                    ]
-
-                    if (billingData.additionalCopies > 0) {
-                        lineItems.push({
-                            name: 'Transcript Copies',
-                            description: `(${billingData.pages} pgs x $${rates.copyRate})`,
-                            rate: rates.copyRate,
-                            quantity: billingData.pages * billingData.additionalCopies
-                        })
-                    }
-
-                    lineItems.push({
-                        name: 'Appearance & Logistics',
-                        description: 'Flat Fee coverage',
-                        rate: ((booking.location || '').toLowerCase().includes('remote') ? rates.appearanceFeeRemote : rates.appearanceFeeInPerson) + (rates.rateTier === 'PRIVATE' ? 0 : rates.congestionFee),
-                        quantity: 1
-                    })
-
-                    if (billingData.hasRough) {
-                        lineItems.push({ name: 'Rough Draft Access', description: `(+$${rates.roughRate} per page)`, rate: rates.roughRate, quantity: billingData.pages })
-                    }
-                    if (billingData.realtimeDevices && billingData.realtimeDevices > 0) {
-                        lineItems.push({ name: 'Realtime Feed', description: `(+$${rates.realtimeFee} per page per device)`, rate: rates.realtimeFee, quantity: billingData.pages * billingData.realtimeDevices })
-                    }
-                    if (billingData.hasPaperDelivery) {
-                        lineItems.push({ name: 'Paper Delivery / Production', description: 'Hard copy production and shipping costs', rate: 150, quantity: 1 })
-                    }
-                    if (billingData.hasVideographer) {
-                        lineItems.push({ name: 'Videography Services', description: `(+$${rates.videographerRate} per page)`, rate: rates.videographerRate, quantity: billingData.pages })
-                    }
-                    if (billingData.hasInterpreter) {
-                        lineItems.push({ name: 'Interpreter Services', description: `(+$${rates.interpreterRate} per page)`, rate: rates.interpreterRate, quantity: billingData.pages })
-                    }
-                    if (billingData.hasExpert) {
-                        lineItems.push({ name: 'Expert Witness Services', description: `(+$${rates.expertRate} per page)`, rate: rates.expertRate, quantity: billingData.pages })
-                    }
-                    if (billingData.hasCart) {
-                        lineItems.push({ name: 'CART Services (Accessibility)', description: `(+$${rates.cartRate} per page)`, rate: rates.cartRate, quantity: billingData.pages })
-                    }
-                    if (billingData.afterHoursCount && billingData.afterHoursCount > 0) {
-                        const ahRate = rates.rateTier === 'PRIVATE' ? rates.afterHoursRate : rates.afterHoursRate
-                        lineItems.push({ 
-                            name: 'After-hours Surcharge', 
-                            description: rates.rateTier === 'PRIVATE' ? `($${rates.afterHoursRate}/hr + 50% transcript surcharge)` : `(${billingData.afterHoursCount} hours)`, 
-                            rate: ahRate + (rates.rateTier === 'PRIVATE' ? ((rates.pageRate * 0.5 * billingData.pages) / billingData.afterHoursCount) : 0), 
-                            quantity: billingData.afterHoursCount 
-                        })
-                    }
-                    if (billingData.waitTimeCount && billingData.waitTimeCount > 0) {
-                        lineItems.push({ name: 'Wait Time Surcharge', description: `(${billingData.waitTimeCount} hours wait time)`, rate: rates.waitTimeRate, quantity: billingData.waitTimeCount })
-                    }
-
-                    const zohoInvoice = await zohoBooks.createInvoice({
-                        customer_id: customerResult.id,
-                        date: new Date().toISOString().split('T')[0],
-                        due_date: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-                        line_items: lineItems,
-                        notes: `Invoice for ${booking.proceedingType}. JOB: ${booking.bookingNumber}`
-                    })
-                    zohoInvoiceId = zohoInvoice.id
-                } catch (zohoError) {
-                    console.error('Zoho Books sync failed:', zohoError)
-                }
-            }
-
-            const currentMetadata = JSON.parse(booking.notes || '{}')
+            const metadata = parseMetadata(booking.notes)
             await prisma.booking.update({
                 where: { id: bookingId },
                 data: {
                     bookingStatus: options.sendNow ? 'COMPLETED' : booking.bookingStatus,
-                    invoiceStatus: options.sendNow ? 'SENT' : 'DRAFT',
-                    notes: JSON.stringify({ ...currentMetadata, zohoBooksInvoiceId: zohoInvoiceId })
+                    invoiceStatus: 'DRAFT',
+                    // The amounts changed, so issuing it must create a new Zoho invoice
+                    ...(metadata.zohoBooksInvoiceId
+                        ? { notes: JSON.stringify({ ...metadata, zohoBooksInvoiceId: null }) }
+                        : {})
                 }
             })
 
-            if (options.sendNow) {
-                try {
-                    const clientEmailData = emailTemplates.invoiceGenerated(
-                        booking.contact.firstName,
-                        localInvoice.invoiceNumber,
-                        localInvoice.total,
-                        `${process.env.NEXT_PUBLIC_APP_URL}/client/invoices/${localInvoice.id}`,
-                        `${process.env.NEXT_PUBLIC_APP_URL}/client/invoices/${localInvoice.id}`
-                    )
-                    await sendEmail({ to: booking.contact.email, ...clientEmailData })
-                } catch (emailError) {
-                    console.error('Notification dispatch failed:', emailError)
-                }
-            }
+            if (!options.sendNow) return { localInvoice, zohoInvoiceId: null }
 
+            const { zohoInvoiceId } = await this.issueInvoice(localInvoice.id)
             return { localInvoice, zohoInvoiceId }
         } catch (error) {
             console.error('Final invoice generation failed:', error)
             throw error
         }
+    }
+
+    /**
+     * Issues a bill to the client: marks it SENT, mirrors it in Zoho Books and emails it.
+     * Zoho and email problems do not undo the bill being issued.
+     */
+    async issueInvoice(invoiceId: string): Promise<{ zohoInvoiceId: string | null; emailed: boolean }> {
+        const invoice = await prisma.invoice.findUniqueOrThrow({
+            where: { id: invoiceId },
+            include: { contact: true, booking: true }
+        })
+        const { contact, booking } = invoice
+        const firstIssue = invoice.status === 'DRAFT'
+        const now = new Date()
+        const dueDate = firstIssue ? new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000) : invoice.dueDate ?? now
+
+        if (firstIssue) {
+            await prisma.invoice.update({
+                where: { id: invoiceId },
+                data: { status: 'SENT', invoiceDate: now, dueDate }
+            })
+            await prisma.booking.update({ where: { id: booking.id }, data: { invoiceStatus: 'SENT' } })
+        }
+
+        const metadata = parseMetadata(booking.notes)
+        let zohoInvoiceId: string | null = metadata.zohoBooksInvoiceId || null
+        if (!zohoInvoiceId) {
+            try {
+                const customer = await zohoBooks.upsertCustomer({
+                    contact_name: `${contact.firstName} ${contact.lastName}`,
+                    company_name: contact.companyName ?? undefined,
+                    email: contact.email
+                })
+                const zohoInvoice = await zohoBooks.createInvoice({
+                    customer_id: customer.id,
+                    date: now.toISOString().split('T')[0],
+                    due_date: dueDate.toISOString().split('T')[0],
+                    // One line with the final amount, so Zoho always agrees with the bill the client
+                    // received, including the minimum fee and any manual adjustment
+                    line_items: [{
+                        name: booking.proceedingType,
+                        description: `Bill ${invoice.invoiceNumber}, ${invoice.pages || 0} pages`,
+                        rate: amountDue(invoice),
+                        quantity: 1
+                    }],
+                    notes: `Invoice for ${booking.proceedingType}. JOB: ${booking.bookingNumber}`
+                })
+                zohoInvoiceId = zohoInvoice.id
+                await prisma.booking.update({
+                    where: { id: booking.id },
+                    data: { notes: JSON.stringify({ ...metadata, zohoBooksInvoiceId: zohoInvoiceId }) }
+                })
+            } catch (zohoError) {
+                console.error('Zoho Books sync failed:', zohoError)
+            }
+        }
+
+        const link = `${process.env.NEXT_PUBLIC_APP_URL}/client/invoices/${invoice.id}`
+        const emailed = await sendEmail({
+            to: contact.email,
+            ...emailTemplates.invoiceGenerated(contact.firstName, invoice.invoiceNumber, invoice.total, link, link)
+        })
+        return { zohoInvoiceId, emailed }
     }
 
     /**
@@ -376,7 +362,7 @@ export class IntegrationOrchestrator {
             const booking = await prisma.booking.findUnique({ where: { id: bookingId } })
             if (!booking) throw new Error('Booking not found')
 
-            const metadata = JSON.parse(booking.notes || '{}')
+            const metadata = parseMetadata(booking.notes)
             const invoiceId = metadata.zohoBooksInvoiceId
 
             if (!invoiceId) throw new Error('No Zoho Books invoice found')

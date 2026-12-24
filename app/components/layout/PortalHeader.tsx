@@ -54,7 +54,7 @@ export default function PortalHeader({ userRole }: { userRole?: string }) {
             if (!token || !userRole) return
 
             // Fetch Bookings (Notifications)
-            const statusParam = userRole === 'CLIENT' ? 'ACCEPTED' : 'ASSIGNED'
+            const statusParam = userRole === 'CLIENT' ? 'ASSIGNED,ACCEPTED' : 'ASSIGNED'
             const bookingRes = await fetch(`/api/bookings?status=${statusParam}`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             })

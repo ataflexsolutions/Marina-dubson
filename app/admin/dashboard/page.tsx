@@ -50,7 +50,7 @@ export default function DashboardPage() {
             }
             setRecentBookings(allBookings.slice(0, 6))
             const upcoming = allBookings.filter((b: any) =>
-                ['SUBMITTED', 'ACCEPTED', 'CONFIRMED'].includes(b.bookingStatus)
+                ['SUBMITTED', 'ASSIGNED', 'ACCEPTED', 'CONFIRMED'].includes(b.bookingStatus)
             ).length
             const pendingApprovals = allBookings.filter((b: any) => b.bookingStatus === 'SUBMITTED').length
             const completedBookings = allBookings.filter((b: any) => b.bookingStatus === 'COMPLETED').length
@@ -111,6 +111,7 @@ export default function DashboardPage() {
     const getStatusStyle = (status: string) => {
         switch (status) {
             case 'CONFIRMED': return 'badge-success'
+            case 'ASSIGNED':
             case 'ACCEPTED': return 'badge-info'
             case 'SUBMITTED': return 'badge-warning'
             case 'COMPLETED': return 'badge-neutral'
@@ -121,6 +122,7 @@ export default function DashboardPage() {
     const getStatusLabel = (status: string) => {
         const map: Record<string, string> = {
             SUBMITTED: 'Pending Review',
+            ASSIGNED: 'Assigned',
             ACCEPTED: 'Accepted',
             CONFIRMED: 'Confirmed',
             COMPLETED: 'Completed',

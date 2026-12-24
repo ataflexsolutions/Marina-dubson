@@ -56,7 +56,8 @@ export default function BookingRequest({ services, onBookingCreated }: BookingRe
                 setTimeout(() => setSuccess(false), 5000)
             } else {
                 console.error('Booking creation failed with status:', res.status)
-                alert('Failed to submit request. Please try again.')
+                const err = await res.json().catch(() => ({}))
+                alert(err.error || 'Failed to submit request. Please try again.')
             }
         } catch (error) {
             console.error('Failed to create booking:', error)

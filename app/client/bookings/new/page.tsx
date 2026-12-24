@@ -25,6 +25,8 @@ import {
     MapPin
 } from 'lucide-react'
 
+import { CaseInfo, CaseInfoFields, toCaseInfo } from '@/app/components/bookings/CaseInfo'
+
 // Requirement 10 & 18: Expedite labels are now fetched from DB for real-time sync.
 
 export default function NewBookingPage() {
@@ -36,6 +38,7 @@ export default function NewBookingPage() {
     const [loading, setLoading] = useState(false)
     const [addOnOptions, setAddOnOptions] = useState<any[]>([])
     const [isExpediteChecked, setIsExpediteChecked] = useState(false)
+    const [caseInfo, setCaseInfo] = useState<CaseInfo>(() => toCaseInfo())
 
     const [formData, setFormData] = useState({
         serviceId: '',
@@ -141,6 +144,8 @@ export default function NewBookingPage() {
                 },
                 body: JSON.stringify({
                     ...formData,
+                    ...caseInfo,
+                    turnaroundTime: finalAddOns.expedite || undefined,
                     addOns: finalAddOns,
                     hasRough: formData.selectedAddOns.includes('ROUGH_DRAFT'),
                     hasRealtime: formData.selectedAddOns.includes('REAL_TIME'),
@@ -313,6 +318,11 @@ export default function NewBookingPage() {
                                 <p className="text-[8px] font-bold text-emerald-600 uppercase tracking-[0.2em] italic">Turnaround premium is applied as a percentage of the base page rate.</p>
                             </div>
                         )}
+
+                        <div className="space-y-3">
+                            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-2">Case Information (optional — you can add this later)</p>
+                            <CaseInfoFields value={caseInfo} onChange={setCaseInfo} />
+                        </div>
 
                         <div className="space-y-3">
                             <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest ml-2">Protocol Notes (Requirement 9)</label>

@@ -11,7 +11,8 @@ const registerSchema = z.object({
     password: z.string().min(8),
     firstName: z.string().min(1),
     lastName: z.string().min(1),
-    role: z.enum(['ADMIN', 'MANAGER', 'STAFF', 'REPORTER', 'CLIENT', 'AGENCY']).default('CLIENT'),
+    // Public sign-up. Staff accounts are created by an admin in /api/admin/users.
+    role: z.enum(['REPORTER', 'CLIENT', 'AGENCY']).default('CLIENT'),
     clientType: z.enum(['PRIVATE', 'AGENCY']).optional(),
     company: z.string().optional(),
     certification: z.string().optional(),

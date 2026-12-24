@@ -24,7 +24,15 @@ export async function GET(req: NextRequest) {
             orderBy: { createdAt: 'desc' }
         });
 
-        return NextResponse.json(teamMembers);
+        // Link each member to their sign-in account (if any) so an admin can block it
+        const accounts = await prisma.user.findMany({
+            where: { email: { in: teamMembers.map(m => m.email) } },
+            select: { id: true, email: true, approvalStatus: true },
+        });
+        return NextResponse.json(teamMembers.map(m => {
+            const account = accounts.find(a => a.email.toLowerCase() === m.email.toLowerCase());
+            return { ...m, userId: account?.id || null, approvalStatus: account?.approvalStatus || null };
+        }));
     } catch (error: any) {
         console.error('Error fetching team members:', error);
         // Emergency logging to file

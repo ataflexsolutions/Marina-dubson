@@ -58,20 +58,21 @@ Lists all your bookings, newest first. Each card shows the booking number, the s
 Booking statuses you may see:
 - SUBMITTED: received, waiting for review. The card shows "Awaiting Activation".
 - PENDING: under review.
-- ACCEPTED: a reporter has been assigned and the office needs you to confirm. The card shows a "Confirm Now" button, and it also appears under the Notifications bell.
+- ASSIGNED or ACCEPTED: a reporter has been assigned or the office approved your request, and you need to confirm. The card shows a "Confirm Now" button, and it also appears under the Notifications bell.
 - CONFIRMED: you have completed the confirmation and the booking is set.
 - COMPLETED: the job is done. A "View Bill" button appears once a bill exists.
 - CANCELLED: the booking was cancelled.
 
 Buttons on each booking card:
-- Add-Ons (on Submitted, Accepted and Confirmed bookings): request extra services or special requirements.
+- Add-Ons (on Submitted, Assigned, Accepted and Confirmed bookings): request extra services or special requirements.
 - Cancel (on active bookings): cancel the booking (see the cancellation rules below).
 - View Bill (on Completed bookings with a bill).
-- Confirm Now (on Accepted bookings).
+- Confirm Now (on Assigned and Accepted bookings).
+- Case Info (on active bookings): share the case name, names and spellings, key terms and exhibits with your reporter.
 
 ## How to confirm a booking (Confirm Now)
 
-When a booking is ACCEPTED you must confirm it before it is final.
+When a booking is ASSIGNED or ACCEPTED you must confirm it before it is final.
 1. Click "Confirm Now" on the booking (or the alert under the Notifications bell, or the booking in Recent Bookings).
 2. The "Legal Confirmation" page ("Action Required - Finalize Booking") shows three sections. Read each and tick its box:
    - "I confirm the scheduling details are accurate" (booking number, service, date, time, remote or in-person, location).
@@ -141,7 +142,8 @@ Agency clients: the Rates tab shows "Agency Payments" instead of a bill list. Ag
 2. The bill shows each service line, unit value and totals, plus "Total Due".
 3. Under "Secure Payment Selection" choose a payment method:
    - Check/ACH Transfer: no additional processing fees.
-   - Credit Card / PayPal: an automated 3.5% convenience fee is added, shown as "Processing Fee (3.5%)" in the totals.
+   - Credit Card: an automated 3.5% convenience fee is added, shown as "Processing Fee (3.5%)" in the totals.
+   Then click "Settle Bill" at the top. Credit Card opens a secure Stripe payment page; Check/ACH shows how to send your payment. While online card payment is switched off, only Check/ACH is shown and "Settle Bill" marks the bill paid in one click after you confirm.
 4. Use the Print button at the top of the bill to print it or save it as a PDF.
 5. If you need help completing a payment, or have a billing question, send a message from the Messages tab or use Contact Admin in Settings.
 
@@ -151,7 +153,7 @@ Default payment terms: Private Clients 30 days, Agencies 45 days, unless your ac
 
 - Search Documents: search by file name.
 - Filter: show documents for "All bookings" or one booking.
-- Transcripts and files the office shares with you appear here with a Download link.
+- Transcripts and files the office shares with you appear here with a Download link. A Rough Draft is uncertified; the Certified Transcript is the final version. You are emailed when either is ready.
 
 How to upload a document:
 1. Open My Documents.
@@ -161,7 +163,7 @@ How to upload a document:
 
 ## Messages tab
 
-A direct channel to the office ("Direct channel to admin support"). Type in "Type your message..." and click the send button. Replies appear in the same thread. If you have no messages yet you will see "Start a thread and we will respond here." Use Messages for anything about a specific booking, rescheduling, quotes, billing questions, account changes or data requests. Including your booking number helps.
+A direct channel to the office ("Direct channel to admin support"). Type in "Type your message..." and click the send button. Replies appear in the same thread. Once a reporter is assigned to a booking, use the conversation menu at the top to write to that reporter directly. If you have no messages yet you will see "Start a thread and we will respond here." Use Messages for anything about a specific booking, rescheduling, quotes, billing questions, account changes or data requests. Including your booking number helps.
 
 ## Settings tab
 
@@ -187,7 +189,7 @@ Sign Out: click "Sign Out" to log out; you are returned to the login page.
 
 ## Notifications
 
-- The bell icon in the top bar lists bookings that need your confirmation (status ACCEPTED). Click one to go to its confirmation page.
+- The bell icon in the top bar lists bookings that need your confirmation (status ASSIGNED or ACCEPTED). Click one to go to its confirmation page.
 - The message icon shows your recent messages and the number of unread ones.
 - Booking confirmations and cancellation invoices are also sent to your email.
 

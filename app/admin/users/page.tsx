@@ -8,6 +8,7 @@ import {
     ShieldCheck,
     Users,
 } from 'lucide-react'
+import { BlockBadge, BlockButton } from '../components/BlockAccount'
 
 const ROLE_FILTERS = ['All Roles', 'CLIENT', 'AGENCY', 'REPORTER', 'STAFF', 'MANAGER', 'ADMIN']
 const CLIENT_TYPE_FILTERS = ['All Clients', 'PRIVATE', 'AGENCY']
@@ -231,12 +232,13 @@ export default function AdminUserRegistryPage() {
                     </div>
 
                     <div className="portal-card overflow-hidden">
-                        <div className="hidden md:grid grid-cols-[1.4fr_0.7fr_0.7fr_1fr_0.7fr] gap-3 px-5 py-3 bg-muted/50 border-b border-border text-xs font-semibold text-muted-foreground">
+                        <div className="hidden md:grid grid-cols-[1.4fr_0.7fr_0.7fr_1fr_0.7fr_1fr] gap-3 px-5 py-3 bg-muted/50 border-b border-border text-xs font-semibold text-muted-foreground">
                             <span>User</span>
                             <span>Role</span>
                             <span>Client</span>
                             <span>Company</span>
                             <span>Joined</span>
+                            <span>Access</span>
                         </div>
 
                         {loadingUsers ? (
@@ -248,7 +250,7 @@ export default function AdminUserRegistryPage() {
                         ) : (
                             <div>
                                 {users.map((user) => (
-                                    <div key={user.id} className="portal-list-row md:grid md:grid-cols-[1.4fr_0.7fr_0.7fr_1fr_0.7fr] md:gap-3 md:items-center">
+                                    <div key={user.id} className="portal-list-row md:grid md:grid-cols-[1.4fr_0.7fr_0.7fr_1fr_0.7fr_1fr] md:gap-3 md:items-center">
                                         <div className="min-w-0">
                                             <p className="portal-list-title truncate">{user.firstName} {user.lastName}</p>
                                             <p className="portal-list-meta truncate">{user.email}</p>
@@ -259,6 +261,15 @@ export default function AdminUserRegistryPage() {
                                         <p className="text-sm text-muted-foreground">
                                             {new Date(user.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                                         </p>
+                                        <div className="flex flex-wrap items-center gap-2 mt-2 md:mt-0">
+                                            <BlockBadge status={user.approvalStatus} />
+                                            <BlockButton
+                                                userId={user.id}
+                                                name={`${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email}
+                                                status={user.approvalStatus}
+                                                onChange={(approvalStatus) => setUsers((prev) => prev.map((u) => (u.id === user.id ? { ...u, approvalStatus } : u)))}
+                                            />
+                                        </div>
                                     </div>
                                 ))}
                             </div>

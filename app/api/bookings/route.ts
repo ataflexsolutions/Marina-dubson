@@ -1,40 +1,18 @@
 export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
-import { sendEmail, emailTemplates } from '@/lib/email'
-import { verifyToken, extractTokenFromHeader } from '@/lib/auth'
 import { z } from 'zod'
-import { format, addDays } from 'date-fns'
-import { integrationOrchestrator } from '@/lib/integration-orchestrator'
-import { BookingRulesService } from '@/lib/booking-rules'
-import { PricingEngine } from '@/lib/pricing-engine'
+import { getAuth, findClientContact, isManager, isReporter, isStaff, redactBooking } from '@/lib/access'
+import { blockStatusOf, NO_NEW_WORK_MESSAGE } from '@/lib/account-block'
+import { BookingError, bookingDetailsSchema, createBooking } from '@/lib/create-booking'
 
-const bookingSchema = z.object({
-    contactId: z.string().optional(),
-    serviceId: z.string(),
-    proceedingType: z.string().optional(), // derived server-side from service name
-    jurisdiction: z.string().optional(),
-    state: z.string().optional(),
-    bookingDate: z.string(),
-    bookingTime: z.string(),
-    location: z.string().optional(),
-    venue: z.string().optional(),
-    appearanceType: z.enum(['REMOTE', 'IN_PERSON']),
-    turnaroundTime: z.string().optional(),
-    specialRequirements: z.string().optional(),
-    hasRough: z.boolean().optional(),
-    hasRealtime: z.boolean().optional(),
-    hasCart: z.boolean().optional(),
-    hasVideographer: z.boolean().optional(),
-    hasInterpreter: z.boolean().optional(),
-    hasExpert: z.boolean().optional(),
-}).passthrough() // allow extra client fields like addOns, selectedAddOns (they are ignored)
+// Unknown extra client fields (addOns, selectedAddOns, ...) are ignored
+const bookingSchema = bookingDetailsSchema.extend({ contactId: z.string().optional() })
 
 // GET all bookings
 export async function GET(request: NextRequest) {
     try {
-        const token = extractTokenFromHeader(request.headers.get('Authorization'))
-        const payload = token ? verifyToken(token) : null
+        const payload = getAuth(request)
 
         if (!payload) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -75,7 +53,8 @@ export async function GET(request: NextRequest) {
             where.contactId = contact.id
         }
 
-        if (status) where.bookingStatus = status
+        // Accepts one status or a comma-separated list
+        if (status) where.bookingStatus = { in: status.split(',') }
 
         const [bookings, total] = await Promise.all([
             prisma.booking.findMany({
@@ -87,6 +66,7 @@ export async function GET(request: NextRequest) {
                             firstName: true,
                             lastName: true,
                             email: true,
+                            phone: true,
                             companyName: true,
                         },
                     },
@@ -129,7 +109,7 @@ export async function GET(request: NextRequest) {
         ])
 
         return NextResponse.json({
-            bookings,
+            bookings: bookings.map((booking) => redactBooking(booking, payload)),
             total,
             limit,
             offset,
@@ -146,250 +126,61 @@ export async function GET(request: NextRequest) {
 // POST create new booking
 export async function POST(request: NextRequest) {
     try {
-        const token = extractTokenFromHeader(request.headers.get('Authorization'))
-        const payload = token ? verifyToken(token) : null
-
-        const body = await request.json()
-        const data = bookingSchema.parse(body)
-
-        let contactId = data.contactId
-        let userId = payload?.userId || 'system'
-
-        if (!contactId && payload?.email) {
-            const contact = await prisma.contact.findUnique({
-                where: { email: payload.email }
-            })
-            if (contact) {
-                contactId = contact.id
-            }
+        const payload = getAuth(request)
+        if (!payload) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        if (isReporter(payload)) {
+            return NextResponse.json({ error: 'Reporters cannot create bookings' }, { status: 403 })
+        }
+        if (!isStaff(payload) && (await blockStatusOf(payload.userId))) {
+            return NextResponse.json({ error: NO_NEW_WORK_MESSAGE }, { status: 403 })
         }
 
+        const { contactId: requestedContactId, ...details } = bookingSchema.parse(await request.json())
+
+        // Only staff may book on behalf of someone else
+        const contactId = (isStaff(payload) && requestedContactId) || (await findClientContact(payload))?.id
         if (!contactId) {
             return NextResponse.json({ error: 'Contact identity required' }, { status: 400 })
         }
 
-        // Task 15: Blacklist Enforcement
-        const contact = await prisma.contact.findUnique({
-            where: { id: contactId }
+        const booking = await createBooking(details, {
+            contactId,
+            userId: payload.userId,
+            notifyAdmin: true,
         })
-
-        if (contact?.isBlacklisted) {
-            return NextResponse.json({
-                error: 'Security Alert: This account has been flagged for administrative review. New booking clearance denied.',
-                reason: contact.blacklistReason
-            }, { status: 403 })
-        }
-
-        const serviceExists = await prisma.service.findUnique({
-            where: { id: data.serviceId }
-        })
-        if (!serviceExists) {
-            return NextResponse.json({ error: 'Invalid service selected' }, { status: 400 })
-        }
-
-        let validUserId = userId
-        if (userId === 'system' || userId === 'dev-admin-id') {
-            const firstAdmin = await prisma.user.findFirst({
-                where: { role: 'ADMIN' }
-            })
-            if (firstAdmin) {
-                validUserId = firstAdmin.id
-            }
-        } else {
-            const userExists = await prisma.user.findUnique({
-                where: { id: userId }
-            })
-            if (!userExists) {
-                const firstAdmin = await prisma.user.findFirst({
-                    where: { role: 'ADMIN' }
-                })
-                if (firstAdmin) {
-                    validUserId = firstAdmin.id
-                } else {
-                    return NextResponse.json({ error: 'Invalid user identity' }, { status: 400 })
-                }
-            }
-        }
-
-        const count = await prisma.booking.count()
-        const bookingNumber = `BK${String(count + 1).padStart(6, '0')}`
-
-        const bookingDate = new Date(data.bookingDate)
-        const cancellationDeadline = BookingRulesService.calculateCancellationDeadline(bookingDate)
-
-        let rates
-        try {
-            rates = await PricingEngine.getApplicableRates(contactId, data.serviceId)
-        } catch (rateError: any) {
-            console.error('PricingEngine error:', rateError)
-            return NextResponse.json({ error: rateError.message || 'Could not resolve pricing for this service.' }, { status: 400 })
-        }
-
-        const booking = await prisma.booking.create({
-            data: {
-                bookingNumber,
-                contactId: contactId,
-                serviceId: data.serviceId,
-                userId: validUserId,
-                proceedingType: serviceExists.serviceName,
-                jurisdiction: data.jurisdiction,
-                state: data.state,
-                bookingDate: new Date(data.bookingDate),
-                bookingTime: data.bookingTime,
-                location: data.location,
-                venue: data.venue,
-                appearanceType: data.appearanceType,
-                turnaroundTime: data.turnaroundTime,
-                specialRequirements: data.specialRequirements,
-                hasRough: data.hasRough || false,
-                hasRealtime: data.hasRealtime || false,
-                hasCart: data.hasCart || false,
-                hasVideographer: data.hasVideographer || false,
-                hasInterpreter: data.hasInterpreter || false,
-                hasExpert: data.hasExpert || false,
-                bookingStatus: 'SUBMITTED',
-                cancellationDeadline,
-                lockedPageRate: rates.pageRate,
-                lockedAppearanceFee: data.appearanceType === 'REMOTE'
-                    ? rates.appearanceFeeRemote
-                    : rates.appearanceFeeInPerson,
-                lockedMinimumFee: rates.minimumFee,
-                lockedRealtimeFee: rates.realtimeFee,
-            },
-            include: {
-                contact: true,
-                service: true,
-            },
-        })
-
-        const b = booking as any
-        try {
-            await integrationOrchestrator.syncToZohoCRM({
-                bookingId: b.id,
-                contactEmail: b.contact.email,
-                contactFirstName: b.contact.firstName,
-                contactLastName: b.contact.lastName,
-                contactPhone: b.contact.phone || undefined,
-                companyName: b.contact.companyName || undefined,
-                serviceName: b.service.serviceName,
-                serviceAmount: b.lockedAppearanceFee || rates.minimumFee,
-                bookingDate: format(bookingDate, 'yyyy-MM-dd'),
-                bookingNumber: booking.bookingNumber,
-                proceedingType: booking.proceedingType,
-            })
-        } catch (syncError) {
-            console.error('Integration sync failed:', syncError)
-        }
-
-        const emailTemplate = emailTemplates.bookingPending(
-            bookingNumber,
-            `${b.contact.firstName} ${b.contact.lastName}`
-        )
-
-        await sendEmail({
-            to: b.contact.email,
-            subject: emailTemplate.subject,
-            html: emailTemplate.html,
-        })
-
-        // Notify Admin of New Booking (email + in-app bell)
-        try {
-            const { notifyAdmins, resolveAdminEmail } = await import('@/lib/admin-notifications')
-            const clientLabel =
-                b.contact?.companyName ||
-                (b.contact ? `${b.contact.firstName} ${b.contact.lastName}` : 'Unknown')
-            const subject = `ALERT: New booking ${bookingNumber} (${clientLabel})`
-            await sendEmail({
-                to: resolveAdminEmail(),
-                subject,
-                html: `
-                    <div style="font-family: sans-serif;">
-                        <h2>New Booking Strategy Detected</h2>
-                        <p><strong>Booking Number:</strong> ${bookingNumber}</p>
-                        <p><strong>Service:</strong> ${booking.proceedingType}</p>
-                        <p><strong>Client:</strong> ${b.contact.firstName} ${b.contact.lastName} (${b.contact.email})</p>
-                        <p><strong>Company:</strong> ${b.contact.companyName || 'Private Client'}</p>
-                        <p><strong>Date:</strong> ${format(new Date(data.bookingDate), 'PPPP')} at ${data.bookingTime}</p>
-                        <p><strong>Location:</strong> ${data.location || 'Remote'}</p>
-                        <hr />
-                        <p><strong>Add-ons Flagged:</strong></p>
-                        <ul>
-                            <li>Rough Draft: ${data.hasRough ? 'YES' : 'NO'}</li>
-                            <li>Real-time: ${data.hasRealtime ? 'YES' : 'NO'}</li>
-                            <li>CART Services: ${data.hasCart ? 'YES' : 'NO'}</li>
-                            <li>Videographer: ${data.hasVideographer ? 'YES' : 'NO'}</li>
-                            <li>Interpreter: ${data.hasInterpreter ? 'YES' : 'NO'}</li>
-                        </ul>
-                        <p><strong>Special Requirements:</strong></p>
-                        <pre>${data.specialRequirements || 'None'}</pre>
-                        <br />
-                        <a href="${process.env.NEXT_PUBLIC_APP_URL}/admin/bookings?id=${booking.id}" style="background: #0284c7; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">View in Admin Portal</a>
-                    </div>
-                `
-            })
-            await notifyAdmins({
-                type: 'BOOKING_NEW',
-                title: `New booking ${bookingNumber}`,
-                body: `${booking.proceedingType} — ${clientLabel}`,
-                href: `/admin/bookings?id=${booking.id}`,
-                entityType: 'booking',
-                entityId: booking.id,
-            })
-        } catch (adminNotifyErr) {
-            console.error('New booking admin notification failed:', adminNotifyErr)
-        }
-
-        return NextResponse.json(booking, { status: 201 })
+        return NextResponse.json(redactBooking(booking, payload), { status: 201 })
     } catch (error) {
         if (error instanceof z.ZodError) {
             return NextResponse.json({ error: 'Invalid input', details: error.errors }, { status: 400 })
+        }
+        if (error instanceof BookingError) {
+            return NextResponse.json({ error: error.message, reason: error.reason }, { status: error.status })
         }
         console.error('Create booking error:', error)
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
     }
 }
 
-// DELETE a booking
+// DELETE a booking entered by mistake. Clients cancel instead, so that the cancellation terms apply.
 export async function DELETE(request: NextRequest) {
     try {
-        const token = extractTokenFromHeader(request.headers.get('Authorization'))
-        const payload = token ? verifyToken(token) : null
+        const payload = getAuth(request)
+        if (!payload) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        if (!isManager(payload)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
-        if (!payload) {
-            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        const id = new URL(request.url).searchParams.get('id')
+        if (!id) return NextResponse.json({ error: 'Booking ID required' }, { status: 400 })
+
+        const booking = await prisma.booking.findUnique({ where: { id }, include: { invoice: true } })
+        if (!booking) return NextResponse.json({ error: 'Booking not found' }, { status: 404 })
+        if (booking.invoice) {
+            return NextResponse.json(
+                { error: 'This booking has a bill and must be kept for your records. Cancel it instead.' },
+                { status: 409 }
+            )
         }
 
-        const { searchParams } = new URL(request.url)
-        const id = searchParams.get('id')
-
-        if (!id) {
-            return NextResponse.json({ error: 'Booking ID required' }, { status: 400 })
-        }
-
-        const booking = await prisma.booking.findUnique({
-            where: { id },
-            include: { contact: true }
-        })
-
-        if (!booking) {
-            return NextResponse.json({ error: 'Booking not found' }, { status: 404 })
-        }
-
-        const isOwner = booking.contact?.email === payload.email || booking.userId === payload.userId || booking.reporterId === payload.userId
-        const isAdmin = ['ADMIN', 'SUPER_ADMIN'].includes(payload.role?.toUpperCase() || '')
-
-        if (!isOwner && !isAdmin) {
-            return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
-        }
-
-        if (booking.bookingStatus === 'COMPLETED' && !isAdmin) {
-            return NextResponse.json({ error: 'Cannot delete completed bookings' }, { status: 400 })
-        }
-
-        await prisma.booking.delete({
-            where: { id }
-        })
-
+        await prisma.booking.delete({ where: { id } })
         return NextResponse.json({ message: 'Booking deleted successfully' })
     } catch (error) {
         console.error('Delete booking error:', error)

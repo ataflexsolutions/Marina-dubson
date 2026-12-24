@@ -54,6 +54,9 @@ import {
 import ProfileUpload from '@/app/components/ui/ProfileUpload'
 import LoadingOverlay from '@/app/components/ui/LoadingOverlay'
 import CommMatrix from '@/app/components/messages/CommMatrix'
+import { CASE_INFO_FIELDS, CaseInfoSummary } from '@/app/components/bookings/CaseInfo'
+import { CLOSED_STATUSES } from '@/lib/booking-status'
+import { documentCategoryLabel, TRANSCRIPT_CATEGORIES } from '@/lib/document-categories'
 
 export default function ReporterPortal() {
     const router = useRouter()
@@ -105,12 +108,14 @@ export default function ReporterPortal() {
     // const [activeTab, setActiveTab] = useState('overview') // Removed local state
     const [assignedJobs, setAssignedJobs] = useState<any[]>([])
     const [marketplaceJobs, setMarketplaceJobs] = useState<any[]>([])
+    const [marketClosedNote, setMarketClosedNote] = useState('')
     const [messages, setMessages] = useState<any[]>([])
     const [loading, setLoading] = useState(true)
     const [payouts, setPayouts] = useState<any[]>([])
     const [reporterInvoices, setReporterInvoices] = useState<any[]>([])
     const [shouldScroll, setShouldScroll] = useState(false)
     const [bidAlertCount, setBidAlertCount] = useState(0)
+    const [documents, setDocuments] = useState<any[]>([])
 
     // Auto-scroll for messages
     const msgScrollRef = useRef<HTMLDivElement>(null)
@@ -126,13 +131,14 @@ export default function ReporterPortal() {
                 return
             }
 
-            const [userRes, jobsRes, marketRes, msgsRes, bidsRes, invRes] = await Promise.all([
+            const [userRes, jobsRes, marketRes, msgsRes, bidsRes, invRes, docsRes] = await Promise.all([
                 fetch('/api/auth/me', { headers: { 'Authorization': `Bearer ${token}` } }),
                 fetch('/api/bookings', { headers: { 'Authorization': `Bearer ${token}` } }),
                 fetch('/api/market', { headers: { 'Authorization': `Bearer ${token}` } }),
                 fetch('/api/messages', { headers: { 'Authorization': `Bearer ${token}` } }),
                 fetch('/api/market/bids', { headers: { 'Authorization': `Bearer ${token}` } }),
-                fetch('/api/reporter/invoices', { headers: { 'Authorization': `Bearer ${token}` } })
+                fetch('/api/reporter/invoices', { headers: { 'Authorization': `Bearer ${token}` } }),
+                fetch('/api/documents', { headers: { 'Authorization': `Bearer ${token}` } })
             ])
 
             if (userRes.ok) {
@@ -147,6 +153,7 @@ export default function ReporterPortal() {
 
             if (marketRes.ok) {
                 const marketData = await marketRes.json()
+                setMarketClosedNote(marketData.blocked ? marketData.message || '' : '')
                 if (marketData.jobs) {
                     setMarketplaceJobs(marketData.jobs)
 
@@ -167,6 +174,11 @@ export default function ReporterPortal() {
             if (bidsRes.ok) {
                 const bidsData = await bidsRes.json()
                 if (bidsData.claims) setPayouts(bidsData.claims)
+            }
+
+            if (docsRes.ok) {
+                const docsData = await docsRes.json()
+                setDocuments(Array.isArray(docsData.documents) ? docsData.documents : [])
             }
 
             if (invRes.ok) {
@@ -311,13 +323,13 @@ export default function ReporterPortal() {
         setIsPending(true)
         try {
             const token = localStorage.getItem('token')
-            const res = await fetch(`/api/bookings/${bookingId}`, {
-                method: 'PATCH',
+            const res = await fetch(`/api/bookings/${bookingId}/respond`, {
+                method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                body: JSON.stringify({ bookingStatus: 'ACCEPTED' })
+                body: JSON.stringify({ action: 'ACCEPT' })
             })
             if (res.ok) fetchUserData(true)
-            else alert('Failed to accept assignment')
+            else alert((await res.json().catch(() => null))?.error || 'Failed to accept assignment')
         } catch (err) {
             console.error(err)
         } finally {
@@ -330,13 +342,13 @@ export default function ReporterPortal() {
         setIsPending(true)
         try {
             const token = localStorage.getItem('token')
-            const res = await fetch(`/api/bookings/${bookingId}`, {
-                method: 'PATCH',
+            const res = await fetch(`/api/bookings/${bookingId}/respond`, {
+                method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                body: JSON.stringify({ reporterId: null, isMarketplace: true, bookingStatus: 'SUBMITTED' })
+                body: JSON.stringify({ action: 'DECLINE' })
             })
             if (res.ok) fetchUserData(true)
-            else alert('Failed to decline assignment')
+            else alert((await res.json().catch(() => null))?.error || 'Failed to decline assignment')
         } catch (err) {
             console.error(err)
         } finally {
@@ -369,6 +381,25 @@ export default function ReporterPortal() {
             setUpdatingAvailability(false);
         }
     }
+
+    const sumPayouts = (status: string) =>
+        reporterInvoices.filter(i => i.status === status).reduce((sum, i) => sum + (Number(i.total) || 0), 0)
+    const paidEarnings = sumPayouts('PAID')
+    const awaitingEarnings = sumPayouts('ACCEPTED')
+
+    // Each rate is null until there is something to measure
+    const rate = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 100) : null)
+    const percent = (value: number | null) => (value === null ? '—' : `${value}%`)
+    const liveJobs = assignedJobs.filter(j => !['CANCELLED', 'DECLINED'].includes(j.bookingStatus))
+    const delivered = new Set(
+        documents.filter(d => TRANSCRIPT_CATEGORIES.includes(d.category) && d.category !== 'ROUGH_DRAFT').map(d => d.bookingId)
+    )
+    const pastJobs = liveJobs.filter(j => new Date(j.bookingDate) < new Date())
+    const pendingDelivery = liveJobs.filter(j => j.bookingStatus !== 'COMPLETED' && !delivered.has(j.id))
+    const decidedClaims = payouts.filter(c => c.status !== 'PENDING')
+    const deliveryRate = rate(pastJobs.filter(j => delivered.has(j.id)).length, pastJobs.length)
+    const claimRate = rate(decidedClaims.filter(c => c.status === 'ACCEPTED').length, decidedClaims.length)
+    const confirmedRate = rate(liveJobs.filter(j => j.reporterAcceptedAt).length, liveJobs.length)
 
     if (loading) return (
         <div className="min-h-screen bg-background flex items-center justify-center">
@@ -446,14 +477,14 @@ export default function ReporterPortal() {
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                             <MetricCard
                                 label="Jobs Scheduled"
-                                value={String(assignedJobs.length).padStart(2, '0')}
+                                value={String(liveJobs.length).padStart(2, '0')}
                                 sub="Confirmed Assignments"
                                 color="text-primary"
                                 onClick={() => navigateTab('jobs')}
                             />
                             <MetricCard
                                 label="Pending Delivery"
-                                value={String(assignedJobs.filter(j => j.bookingStatus !== 'COMPLETED').length).padStart(2, '0')}
+                                value={String(pendingDelivery.length).padStart(2, '0')}
                                 sub="Action Required"
                                 color="text-amber-500"
                                 onClick={() => navigateTab('upload')}
@@ -472,7 +503,7 @@ export default function ReporterPortal() {
                                 <button onClick={() => navigateTab('jobs')} className="text-[10px] font-black text-primary uppercase tracking-widest px-4 py-2 bg-primary/5 rounded-xl">View Schedule</button>
                             </div>
                             <div className="space-y-3">
-                                {assignedJobs.length > 0 ? assignedJobs.slice(0, 5).map(job => (
+                                {liveJobs.length > 0 ? liveJobs.slice(0, 5).map(job => (
                                     <AssignmentItem
                                         key={job.id}
                                         id={job.bookingNumber}
@@ -498,10 +529,10 @@ export default function ReporterPortal() {
                                 </div>
                                 <div className="relative z-10">
                                     <p className="text-[10px] font-black uppercase tracking-widest opacity-80 mb-2">Net Earnings</p>
-                                    <h3 className="text-4xl font-black tracking-tighter mb-4">$8,420.50</h3>
+                                    <h3 className="text-4xl font-black tracking-tighter mb-4">${paidEarnings.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</h3>
                                     <div className="flex items-center gap-2 text-[10px] font-bold bg-card/20 w-fit px-3 py-1 rounded-lg backdrop-blur-sm">
                                         <TrendingUp className="h-3 w-3" />
-                                        <span>+12.5% this month</span>
+                                        <span>${awaitingEarnings.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} awaiting payment</span>
                                     </div>
                                 </div>
                             </div>
@@ -527,28 +558,28 @@ export default function ReporterPortal() {
                                     <div className="space-y-2">
                                         <div className="flex justify-between text-[10px] font-black uppercase tracking-widest">
                                             <span>Transcript Delivery Rate</span>
-                                            <span>98%</span>
+                                            <span>{percent(deliveryRate)}</span>
                                         </div>
                                         <div className="h-1 w-full bg-muted rounded-full overflow-hidden">
-                                            <div className="h-full bg-primary w-[98%]"></div>
+                                            <div className="h-full bg-primary" style={{ width: `${deliveryRate ?? 0}%` }}></div>
                                         </div>
                                     </div>
                                     <div className="space-y-2">
                                         <div className="flex justify-between text-[10px] font-black uppercase tracking-widest">
                                             <span>Claim Success Rate</span>
-                                            <span>72%</span>
+                                            <span>{percent(claimRate)}</span>
                                         </div>
                                         <div className="h-1 w-full bg-muted rounded-full overflow-hidden">
-                                            <div className="h-full bg-blue-500 w-[72%]"></div>
+                                            <div className="h-full bg-blue-500" style={{ width: `${claimRate ?? 0}%` }}></div>
                                         </div>
                                     </div>
                                     <div className="space-y-2">
                                         <div className="flex justify-between text-[10px] font-black uppercase tracking-widest">
-                                            <span>On-Site Reliability</span>
-                                            <span>100%</span>
+                                            <span>Assignments Confirmed</span>
+                                            <span>{percent(confirmedRate)}</span>
                                         </div>
                                         <div className="h-1 w-full bg-muted rounded-full overflow-hidden">
-                                            <div className="h-full bg-emerald-500 w-full"></div>
+                                            <div className="h-full bg-emerald-500" style={{ width: `${confirmedRate ?? 0}%` }}></div>
                                         </div>
                                     </div>
                                 </div>
@@ -566,6 +597,7 @@ export default function ReporterPortal() {
                                     <AssignmentRow
                                         key={job.id}
                                         job={job}
+                                        documents={documents.filter(doc => doc.bookingId === job.id)}
                                         onClick={() => {
                                             alert(`Assignment Details:\n\nBooking: ${job.bookingNumber}\nClient: ${job.contact.companyName || job.contact.firstName + ' ' + job.contact.lastName}\nProceeding: ${job.proceedingType}\nDate: ${format(new Date(job.bookingDate), 'MMM dd, yyyy')}\nTime: ${job.bookingTime}\nLocation: ${job.location || 'Remote'}\nStatus: ${job.bookingStatus}`);
                                         }}
@@ -616,7 +648,7 @@ export default function ReporterPortal() {
                                     <div className="col-span-2 py-20 text-center border-2 border-dashed border-border rounded-[2rem]">
                                         <Search className="h-16 w-16 text-muted-foreground/20 mx-auto mb-6" />
                                         <p className="text-xs font-black text-muted-foreground uppercase tracking-widest mb-2">No open jobs available</p>
-                                        <p className="text-[10px] text-muted-foreground/60">Check back soon for new assignments from the Command Center</p>
+                                        <p className="text-[10px] text-muted-foreground/60">{marketClosedNote || 'Check back soon for new assignments from the Command Center'}</p>
                                     </div>
                                 )}
                             </div>
@@ -992,11 +1024,23 @@ export default function ReporterPortal() {
                                         className="w-full bg-muted border border-border rounded-2xl p-5 text-xs font-black uppercase outline-none focus:ring-2 focus:ring-primary/20 text-foreground transition-all"
                                     >
                                         <option className="bg-card">Select Assigned Case...</option>
-                                        {assignedJobs.filter(j => j.bookingStatus !== 'COMPLETED').map(job => (
+                                        {assignedJobs.filter(j => !['CANCELLED', 'DECLINED'].includes(j.bookingStatus)).map(job => (
                                             <option key={job.id} value={job.id} className="bg-card font-black">
                                                 {job.bookingNumber} — {job.proceedingType.toUpperCase()}
                                             </option>
                                         ))}
+                                    </select>
+                                </div>
+
+                                <div className="space-y-3">
+                                    <label htmlFor="transcript-type" className="text-[10px] font-black text-muted-foreground uppercase tracking-widest pl-2">Delivery Type</label>
+                                    <select
+                                        id="transcript-type"
+                                        defaultValue="CERTIFIED_TRANSCRIPT"
+                                        className="w-full bg-muted border border-border rounded-2xl p-5 text-xs font-black uppercase outline-none focus:ring-2 focus:ring-primary/20 text-foreground transition-all"
+                                    >
+                                        <option value="CERTIFIED_TRANSCRIPT" className="bg-card">Certified Transcript (final)</option>
+                                        <option value="ROUGH_DRAFT" className="bg-card">Rough Draft</option>
                                     </select>
                                 </div>
 
@@ -1016,8 +1060,10 @@ export default function ReporterPortal() {
                                         type="file"
                                         id="transcript-file"
                                         className="hidden"
+                                        onClick={(e) => e.stopPropagation()}
                                         onChange={async (e) => {
                                             const file = e.target.files?.[0];
+                                            e.target.value = '';
                                             const bookingId = (document.getElementById('assignment-target') as HTMLSelectElement).value;
                                             if (!file || !bookingId || bookingId.startsWith('Select')) {
                                                 alert('Target Assignment or File data missing for transmission');
@@ -1025,7 +1071,7 @@ export default function ReporterPortal() {
                                             }
                                             const formData = new FormData();
                                             formData.append('file', file);
-                                            formData.append('category', 'TRANSCRIPT');
+                                            formData.append('category', (document.getElementById('transcript-type') as HTMLSelectElement).value);
                                             formData.append('bookingId', bookingId);
                                             const token = localStorage.getItem('token');
                                             const res = await fetch('/api/documents', {
@@ -1033,8 +1079,12 @@ export default function ReporterPortal() {
                                                 headers: { 'Authorization': `Bearer ${token}` },
                                                 body: formData
                                             });
-                                            if (res.ok) alert('Asset Transmitted Successfully to Client Portal');
-                                            else alert('Transmission Refused by Server');
+                                            if (res.ok) {
+                                                alert('Asset Transmitted Successfully to Client Portal');
+                                                fetchUserData(true);
+                                            } else {
+                                                alert((await res.json().catch(() => null))?.error || 'Transmission Refused by Server');
+                                            }
                                         }}
                                     />
                                 </div>
@@ -1310,8 +1360,9 @@ function ComplianceItem({ label }: { label: string }) {
     )
 }
 
-function AssignmentRow({ job, onClick, onAccept, onDecline, isPending }: { job: any, onClick?: () => void, onAccept?: () => void, onDecline?: () => void, isPending?: boolean }) {
-    const requiresConfirmation = job.bookingStatus === 'SUBMITTED' || job.bookingStatus === 'PENDING' || job.bookingStatus === 'ASSIGNED';
+function AssignmentRow({ job, documents = [], onClick, onAccept, onDecline, isPending }: { job: any, documents?: any[], onClick?: () => void, onAccept?: () => void, onDecline?: () => void, isPending?: boolean }) {
+    const isOpen = !CLOSED_STATUSES.includes(job.bookingStatus)
+    const hasCaseInfo = CASE_INFO_FIELDS.some((field) => job[field.key])
 
     return (
         <div className="w-full p-6 bg-card border border-border rounded-[2rem] flex flex-col hover:shadow-xl transition-all group">
@@ -1339,7 +1390,23 @@ function AssignmentRow({ job, onClick, onAccept, onDecline, isPending }: { job: 
                     </div>
                 </div>
             </button>
-            {requiresConfirmation && onAccept && onDecline && (
+            {(hasCaseInfo || documents.length > 0) && (
+                <div className="mt-4 pt-4 border-t border-border space-y-4">
+                    <CaseInfoSummary booking={job} />
+                    {documents.length > 0 && (
+                        <ul className="flex flex-wrap gap-3">
+                            {documents.map((doc) => (
+                                <li key={doc.id}>
+                                    <a href={doc.fileUrl} target="_blank" rel="noopener noreferrer" className="text-[10px] font-bold text-primary hover:underline">
+                                        {doc.fileName} <span className="text-muted-foreground">({documentCategoryLabel(doc.category)})</span>
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
+            )}
+            {isOpen && onAccept && onDecline && (
                 <div className="flex items-center justify-end gap-3 mt-4 pt-4 border-t border-border">
                     <button
                         onClick={onDecline}
@@ -1348,13 +1415,15 @@ function AssignmentRow({ job, onClick, onAccept, onDecline, isPending }: { job: 
                     >
                         Decline
                     </button>
-                    <button
-                        onClick={onAccept}
-                        disabled={isPending}
-                        className="px-4 py-2 bg-emerald-500 text-white rounded-xl text-[9px] font-black tracking-widest uppercase hover:bg-emerald-600 disabled:opacity-50 transition-all shadow-lg shadow-emerald-500/20"
-                    >
-                        Confirm Assignment
-                    </button>
+                    {!job.reporterAcceptedAt && (
+                        <button
+                            onClick={onAccept}
+                            disabled={isPending}
+                            className="px-4 py-2 bg-emerald-500 text-white rounded-xl text-[9px] font-black tracking-widest uppercase hover:bg-emerald-600 disabled:opacity-50 transition-all shadow-lg shadow-emerald-500/20"
+                        >
+                            Confirm Assignment
+                        </button>
+                    )}
                 </div>
             )}
         </div>
@@ -1362,7 +1431,7 @@ function AssignmentRow({ job, onClick, onAccept, onDecline, isPending }: { job: 
 }
 
 function MarketplaceCard({ job, onBid, isBidding }: { job: any, onBid: () => void, isBidding?: boolean }) {
-    const clientName = (job?.contact?.companyName || `${job?.contact?.firstName ?? ''} ${job?.contact?.lastName ?? ''}`.trim()) || 'Client pending'
+    const clientName = (job?.contact?.companyName || `${job?.contact?.firstName ?? ''} ${job?.contact?.lastName ?? ''}`.trim()) || 'Client shared once assigned'
     const instructions = job?.notes || job?.bookingNotes || job?.instructions
     const [dismissed, setDismissed] = useState(false)
 

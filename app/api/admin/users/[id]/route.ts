@@ -1,12 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 import { verifyToken } from '@/lib/auth'
+import { BLOCKED_STATUSES } from '@/lib/account-block-text'
 
 export async function GET(
     request: NextRequest,
     { params }: { params: { id: string } }
 ) {
     try {
+        const token = request.headers.get('authorization')?.replace('Bearer ', '')
+        const viewer = token ? verifyToken(token) : null
+        if (!viewer || !['ADMIN', 'MANAGER', 'SUPER_ADMIN', 'STAFF'].includes(String(viewer.role || '').toUpperCase())) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        }
+
         const id = params.id
         const user = await prisma.user.findUnique({
             where: { id },
@@ -25,7 +32,8 @@ export async function GET(
             return NextResponse.json({ error: 'User not found' }, { status: 404 })
         }
 
-        return NextResponse.json(user)
+        const { password: _password, ...safeUser } = user
+        return NextResponse.json(safeUser)
     } catch (error) {
         console.error('Fetch user error:', error)
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
@@ -69,6 +77,11 @@ export async function PATCH(
         }
 
         if (approvalStatus && ['PENDING', 'APPROVED', 'REJECTED'].includes(approvalStatus)) {
+            // Approve/reject is for reviewing sign-ups; a blocked account is only unblocked via /block
+            const current = await prisma.user.findUnique({ where: { id }, select: { approvalStatus: true } })
+            if (current && BLOCKED_STATUSES.includes(current.approvalStatus)) {
+                return NextResponse.json({ error: 'Use Unblock for a blocked account.' }, { status: 400 })
+            }
             updateData.approvalStatus = approvalStatus
         }
 
@@ -105,43 +118,10 @@ export async function PATCH(
             }
         })
 
-        return NextResponse.json(updatedUser)
+        const { password: _password, ...safeUpdated } = updatedUser
+        return NextResponse.json(safeUpdated)
     } catch (error) {
         console.error('Update user error:', error)
-        return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
-    }
-}
-
-export async function DELETE(
-    request: NextRequest,
-    { params }: { params: { id: string } }
-) {
-    try {
-        const token = request.headers.get('authorization')?.replace('Bearer ', '')
-        const payload = token ? verifyToken(token) : null
-        if (!payload || !['ADMIN', 'MANAGER', 'SUPER_ADMIN'].includes(String(payload.role || '').toUpperCase())) {
-            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-        }
-
-        const id = params.id
-        try {
-            await prisma.user.delete({ where: { id } })
-            return NextResponse.json({ message: 'User deleted successfully', removed: true })
-        } catch (deleteError) {
-            // If FK constraints block hard delete, reject/block the account instead
-            console.warn('Hard delete failed, rejecting account instead:', deleteError)
-            await prisma.user.update({
-                where: { id },
-                data: { approvalStatus: 'REJECTED' },
-            })
-            return NextResponse.json({
-                message: 'User could not be fully erased (linked records). Account blocked instead.',
-                removed: false,
-                approvalStatus: 'REJECTED',
-            })
-        }
-    } catch (error) {
-        console.error('Delete user error:', error)
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
     }
 }

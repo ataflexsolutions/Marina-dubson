@@ -24,7 +24,8 @@ export async function GET(request: NextRequest) {
 
     const userId = payload.userId || (payload as any).id
     const claimId = searchParams.get('claimId')
-    const recipientId = claimId ? null : searchParams.get('recipientId')
+    const bookingId = claimId ? null : searchParams.get('bookingId')
+    const recipientId = claimId || bookingId ? null : searchParams.get('recipientId')
 
     if (!userId) {
         return new Response('data: {"type":"error","message":"Invalid token"}\n\n', {
@@ -80,9 +81,17 @@ export async function GET(request: NextRequest) {
                             ],
                             createdAt: { gte: since }
                         }
+                    } else if (bookingId) {
+                        const isAdmin = ['ADMIN', 'SUPER_ADMIN', 'MANAGER'].includes((payload.role || '').toUpperCase())
+                        where = {
+                            bookingId,
+                            ...(isAdmin ? {} : { OR: [{ senderId: userId }, { recipientId: userId }] }),
+                            createdAt: { gte: since }
+                        }
                     } else {
                         where = recipientId
                             ? {
+                                bookingId: null,
                                 OR: [
                                     { senderId: userId, recipientId },
                                     { senderId: recipientId, recipientId: userId },

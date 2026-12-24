@@ -2,6 +2,8 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 import { extractTokenFromHeader, verifyToken } from '@/lib/auth'
+import { findClientContact, isReporter, isStaff } from '@/lib/access'
+import { bookingThreadWhere } from '@/lib/booking-thread'
 
 export async function GET(request: NextRequest) {
     try {
@@ -24,13 +26,13 @@ export async function GET(request: NextRequest) {
 
         // Build user-to-user conversation list
         const sentTo = await prisma.message.findMany({
-            where: { senderId: userId },
+            where: { senderId: userId, bookingId: null },
             select: { recipientId: true },
             distinct: ['recipientId']
         })
 
         const receivedFrom = await prisma.message.findMany({
-            where: { recipientId: userId },
+            where: { recipientId: userId, bookingId: null },
             select: { senderId: true },
             distinct: ['senderId']
         })
@@ -49,12 +51,12 @@ export async function GET(request: NextRequest) {
                 email: true,
                 role: true,
                 receivedMessages: {
-                    where: { senderId: userId },
+                    where: { senderId: userId, bookingId: null },
                     orderBy: { createdAt: 'desc' },
                     take: 1
                 },
                 sentMessages: {
-                    where: { recipientId: userId },
+                    where: { recipientId: userId, bookingId: null },
                     orderBy: { createdAt: 'desc' },
                     take: 1
                 }
@@ -89,7 +91,8 @@ export async function GET(request: NextRequest) {
             ? { reporterId: userId }
             : {}
 
-        const claims = await prisma.jobClaim.findMany({
+        // Claims are between reporters and the office; clients have none
+        const claims = !isReporter(payload) && !isStaff(payload) ? [] : await prisma.jobClaim.findMany({
             where: claimFilter,
             include: {
                 booking: {
@@ -146,7 +149,55 @@ export async function GET(request: NextRequest) {
             }
         })
 
-        const combined = [...claimThreads, ...formattedContacts]
+        // One client <-> reporter thread per assigned booking
+        let bookingWhere: any = null
+        if (isReporter(payload)) {
+            bookingWhere = { ...bookingThreadWhere, reporterId: userId }
+        } else if (!isStaff(payload)) {
+            const contact = await findClientContact(payload)
+            if (contact) bookingWhere = { ...bookingThreadWhere, contactId: contact.id }
+        }
+        const threadBookings = bookingWhere
+            ? await prisma.booking.findMany({
+                where: bookingWhere,
+                select: {
+                    id: true,
+                    bookingNumber: true,
+                    proceedingType: true,
+                    bookingDate: true,
+                    bookingStatus: true,
+                    updatedAt: true,
+                    contact: { select: { firstName: true, lastName: true } },
+                    reporter: { select: { firstName: true, lastName: true } },
+                    messages: {
+                        where: { OR: [{ senderId: userId }, { recipientId: userId }] },
+                        orderBy: { createdAt: 'desc' },
+                        take: 1
+                    }
+                },
+                orderBy: { bookingDate: 'desc' },
+                take: 50
+            })
+            : []
+        const bookingThreads = threadBookings.map((booking) => {
+            const other = isReporter(payload) ? booking.contact : booking.reporter
+            const lastMessage = booking.messages[0]
+            return {
+                id: `booking:${booking.id}`,
+                bookingId: booking.id,
+                bookingNumber: booking.bookingNumber,
+                proceedingType: booking.proceedingType,
+                bookingDate: booking.bookingDate,
+                name: `${other?.firstName || ''} ${other?.lastName || ''} • #${booking.bookingNumber}`.trim(),
+                role: isReporter(payload) ? 'Client' : 'Reporter',
+                status: booking.bookingStatus,
+                type: 'booking',
+                lastMsg: lastMessage?.content || booking.proceedingType,
+                time: lastMessage?.createdAt || null
+            }
+        })
+
+        const combined = [...bookingThreads, ...claimThreads, ...formattedContacts]
 
         return NextResponse.json({ conversations: combined })
     } catch (error) {

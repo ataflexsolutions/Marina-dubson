@@ -7,17 +7,23 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 import Stripe from 'stripe'
+import { amountDue, cardFee } from '@/lib/billing'
+import { getAuth, isBookingClient, isStaff } from '@/lib/access'
+import { cardPaymentsEnabled } from '@/lib/online-payments'
 
 export async function POST(
     request: NextRequest,
     { params }: { params: { id: string } }
 ) {
     try {
-        if (!process.env.STRIPE_SECRET_KEY) {
+        const payload = getAuth(request)
+        if (!payload) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
+        if (!cardPaymentsEnabled()) {
             return NextResponse.json({ error: 'Stripe not configured' }, { status: 503 })
         }
 
-        const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+        const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
             apiVersion: '2023-10-16' as any,
         })
 
@@ -32,189 +38,37 @@ export async function POST(
         if (!invoice) {
             return NextResponse.json({ error: 'Invoice not found' }, { status: 404 })
         }
+        if (!isStaff(payload) && !isBookingClient(invoice, payload)) {
+            return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+        }
 
         if (invoice.status === 'PAID') {
             return NextResponse.json({ error: 'Invoice already paid' }, { status: 400 })
         }
 
-        const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://marina-dubson.vercel.app'
-
-        // Build line items from the invoice
-        const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = []
-
-        const pages = invoice.pages || 0
-
-        // Original transcript
-        if (invoice.originalCopies > 0 && pages > 0) {
-            lineItems.push({
-                price_data: {
-                    currency: 'usd',
-                    product_data: {
-                        name: `Court Reporter Transcript (Original)`,
-                        description: `${pages} pages × $${invoice.pageRate.toFixed(2)}/pg × ${invoice.originalCopies} original(s)`,
-                    },
-                    unit_amount: Math.round(pages * invoice.pageRate * invoice.originalCopies * 100),
-                },
-                quantity: 1,
-            })
+        if (invoice.status === 'DRAFT' && !isStaff(payload)) {
+            return NextResponse.json({ error: 'This bill has not been issued yet' }, { status: 400 })
         }
 
-        // Copy rate
-        if (invoice.additionalCopies > 0 && pages > 0) {
-            lineItems.push({
-                price_data: {
-                    currency: 'usd',
-                    product_data: {
-                        name: `Transcript Copy`,
-                        description: `${pages} pages × $${invoice.copyRate.toFixed(2)}/pg × ${invoice.additionalCopies} copy/copies`,
-                    },
-                    unit_amount: Math.round(pages * invoice.copyRate * invoice.additionalCopies * 100),
-                },
-                quantity: 1,
-            })
-        }
+        const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://dubsonstenoservices.com'
 
-        // Appearance fee
-        lineItems.push({
+        // Charge exactly what the bill says, plus the card fee it announces
+        const line = (name: string, amount: number, description?: string) => ({
             price_data: {
                 currency: 'usd',
-                product_data: {
-                    name: `Appearance Fee`,
-                    description: `${invoice.booking?.proceedingType || 'Court appearance'} (includes $${invoice.congestionFee.toFixed(2)} congestion fee)`,
-                },
-                unit_amount: Math.round((invoice.appearanceFee + invoice.congestionFee) * 100),
+                product_data: { name, description },
+                unit_amount: Math.round(amount * 100),
             },
             quantity: 1,
         })
-
-        // Realtime
-        if (invoice.realtimeFee && invoice.realtimeFee > 0) {
-            lineItems.push({
-                price_data: {
-                    currency: 'usd',
-                    product_data: { name: `Realtime Feed (${invoice.realtimeDevices || 1} device(s))` },
-                    unit_amount: Math.round(invoice.realtimeFee * 100),
-                },
-                quantity: 1,
-            })
-        }
-
-        // Rough draft
-        if (invoice.roughFee && invoice.roughFee > 0) {
-            lineItems.push({
-                price_data: {
-                    currency: 'usd',
-                    product_data: { name: `Rough Draft`, description: `$1.25/page` },
-                    unit_amount: Math.round(invoice.roughFee * 100),
-                },
-                quantity: 1,
-            })
-        }
-
-        // Videographer
-        if (invoice.videographerFee && invoice.videographerFee > 0) {
-            lineItems.push({
-                price_data: {
-                    currency: 'usd',
-                    product_data: { name: `Videographer Fee`, description: `$0.30/page` },
-                    unit_amount: Math.round(invoice.videographerFee * 100),
-                },
-                quantity: 1,
-            })
-        }
-
-        // Interpreter
-        if (invoice.interpreterFee && invoice.interpreterFee > 0) {
-            lineItems.push({
-                price_data: {
-                    currency: 'usd',
-                    product_data: { name: `Interpreter Fee`, description: `$0.30/page` },
-                    unit_amount: Math.round(invoice.interpreterFee * 100),
-                },
-                quantity: 1,
-            })
-        }
-
-        // Expert/Medical/Technical
-        if (invoice.expertFee && invoice.expertFee > 0) {
-            lineItems.push({
-                price_data: {
-                    currency: 'usd',
-                    product_data: { name: `Expert / Medical / Technical Surcharge`, description: `$0.50/page` },
-                    unit_amount: Math.round(invoice.expertFee * 100),
-                },
-                quantity: 1,
-            })
-        }
-
-        // After-hours
-        if (invoice.afterHoursFee && invoice.afterHoursFee > 0) {
-            lineItems.push({
-                price_data: {
-                    currency: 'usd',
-                    product_data: { name: `After-Hours Fee`, description: `$100/hr after 5:30 PM (${invoice.afterHoursCount} hr(s))` },
-                    unit_amount: Math.round(invoice.afterHoursFee * 100),
-                },
-                quantity: 1,
-            })
-        }
-
-        // Wait time
-        if (invoice.waitTimeFee && invoice.waitTimeFee > 0) {
-            lineItems.push({
-                price_data: {
-                    currency: 'usd',
-                    product_data: { name: `Wait Time Fee`, description: `$100/hr after 30 minutes` },
-                    unit_amount: Math.round(invoice.waitTimeFee * 100),
-                },
-                quantity: 1,
-            })
-        }
-
-        // Cancellation fee
-        if (invoice.cancellationFee && invoice.cancellationFee > 0) {
-            lineItems.push({
-                price_data: {
-                    currency: 'usd',
-                    product_data: { name: `Cancellation Fee`, description: `Late cancellation — minimum booking fee applies` },
-                    unit_amount: Math.round(invoice.cancellationFee * 100),
-                },
-                quantity: 1,
-            })
-        }
-
-        // If total would be less than minimum, add a minimum fee adjustment
-        const computedTotal = lineItems.reduce((sum, item) => {
-            const amount = item.price_data?.unit_amount || 0
-            return sum + (amount / 100) * (item.quantity || 1)
-        }, 0)
-
-        if (computedTotal < invoice.minimumFee && lineItems.length > 0) {
-            const diff = invoice.minimumFee - computedTotal
-            lineItems.push({
-                price_data: {
-                    currency: 'usd',
-                    product_data: {
-                        name: `Minimum Booking Fee Adjustment`,
-                        description: `Applied to meet the $${invoice.minimumFee.toFixed(2)} minimum`,
-                    },
-                    unit_amount: Math.round(diff * 100),
-                },
-                quantity: 1,
-            })
-        }
-
-        // Fallback: if no line items (e.g. zero-page draft), use total
-        if (lineItems.length === 0) {
-            lineItems.push({
-                price_data: {
-                    currency: 'usd',
-                    product_data: { name: `Invoice ${invoice.invoiceNumber}`, description: `Court Reporting Services — Marina Dubson Stenographic Services` },
-                    unit_amount: Math.round(invoice.total * 100),
-                },
-                quantity: 1,
-            })
-        }
+        const lineItems = [
+            line(
+                `Bill ${invoice.invoiceNumber}`,
+                amountDue(invoice),
+                `${invoice.booking.proceedingType} — booking ${invoice.booking.bookingNumber}`
+            ),
+            line('Card processing fee (3.5%)', cardFee(invoice)),
+        ]
 
         const session = await stripe.checkout.sessions.create({
             payment_method_types: ['card'],
@@ -227,8 +81,8 @@ export async function POST(
                 bookingId: invoice.bookingId,
                 contactId: invoice.contactId,
             },
-            success_url: `${appUrl}/client/portal?tab=financials&paid=1&invoice=${invoice.invoiceNumber}`,
-            cancel_url: `${appUrl}/client/portal?tab=financials`,
+            success_url: `${appUrl}/client/invoices/${invoice.id}?paid=1`,
+            cancel_url: `${appUrl}/client/invoices/${invoice.id}`,
             payment_intent_data: {
                 metadata: {
                     bookingId: invoice.bookingId,
@@ -254,8 +108,16 @@ export async function GET(
 ) {
     // Return existing payment URL if already stored
     try {
-        const invoice = await prisma.invoice.findUnique({ where: { id: params.id } })
+        const payload = getAuth(request)
+        if (!payload) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        const invoice = await prisma.invoice.findUnique({
+            where: { id: params.id },
+            include: { contact: { select: { email: true } } },
+        })
         if (!invoice) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+        if (!isStaff(payload) && !isBookingClient(invoice, payload)) {
+            return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+        }
         return NextResponse.json({ status: invoice.status, total: invoice.total })
     } catch (error) {
         return NextResponse.json({ error: 'Server error' }, { status: 500 })

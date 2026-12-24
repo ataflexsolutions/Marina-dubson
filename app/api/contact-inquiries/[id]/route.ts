@@ -1,7 +1,7 @@
 export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
-import { extractTokenFromHeader, verifyToken } from '@/lib/auth'
+import { getAuth, isStaff } from '@/lib/access'
 import { z } from 'zod'
 
 const updateSchema = z.object({
@@ -10,10 +10,8 @@ const updateSchema = z.object({
 
 export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
     try {
-        const token = extractTokenFromHeader(request.headers.get('Authorization'))
-        const payload = token ? verifyToken(token) : null
-
-        if (!payload) {
+        const payload = getAuth(request)
+        if (!payload || !isStaff(payload)) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
@@ -23,6 +21,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
         const inquiry = await prisma.contactInquiry.update({
             where: { id: params.id },
             data: { status: data.status },
+            include: { booking: { select: { id: true, bookingNumber: true, contactId: true } } },
         })
 
         return NextResponse.json(inquiry)

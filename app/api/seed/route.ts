@@ -1,9 +1,15 @@
 export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
+import { getAuth, isManager } from '@/lib/access'
 
 export async function GET(request: NextRequest) {
     try {
+        const payload = getAuth(request)
+        if (!payload || !isManager(payload)) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        }
+
         // Requirement 13: Standardize Appearance Fees ($150 2-hr min / $300 Full Day)
         // Exception: Arbitration/Hearings = $300 minimum.
         const services = [

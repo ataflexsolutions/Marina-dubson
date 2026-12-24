@@ -51,7 +51,7 @@ export async function GET(request: NextRequest) {
         // 3. Optional: Pending Outgoing (Assigned but not yet completed)
         const pendingBookings = await prisma.booking.findMany({
             where: {
-                bookingStatus: { in: ['ACCEPTED', 'CONFIRMED'] },
+                bookingStatus: { in: ['ASSIGNED', 'ACCEPTED', 'CONFIRMED'] },
                 reporterId: { not: null }
             },
             select: {

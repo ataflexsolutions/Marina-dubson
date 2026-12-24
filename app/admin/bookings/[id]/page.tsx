@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { CaseInfoSummary, CASE_INFO_FIELDS } from '@/app/components/bookings/CaseInfo'
+import { InviteButton } from '@/app/components/bookings/InquiryForms'
 import { ArrowLeft, Calendar, Clock, MapPin, User, FileText, Loader2, Zap, Settings2 } from 'lucide-react'
 
 export default function BookingDetailPage({ params }: { params: { id: string } }) {
@@ -147,10 +149,23 @@ export default function BookingDetailPage({ params }: { params: { id: string } }
                 </div>
             </div>
 
+            {CASE_INFO_FIELDS.some((field) => booking[field.key]) && (
+                <div className="space-y-2">
+                    <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">Case Information</p>
+                    <div className="p-4 rounded-2xl bg-muted/40 border border-border">
+                        <CaseInfoSummary booking={booking} />
+                    </div>
+                </div>
+            )}
+
             <div className="flex flex-col sm:flex-row gap-3">
                 <Link href="/admin/bookings" className="btn-secondary px-6 py-4 text-[10px] font-black uppercase tracking-widest flex items-center justify-center">
                     Back to Registry
                 </Link>
+                <InviteButton
+                    contactId={booking.contactId}
+                    className="btn-secondary px-6 py-4 text-[10px] font-black uppercase tracking-widest flex items-center justify-center disabled:opacity-60"
+                />
                 <button 
                     onClick={() => {
                         setEditMode(!editMode)

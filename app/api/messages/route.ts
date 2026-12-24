@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 import { extractTokenFromHeader, verifyToken } from '@/lib/auth'
 import { z } from 'zod'
+import { isManager, isStaff } from '@/lib/access'
+import { getBookingThread, threadCounterpart } from '@/lib/booking-thread'
 
 const messageSchema = z.object({
     content: z.string().min(1),
@@ -34,7 +36,8 @@ export async function GET(request: NextRequest) {
 
         const { searchParams } = new URL(request.url)
         const claimId = searchParams.get('claimId')
-        const recipientId = claimId ? null : searchParams.get('recipientId')
+        const bookingId = claimId ? null : searchParams.get('bookingId')
+        const recipientId = claimId || bookingId ? null : searchParams.get('recipientId')
         const limit = parseInt(searchParams.get('limit') || '50')
         const offset = parseInt(searchParams.get('offset') || '0')
 
@@ -57,10 +60,17 @@ export async function GET(request: NextRequest) {
                     { recipientId: userId }
                 ]
             }
+        } else if (bookingId) {
+            // Client <-> reporter thread. Managers can read it; everyone else sees only
+            // messages they sent or received.
+            where = isManager(payload)
+                ? { bookingId }
+                : { bookingId, OR: [{ senderId: userId }, { recipientId: userId }] }
         } else {
             // Build the where clause: get the conversation thread between two users
             where = recipientId
                 ? {
+                    bookingId: null, // those belong to the booking's own thread
                     OR: [
                         { senderId: userId, recipientId: recipientId },
                         { senderId: recipientId, recipientId: userId },
@@ -157,6 +167,22 @@ export async function POST(request: NextRequest) {
             recipientId = targetId
         }
 
+        const isBookingMessage = !!data.bookingId && !claimRecord
+        if (isBookingMessage) {
+            const thread = await getBookingThread(data.bookingId!)
+            const counterpart = thread && threadCounterpart(thread, senderUser.id)
+            if (!counterpart) {
+                return NextResponse.json({ error: 'Messaging is not available for this booking' }, { status: 403 })
+            }
+            if (!counterpart.recipientId) {
+                return NextResponse.json(
+                    { error: 'This client has no portal account yet. Please message the office instead.' },
+                    { status: 400 }
+                )
+            }
+            recipientId = counterpart.recipientId
+        }
+
         if (!recipientId) {
             console.error('[MSG-POST] No recipient could be identified. Payload:', { userId, userRole })
             return NextResponse.json({ error: 'Recipient not found. Please select a valid contact.' }, { status: 400 })
@@ -167,6 +193,10 @@ export async function POST(request: NextRequest) {
         if (!recipientUser) {
             return NextResponse.json({ error: 'Recipient user not found in database.' }, { status: 404 })
         }
+        // Outside a booking thread, clients and reporters can only write to the office
+        if (!isBookingMessage && !isStaff(payload) && !isStaff({ ...payload, role: recipientUser.role })) {
+            return NextResponse.json({ error: 'You can only message the office here' }, { status: 403 })
+        }
 
         const message = await prisma.message.create({
             data: {
@@ -175,6 +205,7 @@ export async function POST(request: NextRequest) {
                 content: data.content,
                 contactId: data.contactId ?? null,
                 claimId: claimRecord?.id ?? null,
+                bookingId: isBookingMessage ? data.bookingId : null,
             },
             include: {
                 sender: {
@@ -191,6 +222,7 @@ export async function POST(request: NextRequest) {
             where: {
                 senderId: recipientUser.id,
                 recipientId: senderUser.id,
+                bookingId: isBookingMessage ? data.bookingId : null,
                 isRead: false
             },
             data: { isRead: true }

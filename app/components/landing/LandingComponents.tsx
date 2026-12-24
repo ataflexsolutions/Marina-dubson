@@ -104,33 +104,10 @@ export function LandingNavbar() {
 }
 
 export function LandingHero() {
-    const [liveStats, setLiveStats] = useState([
+    const liveStats = [
         { label: 'Uptime Precision', value: '99.9%' },
-        { label: 'Active Bookings', value: '0' },
-        { label: 'Client Network', value: '0' },
         { label: 'Service Readiness', value: '24/7' },
-    ])
-
-    useEffect(() => {
-        const fetchLiveStats = async () => {
-            try {
-                const res = await fetch('/api/debug-db')
-                if (!res.ok) return
-                const data = await res.json()
-                const counts = data?.counts || {}
-                setLiveStats([
-                    { label: 'Uptime Precision', value: '99.9%' },
-                    { label: 'Active Bookings', value: String(counts.bookings ?? 0) },
-                    { label: 'Client Network', value: String(counts.contacts ?? 0) },
-                    { label: 'Service Readiness', value: '24/7' },
-                ])
-            } catch (error) {
-                console.error('Failed to fetch live stats:', error)
-            }
-        }
-
-        fetchLiveStats()
-    }, [])
+    ]
 
     return (
         <section className="relative min-h-[90vh] flex flex-col items-center justify-center pt-20 overflow-hidden">

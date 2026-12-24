@@ -21,7 +21,7 @@ Dashboard, Assignments, Marketplace, Jobs, Calendar, Rates, Messages, Settings.
 - Summary cards: Jobs Scheduled (your confirmed assignments; click to open Assignments), Pending Delivery (assignments that still need a transcript; click to open the transcript upload screen), and Open Jobs (jobs you can claim; click to open the Jobs board).
 - Job Notifications banner: shows when new jobs have been posted since you last looked. Click it to go to the Jobs board.
 - Active Assignments: a short list of your jobs. Click a job to see its booking number, client, date, time, location and status. "View Schedule" opens Assignments.
-- Net Earnings, Recent Communications (your latest messages) and Operational Efficiency (Transcript Delivery Rate, Claim Success Rate, On-Site Reliability).
+- Net Earnings (payouts already paid, and the amount still awaiting payment), Recent Communications (your latest messages) and Operational Efficiency (Transcript Delivery Rate, Claim Success Rate, Assignments Confirmed).
 - The "Set Availability" button at the top asks you to type your available days (for example Mon, Wed, Fri) or ALL for full availability.
 
 ## Setting your availability
@@ -50,7 +50,7 @@ Jobs (Jobs Board, in the portal):
 Marketplace (Marketplace Space):
 1. Click Marketplace in the sidebar.
 2. The top shows Open Jobs and, if the office allows it, your Pending Claims and Accepted Claims counts. Otherwise you see "Claim metrics are restricted for reporters."
-3. Under Marketplace Listings, each card shows the booking number, proceeding type, client, remote or in-person, date, time, location, service and any special instructions.
+3. Under Marketplace Listings, each card shows the booking number, proceeding type, remote or in-person, date, time, location and service. Client details and meeting links are shared once the job is assigned to you.
 4. Click "Claim Job" and confirm to signal interest.
 5. Click "Not Interested" and confirm to remove a job from your own feed.
 6. "View schedule" takes you to your Assignments.
@@ -66,15 +66,15 @@ How claiming works: a claim only signals interest. Several reporters may claim t
 1. Click Assignments in the sidebar (the "Confirmed Assignments" page).
 2. Each row shows the job with its status. Click a row to see the booking number, client, proceeding type, date, time, location and status.
 3. If the admin assigned a job to you and it still needs your confirmation, you see two buttons:
-   - "Confirm Assignment" accepts the job.
+   - "Confirm Assignment" accepts the job. It disappears once you have accepted.
    - "Decline" gives it back. You are asked to confirm, and the job goes back to the jobs board for other reporters.
 4. If you have no assignments, click "Browse Jobs" to see open work.
 
 ## Delivering a transcript
 1. On the Dashboard, click the "Pending Delivery" card. This opens the "Transcript Asset Delivery" screen.
-2. Under "Target Assignment", choose the assignment from the list ("Select Assigned Case..."). Only assignments that are not yet completed are listed.
+2. Under "Target Assignment", choose the assignment from the list ("Select Assigned Case..."). Then choose the Delivery Type: Rough Draft or Certified Transcript (final).
 3. Click the upload area or "Browse Secure Drive" and pick your transcript file. The upload starts as soon as you pick the file.
-4. When it works you see "Asset Transmitted Successfully to Client Portal". The transcript is attached to that booking so the client can get it.
+4. When it works you see "Asset Transmitted Successfully to Client Portal". The transcript is attached to that booking and the client is emailed.
 5. If you see "Target Assignment or File data missing for transmission", choose an assignment first and then pick the file again. If you see "Transmission Refused by Server", try again or message the admin.
 
 ## Rates tab: payout offers, invoices and getting paid
@@ -97,7 +97,8 @@ Payment timing: the portal does not give a set payout date for reporters. The of
 1. Click Messages in the sidebar (Comm Matrix).
 2. Pick a conversation from the list on the left, or search contacts.
 3. Type in the box at the bottom and click "Send".
-4. Each marketplace claim can also have its own thread, which you can open from "Your Claims" on the Marketplace page.
+4. Each job assigned to you has a thread with the client.
+5. Each marketplace claim can also have its own thread, which you can open from "Your Claims" on the Marketplace page.
 
 ## Settings (profile)
 Click Settings in the sidebar.

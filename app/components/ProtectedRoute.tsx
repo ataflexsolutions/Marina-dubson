@@ -3,6 +3,21 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 
+/** Signs out an account an admin has blocked, even if its session is still open. */
+async function signOutIfBlocked(router: ReturnType<typeof useRouter>) {
+    const token = localStorage.getItem('token')
+    if (!token) return
+    try {
+        const res = await fetch('/api/auth/me', { cache: 'no-store', headers: { Authorization: `Bearer ${token}` } })
+        if (res.status !== 403) return
+        const data = await res.json().catch(() => ({}))
+        if (!data.blocked) return
+        localStorage.removeItem('token')
+        localStorage.removeItem('user')
+        router.replace('/login?blocked=1')
+    } catch { /* offline: check again later */ }
+}
+
 export default function ProtectedRoute({
     children,
     allowedRoles
@@ -46,6 +61,7 @@ export default function ProtectedRoute({
                 }
 
                 setAuthorized(true)
+                signOutIfBlocked(router)
             } catch (e) {
                 console.error('Auth parsing error:', e)
                 router.push('/login')
@@ -53,6 +69,8 @@ export default function ProtectedRoute({
         }
 
         checkAuth()
+        const interval = setInterval(() => signOutIfBlocked(router), 60000)
+        return () => clearInterval(interval)
     }, [router, allowedRoles])
 
     if (!authorized) {

@@ -8,7 +8,10 @@ import { NextRequest, NextResponse } from 'next/server'
 import { verifyToken } from '@/lib/auth'
 import BookingRulesService from '@/lib/booking-rules'
 import prisma from '@/lib/prisma'
+import { notifyAdmins } from '@/lib/admin-notifications'
 import { PricingEngine } from '@/lib/pricing-engine'
+import { isBookingClient, isStaff, redactBooking } from '@/lib/access'
+import { isClientConfirmable } from '@/lib/booking-status'
 
 export async function POST(request: NextRequest) {
     try {
@@ -41,14 +44,14 @@ export async function POST(request: NextRequest) {
         }
 
         // Verify user owns this booking (for clients) or is admin
-        if (decoded.role === 'CLIENT' && (booking.contact as any).email !== decoded.email) {
+        if (!isStaff(decoded) && !isBookingClient(booking, decoded)) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
         }
 
-        // Check if booking is in ACCEPTED status
-        if (booking.bookingStatus !== 'ACCEPTED') {
+        // The client can confirm once a reporter is assigned or Marina has approved the booking
+        if (!isClientConfirmable(booking.bookingStatus)) {
             return NextResponse.json({
-                error: 'Booking must be in ACCEPTED status to confirm',
+                error: 'This booking is not ready to be confirmed',
                 currentStatus: booking.bookingStatus
             }, { status: 400 })
         }
@@ -70,6 +73,15 @@ export async function POST(request: NextRequest) {
             userAgent
         })
 
+        await notifyAdmins({
+            type: 'BOOKING_CONFIRMED',
+            title: `Client confirmed booking ${booking.bookingNumber}`,
+            body: booking.proceedingType,
+            href: `/admin/bookings?id=${bookingId}`,
+            entityType: 'booking',
+            entityId: bookingId,
+        })
+
         // Get updated booking
         const updatedBooking = await prisma.booking.findUnique({
             where: { id: bookingId },
@@ -84,7 +96,7 @@ export async function POST(request: NextRequest) {
             success: true,
             message: 'Booking confirmed successfully',
             confirmation,
-            booking: updatedBooking
+            booking: updatedBooking && redactBooking(updatedBooking, decoded)
         })
 
     } catch (error: any) {
@@ -129,7 +141,7 @@ export async function GET(request: NextRequest) {
         }
 
         // Verify access
-        if (decoded.role === 'CLIENT' && (booking.contact as any).email !== decoded.email) {
+        if (!isStaff(decoded) && !isBookingClient(booking, decoded)) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
         }
 
@@ -154,11 +166,11 @@ export async function GET(request: NextRequest) {
         const cancellationInfo = await BookingRulesService.canCancelWithoutFee(bookingId)
 
         return NextResponse.json({
-            booking,
+            booking: redactBooking(booking, decoded),
             terms,
             cancellationInfo,
             confirmation: booking.confirmation,
-            requiresConfirmation: booking.bookingStatus === 'ACCEPTED' && !booking.confirmation
+            requiresConfirmation: isClientConfirmable(booking.bookingStatus) && !booking.confirmation
         })
 
     } catch (error: any) {

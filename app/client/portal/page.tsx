@@ -37,6 +37,9 @@ import {
 } from 'lucide-react'
 import ProfileUpload from '@/app/components/ui/ProfileUpload'
 import LoadingOverlay from '@/app/components/ui/LoadingOverlay'
+import { CaseInfoModal } from '@/app/components/bookings/CaseInfo'
+import { isClientConfirmable } from '@/lib/booking-status'
+import { documentCategoryLabel } from '@/lib/document-categories'
 
 const parseDateInput = (value?: string | Date | null) => {
     if (!value) return null
@@ -122,6 +125,9 @@ export default function ClientPortal() {
     const [editNotes, setEditNotes] = useState('')
     const [editAddOnSelection, setEditAddOnSelection] = useState<string[]>([])
     const [editSaving, setEditSaving] = useState(false)
+    const [caseInfoBooking, setCaseInfoBooking] = useState<any>(null)
+    // '' = the office, otherwise the booking whose reporter we are writing to
+    const [messageThread, setMessageThread] = useState('')
 
     const [scrolled, setScrolled] = useState(false)
 
@@ -184,7 +190,7 @@ export default function ClientPortal() {
             }
 
             // Calculate stats
-            const active = userBookings.filter((b: any) => ['SUBMITTED', 'ACCEPTED', 'CONFIRMED'].includes(b.bookingStatus)).length
+            const active = userBookings.filter((b: any) => ['SUBMITTED', 'ASSIGNED', 'ACCEPTED', 'CONFIRMED'].includes(b.bookingStatus)).length
             const unpaidTotal = scopedInvoices
                 .filter((i: any) => i.status !== 'PAID')
                 .reduce((sum: number, i: any) => sum + (Number(i.total) || 0), 0)
@@ -207,6 +213,27 @@ export default function ClientPortal() {
         return () => clearInterval(interval)
     }, [fetchAllData])
 
+    // While the Messages tab is open, check for new replies every few seconds
+    useEffect(() => {
+        if (activeTab !== 'messages') return
+        const refresh = async () => {
+            const token = localStorage.getItem('token')
+            if (!token || document.hidden) return
+            try {
+                const res = await fetch('/api/messages', { cache: 'no-store', headers: { 'Authorization': `Bearer ${token}` } })
+                if (!res.ok) return
+                const data = await res.json()
+                if (!Array.isArray(data.messages)) return
+                setMessages(prev => {
+                    const same = prev.length === data.messages.length && prev.every((m, i) => m.id === data.messages[i].id && m.isRead === data.messages[i].isRead)
+                    return same ? prev : data.messages
+                })
+            } catch { /* try again next tick */ }
+        }
+        const interval = setInterval(refresh, 4000)
+        return () => clearInterval(interval)
+    }, [activeTab])
+
     const uploadAcceptTypes = '.pdf,.doc,.docx,.txt,.rtf,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg'
     const allowedUploadCopy = 'Allowed: PDF, DOC/DOCX, TXT, RTF, XLSX, PPTX, PNG, JPG'
 
@@ -222,7 +249,8 @@ export default function ClientPortal() {
 
             const formData = new FormData()
             formData.append('file', file)
-            formData.append('category', 'CLIENT_UPLOAD')
+            // A file attached to a booking is case material for the reporter
+            formData.append('category', uploadBookingId ? 'CASE_INFO' : 'CLIENT_UPLOAD')
             if (uploadBookingId) {
                 formData.append('bookingId', uploadBookingId)
             }
@@ -256,6 +284,8 @@ export default function ClientPortal() {
         .filter(doc => !lowercaseSearch || doc.fileName.toLowerCase().includes(lowercaseSearch))
         .filter(doc => !documentBookingFilter || doc.bookingId === documentBookingFilter)
 
+    const threadMessages = messages.filter((msg) => (msg.bookingId || '') === messageThread)
+
     const handleSendMessage = async () => {
         if (!messageContent.trim()) return
         setSendingMessage(true)
@@ -267,12 +297,15 @@ export default function ClientPortal() {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${token}`
                 },
-                body: JSON.stringify({ content: messageContent })
+                body: JSON.stringify({ content: messageContent, bookingId: messageThread || undefined })
             })
             if (res.ok) {
                 const newMessage = await res.json()
-                setMessages([...messages, newMessage]) // Append to bottom
+                setMessages([newMessage, ...messages]) // newest first, like the API
                 setMessageContent('')
+            } else {
+                const err = await res.json().catch(() => ({}))
+                alert(err.error || 'Message could not be sent')
             }
         } catch (error) {
             console.error('Failed to send message:', error)
@@ -307,28 +340,6 @@ export default function ClientPortal() {
             }
         } catch (error) {
             console.error('Failed to update avatar:', error)
-        }
-    }
-
-    const handleDeleteBooking = async (id: string) => {
-        if (!confirm('Are you sure you want to cancel this assignment protocol? This action is irreversible.')) return
-        setIsPending(true)
-        try {
-            const token = localStorage.getItem('token')
-            const res = await fetch(`/api/bookings?id=${id}`, {
-                method: 'DELETE',
-                headers: { 'Authorization': `Bearer ${token}` }
-            })
-            if (res.ok) {
-                setBookings(bookings.filter(b => b.id !== id))
-            } else {
-                const err = await res.json()
-                alert(`Cancellation Failed: ${err.error}`)
-            }
-        } catch (error) {
-            console.error('Delete booking failed:', error)
-        } finally {
-            setIsPending(false)
         }
     }
 
@@ -576,7 +587,7 @@ export default function ClientPortal() {
                                             date={formatDateSafe(booking.bookingDate, 'MMM d, yyyy')}
                                             status={booking.bookingStatus}
                                             reporter={booking.reporter}
-                                            onClick={() => booking.bookingStatus === 'ACCEPTED' && router.push(`/client/confirm/${booking.id}`)}
+                                            onClick={() => isClientConfirmable(booking.bookingStatus) && router.push(`/client/confirm/${booking.id}`)}
                                         />
                                     ))
                                 ) : (
@@ -645,14 +656,14 @@ export default function ClientPortal() {
                                             <div className="flex items-center gap-3">
                                                 <span className={`px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-colors
                                                                 ${booking.bookingStatus === 'COMPLETED' ? 'bg-indigo-50 text-indigo-600 border-indigo-100' :
-                                                        booking.bookingStatus === 'ACCEPTED' ? 'bg-rose-50 text-rose-600 border-rose-100 animate-pulse' :
+                                                        isClientConfirmable(booking.bookingStatus) ? 'bg-rose-50 text-rose-600 border-rose-100 animate-pulse' :
                                                             booking.bookingStatus === 'CONFIRMED' ? 'bg-primary/5 text-primary border-primary/10' :
                                                                 booking.bookingStatus === 'SUBMITTED' ? 'bg-amber-500 text-white border-amber-600' :
                                                                     booking.bookingStatus === 'CANCELLED' ? 'bg-gray-100 text-muted-foreground border-border' :
                                                                         'bg-muted text-muted-foreground border-border'}`}>
                                                     {booking.bookingStatus}
                                                 </span>
-                                                {booking.bookingStatus === 'COMPLETED' && booking.invoice?.id && (
+                                                {['COMPLETED', 'CANCELLED'].includes(booking.bookingStatus) && booking.invoice?.id && (
                                                     <Link
                                                         href={`/client/invoices/${booking.invoice.id}`}
                                                         className="px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-500 text-[9px] font-black uppercase tracking-widest hover:bg-emerald-500 hover:text-white transition-all border border-emerald-500/20 hover:border-emerald-500 flex items-center gap-1.5"
@@ -660,7 +671,7 @@ export default function ClientPortal() {
                                                         <DollarSign className="h-3 w-3" /> View Bill
                                                     </Link>
                                                 )}
-                                                {['SUBMITTED', 'ACCEPTED', 'CONFIRMED'].includes(booking.bookingStatus) && (
+                                                {['SUBMITTED', 'ASSIGNED', 'ACCEPTED', 'CONFIRMED'].includes(booking.bookingStatus) && (
                                                     <button
                                                         onClick={(e) => { e.stopPropagation(); openEditAddOns(booking) }}
                                                         className="px-3 py-1.5 rounded-xl bg-primary/10 text-primary text-[9px] font-black uppercase tracking-widest hover:bg-primary hover:text-white transition-all border border-primary/20 hover:border-primary flex items-center gap-1.5"
@@ -669,8 +680,17 @@ export default function ClientPortal() {
                                                         <Plus className="h-3 w-3" /> Add-Ons
                                                     </button>
                                                 )}
+                                                {['SUBMITTED', 'ASSIGNED', 'ACCEPTED', 'CONFIRMED'].includes(booking.bookingStatus) && (
+                                                    <button
+                                                        onClick={(e) => { e.stopPropagation(); setCaseInfoBooking(booking) }}
+                                                        className="px-3 py-1.5 rounded-xl bg-primary/10 text-primary text-[9px] font-black uppercase tracking-widest hover:bg-primary hover:text-white transition-all border border-primary/20 flex items-center gap-1.5"
+                                                        title="Share names, terms and exhibits with your reporter"
+                                                    >
+                                                        <FileText className="h-3 w-3" /> Case Info
+                                                    </button>
+                                                )}
                                                 {/* Cancel button — available on all active statuses */}
-                                                {['SUBMITTED', 'ACCEPTED', 'CONFIRMED', 'PENDING', 'MAYBE'].includes(booking.bookingStatus) && (
+                                                {['SUBMITTED', 'ASSIGNED', 'ACCEPTED', 'CONFIRMED', 'PENDING', 'MAYBE'].includes(booking.bookingStatus) && (
                                                     <button
                                                         onClick={(e) => { e.stopPropagation(); openCancelModal(booking.id) }}
                                                         className="px-3 py-1.5 rounded-xl bg-rose-500/10 text-rose-500 text-[9px] font-black uppercase tracking-widest hover:bg-rose-500 hover:text-white transition-all border border-rose-500/20 hover:border-rose-500 flex items-center gap-1.5"
@@ -680,7 +700,7 @@ export default function ClientPortal() {
                                                     </button>
                                                 )}
                                             </div>
-                                            {booking.bookingStatus === 'ACCEPTED' && (
+                                            {isClientConfirmable(booking.bookingStatus) && (
                                                 <Link href={`/client/confirm/${booking.id}`} className="text-[10px] font-black text-rose-600 uppercase underline tracking-widest">
                                                     Confirm Now
                                                 </Link>
@@ -777,7 +797,7 @@ export default function ClientPortal() {
                                             <div>
                                                 <p className="text-xs font-black text-foreground group-hover:text-primary transition-colors uppercase">{doc.fileName}</p>
                                                 <p className="text-[9px] font-black text-muted-foreground uppercase mt-1">
-                                                    {doc.category.replace('_', ' ')} • {formatDateSafe(doc.createdAt, 'MMM dd')}
+                                                    {documentCategoryLabel(doc.category)} • {formatDateSafe(doc.createdAt, 'MMM dd')}
                                                 </p>
                                             </div>
                                         </div>
@@ -886,7 +906,7 @@ export default function ClientPortal() {
                                                         {invoice.status === 'SENT' ? 'BILLED / INVOICED' : invoice.status}
                                                     </span>
                                                     {invoice.status !== 'PAID' && (
-                                                        <button className="text-[10px] font-black text-primary uppercase underline tracking-widest">Pay Bill</button>
+                                                        <Link href={`/client/invoices/${invoice.id}`} className="text-[10px] font-black text-primary uppercase underline tracking-widest">Pay Bill</Link>
                                                     )}
                                                 </div>
                                             </div>
@@ -909,20 +929,35 @@ export default function ClientPortal() {
                             <div className="px-6 py-4 border-b border-border flex items-center justify-between">
                                 <div>
                                     <h3 className="text-sm font-black uppercase tracking-widest text-foreground">Messages</h3>
-                                    <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest">Direct channel to admin support</p>
+                                    <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest">{messageThread ? 'Direct channel to your reporter' : 'Direct channel to admin support'}</p>
                                 </div>
+                                <select
+                                    aria-label="Conversation"
+                                    value={messageThread}
+                                    onChange={(e) => setMessageThread(e.target.value)}
+                                    className="ml-auto mr-3 max-w-[50%] rounded-xl border border-border bg-card px-3 py-2 text-[10px] font-black uppercase tracking-tight outline-none"
+                                >
+                                    <option value="">Office</option>
+                                    {bookings
+                                        .filter((b) => b.reporter && ['ASSIGNED', 'ACCEPTED', 'CONFIRMED', 'COMPLETED'].includes(b.bookingStatus))
+                                        .map((b) => (
+                                            <option key={b.id} value={b.id}>
+                                                #{b.bookingNumber} • {b.reporter.firstName} {b.reporter.lastName}
+                                            </option>
+                                        ))}
+                                </select>
                                 <span className="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 text-[10px] font-black uppercase tracking-widest">Live</span>
                             </div>
 
                             <div className="flex-1 overflow-y-auto p-6 space-y-3 custom-scrollbar">
-                                {messages.length === 0 && (
+                                {threadMessages.length === 0 && (
                                     <div className="h-full flex flex-col items-center justify-center text-center gap-3 text-muted-foreground">
                                         <MessageSquare className="h-10 w-10 text-muted-foreground/40" />
                                         <p className="text-sm font-semibold text-foreground">No messages yet</p>
                                         <p className="text-xs text-muted-foreground">Start a thread and we will respond here.</p>
                                     </div>
                                 )}
-                                {messages.slice().reverse().map(msg => (
+                                {threadMessages.slice().reverse().map(msg => (
                                     <div key={msg.id} className={`flex ${msg.senderId === user?.id ? 'justify-end' : 'justify-start'}`}>
                                         <div className={`max-w-[70%] px-4 py-3 rounded-2xl border text-sm leading-relaxed ${msg.senderId === user?.id
                                             ? 'bg-primary text-primary-foreground border-primary/30 rounded-br-sm'
@@ -1291,6 +1326,16 @@ export default function ClientPortal() {
             )}
 
             {/* ── Edit Add-Ons Modal ── */}
+            {caseInfoBooking && (
+                <CaseInfoModal
+                    booking={caseInfoBooking}
+                    onClose={() => setCaseInfoBooking(null)}
+                    onSaved={(updated) => {
+                        setBookings(bookings.map((b) => (b.id === updated.id ? { ...b, ...updated } : b)))
+                        setCaseInfoBooking(null)
+                    }}
+                />
+            )}
             {editBookingId && (
                 <div className="fixed inset-0 z-[300] flex items-center justify-center p-4 animate-in fade-in duration-200">
                     <div className="absolute inset-0 bg-background/80 backdrop-blur-md" onClick={() => setEditBookingId(null)} />
@@ -1399,16 +1444,16 @@ function ActivityRow({ id, title, date, status, reporter, onClick }: any) {
                 </div>
             </div>
             <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-border/10">
-                {status === 'ACCEPTED' && (
+                {isClientConfirmable(status) && (
                     <span className="text-[9px] font-black text-rose-500 uppercase tracking-widest animate-pulse">Action Required</span>
                 )}
                 <span className={`px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest border transition-colors shrink-0
                     ${status === 'COMPLETED' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' :
-                        status === 'ACCEPTED' ? 'bg-rose-500 text-white border-rose-600 shadow-lg shadow-rose-500/20' :
+                        isClientConfirmable(status) ? 'bg-rose-500 text-white border-rose-600 shadow-lg shadow-rose-500/20' :
                             status === 'CONFIRMED' ? 'bg-primary/20 text-primary border-primary/30' :
                                 'bg-muted/30 text-muted-foreground border-border/10'
                     }`}>
-                    {status === 'ACCEPTED' ? 'Confirm' : status}
+                    {isClientConfirmable(status) ? 'Confirm' : status}
                 </span>
             </div>
         </div>

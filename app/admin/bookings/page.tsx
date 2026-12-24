@@ -25,6 +25,10 @@ import {
 } from 'lucide-react'
 import LoadingOverlay from '@/app/components/ui/LoadingOverlay'
 
+// "Active Operations" covers jobs waiting for the reporter to accept as well
+const matchesFilter = (status: string, filter: string) =>
+    filter === 'ALL' || status === filter || (filter === 'ACCEPTED' && status === 'ASSIGNED')
+
 export default function BookingManagementPage() {
     const [filter, setFilter] = useState('ALL')
     const [bookings, setBookings] = useState<any[]>([])
@@ -122,7 +126,7 @@ export default function BookingManagementPage() {
         if (filter === 'REPORTERS') return []
         return (bookings || []).filter(b => {
             const q = searchQuery.toLowerCase()
-            const matchesStatus = filter === 'ALL' || b.bookingStatus === filter
+            const matchesStatus = matchesFilter(b.bookingStatus, filter)
             const matchesSearch = !searchQuery ||
                 b.bookingNumber?.toLowerCase().includes(q) ||
                 b.contact?.companyName?.toLowerCase().includes(q) ||
@@ -550,10 +554,11 @@ export default function BookingManagementPage() {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${token}`
                 },
-                body: JSON.stringify({ 
-                    reporterId: null, 
-                    bookingStatus: 'ACCEPTED', 
-                    isMarketplace: false 
+                // Back to the open jobs board
+                body: JSON.stringify({
+                    reporterId: null,
+                    bookingStatus: 'SUBMITTED',
+                    isMarketplace: true
                 }),
             })
             if (res.ok) {
@@ -686,7 +691,7 @@ export default function BookingManagementPage() {
                         ))
                     ) : (bookings || []).filter(b => {
                         const q = searchQuery.toLowerCase()
-                        const matchesStatus = filter === 'ALL' || b.bookingStatus === filter
+                        const matchesStatus = matchesFilter(b.bookingStatus, filter)
                         const matchesSearch = !searchQuery ||
                             b.bookingNumber?.toLowerCase().includes(q) ||
                             b.contact?.companyName?.toLowerCase().includes(q) ||

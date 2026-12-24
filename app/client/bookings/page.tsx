@@ -234,7 +234,7 @@ export default function ClientBookingsPage() {
                                         }`}>
                                         {b.bookingStatus}
                                     </div>
-                                    {b.bookingStatus === 'COMPLETED' && b.invoice?.id && (
+                                    {['COMPLETED', 'CANCELLED'].includes(b.bookingStatus) && b.invoice?.id && (
                                         <Link
                                             href={`/client/invoices/${b.invoice.id}`}
                                             className="h-12 px-5 rounded-[1.5rem] bg-emerald-500/10 border border-emerald-500/20 flex items-center gap-2 text-emerald-500 hover:bg-emerald-500 hover:text-white hover:border-emerald-500 transition-all text-[10px] font-black uppercase tracking-widest"
@@ -244,7 +244,7 @@ export default function ClientBookingsPage() {
                                     )}
 
                                     {/* Cancel button — available on all active statuses */}
-                                    {['SUBMITTED', 'ACCEPTED', 'CONFIRMED', 'PENDING', 'MAYBE'].includes(b.bookingStatus) && (
+                                    {['SUBMITTED', 'ASSIGNED', 'ACCEPTED', 'CONFIRMED', 'PENDING', 'MAYBE'].includes(b.bookingStatus) && (
                                         <button
                                             onClick={(e) => { e.stopPropagation(); openCancelModal(b.id) }}
                                             className="h-12 px-5 rounded-[1.5rem] bg-rose-500/10 border border-rose-500/20 flex items-center gap-2 text-rose-500 hover:bg-rose-500 hover:text-white hover:border-rose-500 transition-all text-[10px] font-black uppercase tracking-widest"

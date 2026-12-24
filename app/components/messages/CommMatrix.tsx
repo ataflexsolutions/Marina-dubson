@@ -282,13 +282,19 @@ export default function TacticalCommMatrix() {
         return null
     }
 
+    const parseBookingThreadId = (value: string | null) =>
+        value?.startsWith('booking:') ? value.slice('booking:'.length) : null
+
     // Initial messages
     const loadMessages = useCallback(async (rid: string) => {
         setLoadingChat(true)
         setMessages([]) // Clear immediately to prevent mixing
         const token = localStorage.getItem('token')
         const claimThreadId = parseClaimThreadId(rid)
-        const queryParam = claimThreadId ? `claimId=${claimThreadId}` : `recipientId=${rid}`
+        const bookingThreadId = parseBookingThreadId(rid)
+        const queryParam = claimThreadId
+            ? `claimId=${claimThreadId}`
+            : bookingThreadId ? `bookingId=${bookingThreadId}` : `recipientId=${rid}`
         try {
             const res = await fetch(`/api/messages?${queryParam}`, { headers: { 'Authorization': `Bearer ${token}` } })
             if (res.ok) {
@@ -307,9 +313,11 @@ export default function TacticalCommMatrix() {
         loadMessages(activeChat)
         const token = localStorage.getItem('token')
         const claimThreadId = activeClaimId ?? parseClaimThreadId(activeChat)
-        const recipientParam = activeRecipientId ?? (claimThreadId ? null : activeChat)
+        const bookingThreadId = parseBookingThreadId(activeChat)
+        const recipientParam = bookingThreadId ? null : activeRecipientId ?? (claimThreadId ? null : activeChat)
         const queryParts = []
         if (claimThreadId) queryParts.push(`claimId=${claimThreadId}`)
+        if (bookingThreadId) queryParts.push(`bookingId=${bookingThreadId}`)
         if (recipientParam) queryParts.push(`recipientId=${recipientParam}`)
         const queryString = queryParts.join('&')
         const querySuffix = queryString ? `${queryString}&` : ''
@@ -400,7 +408,9 @@ export default function TacticalCommMatrix() {
             const token = localStorage.getItem('token')
             const payload: any = { content }
             if (activeClaimId) payload.claimId = activeClaimId
-            payload.recipientId = activeRecipientId ?? activeChat
+            const bookingThreadId = parseBookingThreadId(activeChat)
+            if (bookingThreadId) payload.bookingId = bookingThreadId
+            else payload.recipientId = activeRecipientId ?? activeChat
             const res = await fetch('/api/messages', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify(payload) })
             if (res.ok) {
                 const msg = await res.json()
@@ -570,6 +580,11 @@ export default function TacticalCommMatrix() {
                                         <div className="flex justify-between items-center">
                                             <div className="flex items-center gap-2">
                                                 <h4 className={`text-[10px] font-black uppercase truncate ${activeChat === c.id ? 'text-white' : 'text-foreground'}`}>{c.name}</h4>
+                                                {c.type === 'booking' && (
+                                                    <span className="px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-[0.3em] bg-primary/10 text-primary border border-primary/20">
+                                                        {c.role}
+                                                    </span>
+                                                )}
                                                 {c.type === 'claim' && (
                                                     <span className={`px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-[0.3em] ${c.status === 'ACCEPTED' ? 'bg-emerald-500/10 text-emerald-500 border border-emerald-500/20' : 'bg-primary/10 text-primary border border-primary/20'}`}>
                                                         {c.status || 'Claim'}

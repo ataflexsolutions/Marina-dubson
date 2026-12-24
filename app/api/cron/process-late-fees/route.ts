@@ -1,10 +1,19 @@
 export const dynamic = 'force-dynamic'
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 import { differenceInMonths } from 'date-fns'
+import { getAuth, isManager } from '@/lib/access'
+import { amountDue } from '@/lib/billing'
 
-export async function GET(request: Request) {
-    // Only allow cron requests or manual admin runs (in real app add proper IP/token protection)
+/** Run by a scheduler sending "Authorization: Bearer <CRON_SECRET>", or by a signed-in manager. */
+export async function GET(request: NextRequest) {
+    const secret = process.env.CRON_SECRET
+    const isCron = !!secret && request.headers.get('Authorization') === `Bearer ${secret}`
+    const payload = isCron ? null : getAuth(request)
+    if (!isCron && !(payload && isManager(payload))) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
     try {
         const policy = await prisma.systemPolicy.findUnique({ where: { key: 'late_fee_percent' } })
         const lateFeePercent = parseFloat(policy?.value || '1.5') / 100
@@ -24,8 +33,9 @@ export async function GET(request: Request) {
             const monthsOverdue = differenceInMonths(new Date(), new Date(invoice.dueDate))
             
             if (monthsOverdue > 0) {
-                // Compound the 1.5% late fee per month based on subtotal.
-                const originalPrincipal = invoice.subtotal + invoice.tax
+                // Compound the 1.5% late fee per month on the amount billed.
+                // From the total, so the minimum booking fee stays included
+                const originalPrincipal = amountDue(invoice) - (invoice.lateFee || 0)
                 const calculatedLateFee = originalPrincipal * Math.pow(1 + lateFeePercent, monthsOverdue) - originalPrincipal
 
                 // Only update if it grew
@@ -37,7 +47,7 @@ export async function GET(request: Request) {
                             status: 'OVERDUE',
                             // @ts-ignore
                             lateFee: calculatedLateFee,
-                            total: invoice.subtotal + invoice.tax + calculatedLateFee
+                            total: originalPrincipal + calculatedLateFee
                         }
                     })
                     updatedCount++

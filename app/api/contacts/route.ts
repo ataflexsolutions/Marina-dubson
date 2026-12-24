@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
 import { z } from 'zod'
+import { getAuth, isStaff } from '@/lib/access'
 
 const contactSchema = z.object({
     firstName: z.string().min(1),
@@ -21,6 +22,11 @@ const contactSchema = z.object({
 // GET all contacts
 export async function GET(request: NextRequest) {
     try {
+        const payload = getAuth(request)
+        if (!payload || !isStaff(payload)) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        }
+
         const { searchParams } = new URL(request.url)
         const search = searchParams.get('search')
         const clientType = searchParams.get('clientType')
@@ -78,6 +84,11 @@ export async function GET(request: NextRequest) {
 // POST create new contact
 export async function POST(request: NextRequest) {
     try {
+        const payload = getAuth(request)
+        if (!payload || !isStaff(payload)) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        }
+
         const body = await request.json()
         const data = contactSchema.parse(body)
 

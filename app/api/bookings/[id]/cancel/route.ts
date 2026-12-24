@@ -4,6 +4,9 @@ import prisma from '@/lib/prisma'
 import { verifyToken, extractTokenFromHeader } from '@/lib/auth'
 import { BookingRulesService, MINIMUM_BOOKING_FEE } from '@/lib/booking-rules'
 import { sendEmail } from '@/lib/email'
+import { isBookingClient, isManager } from '@/lib/access'
+import { announceBookingChange } from '@/lib/booking-emails'
+import { notifyAdmins } from '@/lib/admin-notifications'
 
 export async function POST(
     request: NextRequest,
@@ -146,8 +149,19 @@ export async function POST(
             where: { id: bookingId },
             data: {
                 bookingStatus: 'CANCELLED',
+                isMarketplace: false,
                 ...(feeApplies ? { invoiceStatus: 'SENT' } : {}),
             },
+        })
+
+        await announceBookingChange(bookingId, booking, payload.userId)
+        await notifyAdmins({
+            type: 'BOOKING_CANCELLED',
+            title: `Booking ${booking.bookingNumber} cancelled`,
+            body: feeApplies ? `Late cancellation fee of $${feeAmount.toFixed(2)} billed` : 'No fee applied',
+            href: `/admin/bookings?id=${bookingId}`,
+            entityType: 'booking',
+            entityId: bookingId,
         })
 
         return NextResponse.json({
@@ -181,10 +195,14 @@ export async function GET(
 
         const booking = await prisma.booking.findUnique({
             where: { id: params.id },
+            include: { contact: { select: { email: true } } },
         })
 
         if (!booking) {
             return NextResponse.json({ error: 'Booking not found' }, { status: 404 })
+        }
+        if (!isManager(payload) && !isBookingClient(booking, payload)) {
+            return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
         }
 
         const result = await BookingRulesService.canCancelWithoutFee(params.id)

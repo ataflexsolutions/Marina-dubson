@@ -1,7 +1,11 @@
 export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
-import { extractTokenFromHeader, verifyToken } from '@/lib/auth'
+import { blockStatusOf, NO_NEW_WORK_MESSAGE } from '@/lib/account-block'
+import { getAuth, isManager, PUBLIC_CONTACT_SELECT } from '@/lib/access'
+import { announceBookingChange } from '@/lib/booking-emails'
+import { assignReporterData, CLOSED_STATUSES } from '@/lib/booking-status'
+import { MARKET_JOB_SELECT, toMarketJob } from '@/lib/market-view'
 import { z } from 'zod'
 
 const claimSchema = z.object({
@@ -12,11 +16,13 @@ const claimSchema = z.object({
 
 export async function POST(request: NextRequest) {
     try {
-        const token = extractTokenFromHeader(request.headers.get('Authorization'))
-        const payload = token ? verifyToken(token) : null
+        const payload = getAuth(request)
 
         if (!payload || payload.role !== 'REPORTER') {
             return NextResponse.json({ error: 'Only reporters can claim jobs' }, { status: 403 })
+        }
+        if (await blockStatusOf(payload.userId)) {
+            return NextResponse.json({ error: NO_NEW_WORK_MESSAGE }, { status: 403 })
         }
 
         const body = await request.json()
@@ -27,7 +33,7 @@ export async function POST(request: NextRequest) {
             where: { id: data.bookingId }
         })
 
-        if (!job || !job.isMarketplace) {
+        if (!job || !job.isMarketplace || CLOSED_STATUSES.includes(job.bookingStatus)) {
             return NextResponse.json({ error: 'Job not available for claiming' }, { status: 400 })
         }
 
@@ -39,18 +45,26 @@ export async function POST(request: NextRequest) {
             }
         })
 
-        if (existingClaim) {
-            return NextResponse.json({ error: 'You have already claimed this job' }, { status: 409 })
+        // A declined claim can be renewed: when an assigned reporter drops out, the job returns
+        // to the board and the reporters who were passed over must be able to claim it again.
+        if (existingClaim && (existingClaim.status !== 'DECLINED' || data.notInterested)) {
+            return NextResponse.json({ error: 'You have already responded to this job' }, { status: 409 })
         }
 
-        const claim = await prisma.jobClaim.create({
-            data: {
-                bookingId: data.bookingId,
-                reporterId: payload.userId,
-                notes: data.notes,
-                status: data.notInterested ? 'DECLINED' : 'PENDING'
-            }
-        })
+        const status = data.notInterested ? 'DECLINED' : 'PENDING'
+        const claim = existingClaim
+            ? await prisma.jobClaim.update({
+                where: { id: existingClaim.id },
+                data: { notes: data.notes, status }
+            })
+            : await prisma.jobClaim.create({
+                data: {
+                    bookingId: data.bookingId,
+                    reporterId: payload.userId,
+                    notes: data.notes,
+                    status
+                }
+            })
 
         // Create a separate chat thread (initial message) between Admin and that reporter
         try {
@@ -92,8 +106,7 @@ export async function POST(request: NextRequest) {
 
 export async function GET(request: NextRequest) {
     try {
-        const token = extractTokenFromHeader(request.headers.get('Authorization'))
-        const payload = token ? verifyToken(token) : null
+        const payload = getAuth(request)
 
         if (!payload) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
@@ -110,18 +123,28 @@ export async function GET(request: NextRequest) {
                 },
                 include: {
                     booking: {
-                        include: {
-                            service: true,
-                            contact: true
+                        select: {
+                            ...MARKET_JOB_SELECT,
+                            reporterId: true,
+                            contact: { select: PUBLIC_CONTACT_SELECT }
                         }
                     }
                 },
                 orderBy: { createdAt: 'desc' }
             })
-            return NextResponse.json({ claims })
+            // Client details are shared only once Marina has given this reporter the job
+            return NextResponse.json({
+                claims: claims.map((claim) => {
+                    const { contact, reporterId, ...job } = claim.booking
+                    return {
+                        ...claim,
+                        booking: reporterId === payload.userId ? { ...job, contact } : toMarketJob(job)
+                    }
+                })
+            })
         }
 
-        if (payload.role !== 'ADMIN' && payload.role !== 'MANAGER') {
+        if (!isManager(payload)) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
@@ -153,22 +176,21 @@ export async function GET(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
     try {
-        const token = extractTokenFromHeader(request.headers.get('Authorization'))
-        const payload = token ? verifyToken(token) : null
+        const payload = getAuth(request)
 
-        if (!payload || (payload.role !== 'ADMIN' && payload.role !== 'MANAGER')) {
+        if (!payload || !isManager(payload)) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
         const { claimId, status } = await request.json()
 
-        if (!claimId || !status) {
-            return NextResponse.json({ error: 'Claim ID and status required' }, { status: 400 })
+        if (!claimId || !['ACCEPTED', 'DECLINED', 'PENDING'].includes(status)) {
+            return NextResponse.json({ error: 'Claim ID and a valid status are required' }, { status: 400 })
         }
 
         const claim = await prisma.jobClaim.findUnique({
             where: { id: claimId },
-            include: { booking: true }
+            include: { booking: { include: { confirmation: { select: { id: true } } } } }
         })
 
         if (!claim) {
@@ -176,6 +198,12 @@ export async function PATCH(request: NextRequest) {
         }
 
         if (status === 'ACCEPTED') {
+            if (CLOSED_STATUSES.includes(claim.booking.bookingStatus)) {
+                return NextResponse.json({ error: 'This job is already closed' }, { status: 400 })
+            }
+            if (await blockStatusOf(claim.reporterId)) {
+                return NextResponse.json({ error: 'This reporter is blocked and cannot take new jobs.' }, { status: 400 })
+            }
             // Accept this claim and decline others
             await prisma.$transaction([
                 prisma.jobClaim.update({
@@ -191,13 +219,14 @@ export async function PATCH(request: NextRequest) {
                 }),
                 prisma.booking.update({
                     where: { id: claim.bookingId },
-                    data: {
+                    data: assignReporterData({
                         reporterId: claim.reporterId,
-                        bookingStatus: 'ASSIGNED',
-                        isMarketplace: false // Close marketplace listing
-                    }
+                        reporterAccepted: true, // claiming the job was their acceptance
+                        clientConfirmed: !!claim.booking.confirmation || claim.booking.bookingStatus === 'CONFIRMED'
+                    })
                 })
             ])
+            await announceBookingChange(claim.bookingId, claim.booking, payload.userId)
         } else {
             await prisma.jobClaim.update({
                 where: { id: claimId },

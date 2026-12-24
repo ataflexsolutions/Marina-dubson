@@ -1,12 +1,12 @@
 export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server';
-import { writeFile, mkdir } from 'fs/promises';
-import { join } from 'path';
-import { existsSync } from 'fs';
-import { randomUUID } from 'crypto';
+import { getAuth } from '@/lib/access';
+import { saveUpload } from '@/lib/uploads';
 
 export async function POST(req: NextRequest) {
     try {
+        if (!getAuth(req)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
         const formData = await req.json();
         const { image, name } = formData;
 
@@ -18,20 +18,9 @@ export async function POST(req: NextRequest) {
         const base64Data = image.replace(/^data:image\/\w+;base64,/, '');
         const buffer = Buffer.from(base64Data, 'base64');
 
-        const uploadDir = join(process.cwd(), 'public', 'uploads', 'profiles');
-
         try {
-            if (!existsSync(uploadDir)) {
-                await mkdir(uploadDir, { recursive: true });
-            }
-
-            const fileName = `${randomUUID()}-${(name || 'profile').replace(/\s+/g, '-')}`;
-            const filePath = join(uploadDir, fileName);
-
-            await writeFile(filePath, buffer);
-
             return NextResponse.json({
-                url: `/uploads/profiles/${fileName}`,
+                url: await saveUpload(buffer, name || 'profile', 'profiles'),
                 success: true
             });
         } catch (fsError) {

@@ -52,7 +52,7 @@ function JobCard({
     isClaiming?: boolean
     isDeclining?: boolean
 }) {
-    const clientName = job.contact?.companyName || `${job.contact?.firstName ?? ''} ${job.contact?.lastName ?? ''}`.trim() || 'Client Pending'
+    const clientName = job.contact?.companyName || `${job.contact?.firstName ?? ''} ${job.contact?.lastName ?? ''}`.trim() || 'Client shared once assigned'
     const bookingDate = job.bookingDate ? format(new Date(job.bookingDate), 'MMM dd, yyyy') : 'Date TBD'
     const bookingTime = job.bookingTime || 'Time TBD'
     const instruction = job.notes || job.bookingNotes || job.instructions
@@ -156,6 +156,7 @@ export default function ReporterMarketplacePage() {
     const [claimingId, setClaimingId] = useState<string | null>(null)
     const [decliningId, setDecliningId] = useState<string | null>(null)
     const [status, setStatus] = useState({ type: 'info', message: '' })
+    const [closedNote, setClosedNote] = useState('')
     const [error, setError] = useState('')
     const [marketplaceShowClaimCounts, setMarketplaceShowClaimCounts] = useState(true)
 
@@ -207,6 +208,7 @@ export default function ReporterMarketplacePage() {
             if (marketRes.ok) {
                 const data = await marketRes.json()
                 setJobs(Array.isArray(data.jobs) ? data.jobs : Array.isArray(data.bookings) ? data.bookings : [])
+                setClosedNote(data.blocked ? data.message || '' : '')
             }
 
             if (bidsRes.ok) {
@@ -356,7 +358,7 @@ export default function ReporterMarketplacePage() {
                     </div>
                 ) : jobs.length === 0 ? (
                     <div className="py-12 text-center border border-border rounded-2xl bg-muted/20 text-sm font-black uppercase tracking-[0.4em] text-muted-foreground">
-                        No marketplace jobs available — check back soon.
+                        {closedNote || 'No marketplace jobs available — check back soon.'}
                     </div>
                 ) : (
                             <div className="grid gap-6 md:grid-cols-2">

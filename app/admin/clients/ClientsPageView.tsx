@@ -12,11 +12,11 @@ import {
     Calendar,
     Mail,
     Phone,
-    MoreHorizontal,
     ShieldCheck,
     Briefcase,
     Plus
 } from 'lucide-react'
+import { BlockBadge, BlockButton } from '../components/BlockAccount'
 
 type LockedType = 'PRIVATE' | 'AGENCY' | null
 
@@ -154,7 +154,11 @@ export function ClientsPageView({ lockedType = null }: { lockedType?: LockedType
             ) : (
                 <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
                     {filteredUsers.map(user => (
-                        <ClientCard key={user.id} user={user} />
+                        <ClientCard
+                            key={user.id}
+                            user={user}
+                            onBlockChange={(approvalStatus: string) => setUsers((prev) => prev.map((u) => (u.id === user.id ? { ...u, approvalStatus } : u)))}
+                        />
                     ))}
                 </div>
             )}
@@ -170,7 +174,7 @@ export function AgencyClientsView() {
     return <ClientsPageView lockedType="AGENCY" />
 }
 
-function ClientCard({ user }: { user: any }) {
+function ClientCard({ user, onBlockChange }: { user: any; onBlockChange: (status: string) => void }) {
     const router = useRouter()
     const name = `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email
     const initials = (user.firstName?.[0] || user.email[0]).toUpperCase() + (user.lastName?.[0] || '').toUpperCase()
@@ -206,12 +210,11 @@ function ClientCard({ user }: { user: any }) {
                         <div className="flex items-center gap-2">
                             <span className="px-2 py-0.5 rounded bg-primary/10 text-[8px] font-black text-primary uppercase tracking-widest border border-primary/20">{type === 'PRIVATE' ? 'Private' : type === 'AGENCY' ? 'Agency' : 'Client'}</span>
                             <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest truncate max-w-[120px]">{company}</span>
+                            <BlockBadge status={user.approvalStatus} />
                         </div>
                     </div>
                 </div>
-                <button className="h-8 w-8 rounded-lg bg-muted border border-border flex items-center justify-center text-muted-foreground hover:text-foreground transition-all">
-                    <MoreHorizontal className="h-3.5 w-3.5" />
-                </button>
+                <BlockButton userId={user.id} name={name} status={user.approvalStatus} onChange={onBlockChange} />
             </div>
 
             <div className="space-y-2 relative z-10">

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { format } from 'date-fns'
+import { amountDue, cardFee } from '@/lib/billing'
 import { Printer, Download, ArrowLeft, CreditCard, Check } from 'lucide-react'
 
 export default function InvoiceDetailPage() {
@@ -10,6 +11,9 @@ export default function InvoiceDetailPage() {
     const router = useRouter()
     const [invoice, setInvoice] = useState<any>(null)
     const [loading, setLoading] = useState(true)
+    const [payByCard, setPayByCard] = useState(false)
+    const [paying, setPaying] = useState(false)
+    const [notice, setNotice] = useState('')
 
     useEffect(() => {
         const fetchInvoice = async () => {
@@ -21,6 +25,7 @@ export default function InvoiceDetailPage() {
                 if (res.ok) {
                     const data = await res.json()
                     setInvoice(data)
+                    return data.status as string
                 }
             } catch (error) {
                 console.error('Failed to fetch invoice:', error)
@@ -28,8 +33,66 @@ export default function InvoiceDetailPage() {
                 setLoading(false)
             }
         }
-        fetchInvoice()
+
+        let timer: ReturnType<typeof setTimeout>
+        const load = async (attempt: number) => {
+            const status = await fetchInvoice()
+            if (!new URLSearchParams(window.location.search).has('paid')) return
+            // Back from Stripe: its confirmation usually arrives within seconds
+            if (status === 'PAID') {
+                setNotice('Payment received. Thank you!')
+            } else if (attempt < 10) {
+                setNotice('Payment submitted. Waiting for confirmation...')
+                timer = setTimeout(() => load(attempt + 1), 3000)
+            } else {
+                setNotice('Your payment was submitted. This bill will show as paid once it is confirmed; please do not pay again.')
+            }
+        }
+        load(0)
+        return () => clearTimeout(timer)
     }, [params.id])
+
+    const handleSettle = async () => {
+        if (!invoice.cardPayments) {
+            // Card payments are off for now: one click settles the bill
+            if (!confirm(`Pay $${amountDue(invoice).toFixed(2)} for bill ${invoice.invoiceNumber}?`)) return
+            setPaying(true)
+            setNotice('')
+            try {
+                const res = await fetch(`/api/invoices/${params.id}/pay`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+                })
+                const data = await res.json()
+                if (!res.ok) throw new Error(data.error)
+                setInvoice({ ...invoice, status: data.status, paidAt: data.paidAt })
+                setNotice('Payment received. Thank you!')
+            } catch (error: any) {
+                setNotice(error?.message || 'Payment could not be recorded. Please contact our office.')
+            } finally {
+                setPaying(false)
+            }
+            return
+        }
+        if (!payByCard) {
+            setNotice(`Please mail your check to the address on this bill, or message our office for ACH details. Quote ${invoice.invoiceNumber} with your payment. To pay online now, select Credit Card below.`)
+            return
+        }
+        setPaying(true)
+        setNotice('')
+        try {
+            const res = await fetch(`/api/invoices/${params.id}/payment-link`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+            })
+            const data = await res.json()
+            if (!res.ok || !data.url) throw new Error()
+            window.location.href = data.url
+        } catch {
+            setNotice('Card payment is not available right now. Please try again later or contact our office.')
+            setPaying(false)
+        }
+    }
 
     const handlePrint = () => {
         window.print()
@@ -37,6 +100,23 @@ export default function InvoiceDetailPage() {
 
     if (loading) return <div className="p-20 text-center font-black uppercase text-muted-foreground">Loading Secure Bill...</div>
     if (!invoice) return <div className="p-20 text-center">Bill not found.</div>
+
+    const isPaid = invoice.status === 'PAID'
+    const fee = isPaid ? invoice.processingFee || 0 : payByCard ? cardFee(invoice) : 0
+    const otherLines = [
+        ['Expedited Delivery', invoice.expediteFee],
+        ['Read & Sign', invoice.readAndSignFee],
+        ['Mini Transcript', invoice.miniFee],
+        ['Index', invoice.indexFee],
+        ['Extra Certified Original', invoice.extraCertOriginalFee],
+        ['CART Services', invoice.cartFee],
+        ['Location / Travel', invoice.locationBaseFee],
+        ['Paper Delivery', invoice.paperDeliveryFee],
+        ['Pre-billed Review', invoice.preBilledReviewFee],
+        ['Cancellation Fee', invoice.cancellationFee],
+    ].filter(([, amount]) => amount > 0) as [string, number][]
+    // The minimum booking fee and manual adjustments are part of the total, not the subtotal
+    const adjustment = amountDue(invoice) - invoice.subtotal - invoice.tax - (invoice.lateFee || 0)
 
     return (
         <div className="min-h-screen bg-muted pb-20 font-serif">
@@ -49,13 +129,17 @@ export default function InvoiceDetailPage() {
                     <button onClick={handlePrint} className="flex items-center gap-2 px-6 py-2 bg-gray-100 rounded-lg text-xs font-black uppercase hover:bg-gray-200 transition-all">
                         <Printer className="h-4 w-4" /> Print / PDF
                     </button>
-                    {invoice.status !== 'PAID' && (
-                        <button className="flex items-center gap-2 px-6 py-2 bg-primary text-white rounded-lg text-xs font-black uppercase shadow-lg shadow-primary/20 hover:scale-105 transition-all">
-                            <CreditCard className="h-4 w-4" /> Settle Bill
+                    {!isPaid && (
+                        <button onClick={handleSettle} disabled={paying} className="flex items-center gap-2 px-6 py-2 bg-primary text-white rounded-lg text-xs font-black uppercase shadow-lg shadow-primary/20 hover:scale-105 transition-all">
+                            <CreditCard className="h-4 w-4" /> {paying ? 'Opening...' : 'Settle Bill'}
                         </button>
                     )}
                 </div>
             </div>
+
+            {notice && (
+                <p role="status" className="max-w-[850px] mx-auto mt-6 p-4 rounded-2xl bg-card border border-primary/30 text-sm font-semibold text-foreground font-sans print:hidden">{notice}</p>
+            )}
 
             {/* Elite Invoice Template */}
             <div className="max-w-[850px] mx-auto my-12 bg-card shadow-2xl p-16 print:shadow-none print:my-0 min-h-[1100px] relative">
@@ -225,6 +309,15 @@ export default function InvoiceDetailPage() {
                                     <td className="text-right font-black text-foreground">${invoice.waitTimeFee.toFixed(2)}</td>
                                 </tr>
                             )}
+
+                            {otherLines.map(([label, amount]) => (
+                                <tr key={label}>
+                                    <td className="py-6"><p className="font-black text-foreground uppercase">{label}</p></td>
+                                    <td className="text-center font-bold">${amount.toFixed(2)}</td>
+                                    <td className="text-center font-bold">1</td>
+                                    <td className="text-right font-black text-foreground">${amount.toFixed(2)}</td>
+                                </tr>
+                            ))}
                         </tbody>
                     </table>
                 </div>
@@ -232,43 +325,38 @@ export default function InvoiceDetailPage() {
                 {/* Summary Section */}
                 <div className="mt-20 grid grid-cols-1 md:grid-cols-2 gap-12">
                     {/* Payment Selection for Task 7 */}
-                    <div className="space-y-6 print:hidden">
+                    <div className={`space-y-6 print:hidden ${isPaid ? 'invisible' : ''}`}>
                         <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">Secure Payment Selection</h4>
                         <div className="grid grid-cols-1 gap-4">
                             <button
-                                onClick={() => {
-                                    setInvoice({...invoice, paymentMethod: 'ACH/CHECK', processingFee: 0, total: (invoice.subtotal || 0) + (invoice.tax || 0) + (invoice.lateFee || 0)})
-                                }}
+                                onClick={() => setPayByCard(false)}
                                 className={`p-6 rounded-3xl border-2 transition-all text-left flex items-center justify-between group
-                                    ${invoice.paymentMethod !== 'CREDIT_CARD' ? 'border-primary bg-primary/5 shadow-xl' : 'border-border hover:border-border bg-card'}`}
+                                    ${!payByCard ? 'border-primary bg-primary/5 shadow-xl' : 'border-border hover:border-border bg-card'}`}
                             >
                                 <div>
                                     <p className="text-[10px] font-black uppercase tracking-widest text-primary mb-1">Standard Settlement</p>
                                     <h5 className="text-sm font-black text-foreground uppercase">Check/ACH Transfer</h5>
                                     <p className="text-[10px] font-bold text-muted-foreground uppercase mt-1">No additional processing fees</p>
                                 </div>
-                                <div className={`h-8 w-8 rounded-full border-2 flex items-center justify-center transition-all ${invoice.paymentMethod !== 'CREDIT_CARD' ? 'bg-primary border-primary text-white' : 'border-border'}`}>
-                                    {invoice.paymentMethod !== 'CREDIT_CARD' && <Check className="h-4 w-4" />}
+                                <div className={`h-8 w-8 rounded-full border-2 flex items-center justify-center transition-all ${!payByCard ? 'bg-primary border-primary text-white' : 'border-border'}`}>
+                                    {!payByCard && <Check className="h-4 w-4" />}
                                 </div>
                             </button>
 
-                            <button
-                                onClick={() => {
-                                    const fee = ((invoice.subtotal || 0) + (invoice.tax || 0) + (invoice.lateFee || 0)) * 0.035
-                                    setInvoice({...invoice, paymentMethod: 'CREDIT_CARD', processingFee: fee, total: (invoice.subtotal || 0) + (invoice.tax || 0) + (invoice.lateFee || 0) + fee})
-                                }}
+                            {invoice.cardPayments && <button
+                                onClick={() => setPayByCard(true)}
                                 className={`p-6 rounded-3xl border-2 transition-all text-left flex items-center justify-between group
-                                    ${invoice.paymentMethod === 'CREDIT_CARD' ? 'border-indigo-600 bg-indigo-50/30 shadow-xl' : 'border-border hover:border-border bg-card'}`}
+                                    ${payByCard ? 'border-indigo-600 bg-indigo-50/30 shadow-xl' : 'border-border hover:border-border bg-card'}`}
                             >
                                 <div>
                                     <p className="text-[10px] font-black uppercase tracking-widest text-indigo-600 mb-1">Express Clearance</p>
-                                    <h5 className="text-sm font-black text-foreground uppercase">Credit Card / PayPal</h5>
+                                    <h5 className="text-sm font-black text-foreground uppercase">Credit Card</h5>
                                     <p className="text-[10px] font-bold text-indigo-400 uppercase mt-1">Automated 3.5% convenience fee</p>
                                 </div>
-                                <div className={`h-8 w-8 rounded-full border-2 flex items-center justify-center transition-all ${invoice.paymentMethod === 'CREDIT_CARD' ? 'bg-indigo-600 border-indigo-600 text-white' : 'border-border'}`}>
-                                    {invoice.paymentMethod === 'CREDIT_CARD' && <Check className="h-4 w-4" />}
+                                <div className={`h-8 w-8 rounded-full border-2 flex items-center justify-center transition-all ${payByCard ? 'bg-indigo-600 border-indigo-600 text-white' : 'border-border'}`}>
+                                    {payByCard && <Check className="h-4 w-4" />}
                                 </div>
-                            </button>
+                            </button>}
                         </div>
                     </div>
 
@@ -277,6 +365,12 @@ export default function InvoiceDetailPage() {
                             <span>Subtotal</span>
                             <span className="text-foreground font-serif">${invoice.subtotal.toFixed(2)}</span>
                         </div>
+                        {Math.abs(adjustment) >= 0.01 && (
+                            <div className="flex justify-between items-center text-xs font-black uppercase tracking-widest text-muted-foreground">
+                                <span>{adjustment > 0 ? 'Minimum Fee Adjustment' : 'Adjustment'}</span>
+                                <span className="text-foreground font-serif">{adjustment < 0 ? '-' : ''}${Math.abs(adjustment).toFixed(2)}</span>
+                            </div>
+                        )}
                         {invoice.tax > 0 && (
                             <div className="flex justify-between items-center text-xs font-black uppercase tracking-widest text-muted-foreground">
                                 <span>Sales Tax</span>
@@ -289,15 +383,15 @@ export default function InvoiceDetailPage() {
                                 <span className="font-serif">+${invoice.lateFee.toFixed(2)}</span>
                             </div>
                         )}
-                        {(invoice.processingFee || 0) > 0 && (
+                        {fee > 0 && (
                             <div className="flex justify-between items-center text-xs font-black uppercase tracking-widest text-indigo-600">
                                 <span>Processing Fee (3.5%)</span>
-                                <span className="font-serif">+${invoice.processingFee.toFixed(2)}</span>
+                                <span className="font-serif">+${fee.toFixed(2)}</span>
                             </div>
                         )}
-                        <div className={`flex justify-between items-center p-6 text-white transition-colors duration-500 ${invoice.paymentMethod === 'CREDIT_CARD' ? 'bg-indigo-900' : 'bg-gray-900'}`}>
-                            <span className="text-xs font-black uppercase tracking-[0.3em] font-poppins">Total Due</span>
-                            <span className="text-2xl font-black font-serif">${invoice.total.toFixed(2)}</span>
+                        <div className={`flex justify-between items-center p-6 text-white transition-colors duration-500 ${payByCard ? 'bg-indigo-900' : 'bg-gray-900'}`}>
+                            <span className="text-xs font-black uppercase tracking-[0.3em] font-poppins">{isPaid ? 'Total Paid' : 'Total Due'}</span>
+                            <span className="text-2xl font-black font-serif">${(amountDue(invoice) + fee).toFixed(2)}</span>
                         </div>
                     </div>
                 </div>

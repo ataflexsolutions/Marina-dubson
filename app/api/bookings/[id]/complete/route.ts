@@ -37,11 +37,9 @@ export async function POST(
             return NextResponse.json({ error: 'Booking not found' }, { status: 404 })
         }
 
-        // Finalize the booking record
-        await prisma.booking.update({
-            where: { id },
-            data: { bookingStatus: 'COMPLETED' }
-        })
+        if (['CANCELLED', 'DECLINED'].includes(booking.bookingStatus)) {
+            return NextResponse.json({ error: 'A cancelled booking cannot be completed' }, { status: 400 })
+        }
 
         // Trigger the Final Automation Flow (draft by default)
         const result = await integrationOrchestrator.generateFinalInvoice(id, billingData, { sendNow: false })

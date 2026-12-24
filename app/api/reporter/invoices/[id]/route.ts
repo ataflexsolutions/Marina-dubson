@@ -39,6 +39,9 @@ export async function PATCH(
         if (isReporter && !allowedReporterStatuses.includes(status)) {
             return NextResponse.json({ error: 'Invalid status for reporter' }, { status: 400 })
         }
+        if (isReporter && invoice.status !== 'PENDING') {
+            return NextResponse.json({ error: 'This offer is not awaiting your response' }, { status: 400 })
+        }
 
         const updated = await prisma.reporterInvoice.update({
             where: { id },

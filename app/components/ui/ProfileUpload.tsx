@@ -31,7 +31,10 @@ export default function ProfileUpload({ currentImage, onUploadComplete, label = 
             const base64 = await toBase64(file)
             const res = await fetch('/api/upload/profile', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                },
                 body: JSON.stringify({ image: base64, name: file.name })
             })
 

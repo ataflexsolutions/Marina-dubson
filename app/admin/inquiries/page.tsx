@@ -1,13 +1,16 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { Mail, Phone, Loader2, Inbox, CheckCircle2, Archive } from 'lucide-react'
+import Link from 'next/link'
+import { Mail, Phone, Loader2, Inbox, CheckCircle2, Archive, CalendarPlus, Plus } from 'lucide-react'
 import { format } from 'date-fns'
+import { ConvertInquiryModal, InviteButton, LogRequestModal } from '@/app/components/bookings/InquiryForms'
 
 const STATUS_LABELS: Record<string, string> = {
     NEW: 'New',
     READ: 'Read',
     RESPONDED: 'Responded',
+    CONVERTED: 'Booking Created',
     ARCHIVED: 'Archived',
 }
 
@@ -21,6 +24,7 @@ interface Inquiry {
     source: string | null
     status: string
     createdAt: string
+    booking: { id: string; bookingNumber: string; contactId: string } | null
 }
 
 function statusBadgeClass(status: string) {
@@ -30,6 +34,7 @@ function statusBadgeClass(status: string) {
         case 'READ':
             return 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30'
         case 'RESPONDED':
+        case 'CONVERTED':
             return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
         case 'ARCHIVED':
             return 'bg-muted text-muted-foreground border border-border'
@@ -43,6 +48,9 @@ export default function AdminInquiriesPage() {
     const [loading, setLoading] = useState(true)
     const [statusFilter, setStatusFilter] = useState('')
     const [error, setError] = useState<string | null>(null)
+    const [notice, setNotice] = useState<string | null>(null)
+    const [logging, setLogging] = useState(false)
+    const [converting, setConverting] = useState<Inquiry | null>(null)
 
     const fetchInquiries = async () => {
         setLoading(true)
@@ -99,8 +107,14 @@ export default function AdminInquiriesPage() {
                     <Inbox className="h-6 w-6 text-primary" /> Website Inquiries
                 </h1>
                 <p className="text-sm text-muted-foreground max-w-2xl">
-                    Submissions from the public site&apos;s Contact, Request Coverage, and Request a Court Reporter forms land here.
+                    Submissions from the public site&apos;s Contact, Request Coverage, and Request a Court Reporter forms land here. Log phone and email requests too, so every request follows the same path to a booking.
                 </p>
+                <button
+                    onClick={() => setLogging(true)}
+                    className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.3em] px-4 py-3 rounded-xl bg-primary text-primary-foreground"
+                >
+                    <Plus className="h-3.5 w-3.5" /> Log Phone / Email Request
+                </button>
             </header>
 
             <section className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
@@ -147,6 +161,11 @@ export default function AdminInquiriesPage() {
                         {error}
                     </div>
                 )}
+                {notice && (
+                    <div className="px-4 py-3 rounded-2xl text-sm font-semibold bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300">
+                        {notice}
+                    </div>
+                )}
                 {loading ? (
                     <div className="py-12 flex items-center justify-center gap-3 text-sm text-muted-foreground uppercase tracking-[0.3em] font-black">
                         <Loader2 className="h-5 w-5 animate-spin text-primary" />
@@ -184,7 +203,28 @@ export default function AdminInquiriesPage() {
                                 </div>
                                 <p className="text-sm text-foreground/90 leading-relaxed whitespace-pre-wrap">{inquiry.message}</p>
                                 <div className="flex flex-wrap gap-2">
-                                    {inquiry.status !== 'READ' && (
+                                    {inquiry.booking ? (
+                                        <>
+                                            <Link
+                                                href={`/admin/bookings/${inquiry.booking.id}`}
+                                                className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.3em] px-3 py-2 rounded-xl bg-primary text-primary-foreground"
+                                            >
+                                                View #{inquiry.booking.bookingNumber}
+                                            </Link>
+                                            <InviteButton
+                                                contactId={inquiry.booking.contactId}
+                                                className="text-[10px] font-black uppercase tracking-[0.3em] px-3 py-2 rounded-xl border border-border text-foreground hover:bg-muted disabled:opacity-60"
+                                            />
+                                        </>
+                                    ) : (
+                                        <button
+                                            onClick={() => setConverting(inquiry)}
+                                            className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.3em] px-3 py-2 rounded-xl bg-primary text-primary-foreground"
+                                        >
+                                            <CalendarPlus className="h-3.5 w-3.5" /> Create Booking
+                                        </button>
+                                    )}
+                                    {!['READ', 'CONVERTED'].includes(inquiry.status) && (
                                         <button
                                             onClick={() => updateStatus(inquiry.id, 'READ')}
                                             className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.3em] px-3 py-2 rounded-xl border border-border text-foreground hover:bg-muted"
@@ -192,7 +232,7 @@ export default function AdminInquiriesPage() {
                                             <CheckCircle2 className="h-3.5 w-3.5 text-sky-500" /> Mark Read
                                         </button>
                                     )}
-                                    {inquiry.status !== 'RESPONDED' && (
+                                    {!['RESPONDED', 'CONVERTED'].includes(inquiry.status) && (
                                         <button
                                             onClick={() => updateStatus(inquiry.id, 'RESPONDED')}
                                             className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.3em] px-3 py-2 rounded-xl border border-border text-foreground hover:bg-muted"
@@ -214,6 +254,28 @@ export default function AdminInquiriesPage() {
                     </div>
                 )}
             </section>
+
+            {logging && (
+                <LogRequestModal
+                    onClose={() => setLogging(false)}
+                    onSaved={() => {
+                        setLogging(false)
+                        setNotice('Request logged.')
+                        fetchInquiries()
+                    }}
+                />
+            )}
+            {converting && (
+                <ConvertInquiryModal
+                    inquiry={converting}
+                    onClose={() => setConverting(null)}
+                    onConverted={(bookingNumber) => {
+                        setConverting(null)
+                        setNotice(`Booking #${bookingNumber} created.`)
+                        fetchInquiries()
+                    }}
+                />
+            )}
         </div>
     )
 }

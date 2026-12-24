@@ -1,16 +1,15 @@
 export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
-import { extractTokenFromHeader, verifyToken } from '@/lib/auth'
-
-const AUTH_ROLES = new Set(['ADMIN', 'MANAGER', 'SUPER_ADMIN'])
+import { announceBookingChange } from '@/lib/booking-emails'
+import { getAuth, isManager } from '@/lib/access'
+import { blockStatusOf } from '@/lib/account-block'
+import { assignReporterData, CLOSED_STATUSES } from '@/lib/booking-status'
 
 export async function POST(request: NextRequest) {
     try {
-        const token = extractTokenFromHeader(request.headers.get('Authorization'))
-        const payload = token ? verifyToken(token) : null
-
-        if (!payload || !AUTH_ROLES.has((payload.role || '').toUpperCase())) {
+        const payload = getAuth(request)
+        if (!payload || !isManager(payload)) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
@@ -19,24 +18,36 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: 'Booking ID required' }, { status: 400 })
         }
 
-        const booking = await prisma.booking.findUnique({ where: { id: bookingId } })
+        const booking = await prisma.booking.findUnique({
+            where: { id: bookingId },
+            include: { confirmation: { select: { id: true } } }
+        })
         if (!booking) {
             return NextResponse.json({ error: 'Booking not found' }, { status: 404 })
+        }
+        if (CLOSED_STATUSES.includes(booking.bookingStatus)) {
+            return NextResponse.json({ error: `Booking is already ${booking.bookingStatus.toLowerCase()}` }, { status: 400 })
         }
 
         const targetReporterId = reporterId?.trim() || payload.userId
         if (!targetReporterId) {
             return NextResponse.json({ error: 'Reporter identity required' }, { status: 400 })
         }
+        if (targetReporterId !== booking.reporterId && (await blockStatusOf(targetReporterId))) {
+            return NextResponse.json({ error: 'This reporter is blocked and cannot take new jobs.' }, { status: 400 })
+        }
 
         await prisma.booking.update({
             where: { id: bookingId },
-            data: {
+            data: assignReporterData({
                 reporterId: targetReporterId,
-                bookingStatus: 'ASSIGNED',
-                isMarketplace: false
-            }
+                // Marina taking the job herself needs no further acceptance
+                reporterAccepted: targetReporterId === payload.userId,
+                clientConfirmed: !!booking.confirmation || booking.bookingStatus === 'CONFIRMED'
+            })
         })
+
+        await announceBookingChange(booking.id, booking, payload.userId)
 
         return NextResponse.json({ success: true })
     } catch (error) {

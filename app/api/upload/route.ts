@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyToken, extractTokenFromHeader } from '@/lib/auth';
-import { writeFile, mkdir } from 'fs/promises';
-import { join } from 'path';
+import { saveUpload } from '@/lib/uploads';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -22,17 +21,8 @@ export async function POST(req: NextRequest) {
         const bytes = await file.arrayBuffer();
         const buffer = Buffer.from(bytes);
 
-        // Sanitize filename
-        const ext = file.name.split('.').pop()?.toLowerCase() || 'bin';
-        const safeName = `${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-        const uploadDir = join(process.cwd(), 'public', 'uploads');
-
         try {
-            // Ensure directory exists
-            await mkdir(uploadDir, { recursive: true });
-            await writeFile(join(uploadDir, safeName), buffer);
-
-            const url = `/uploads/${safeName}`;
+            const url = await saveUpload(buffer, file.name);
             return NextResponse.json({ url }, { status: 201 });
         } catch (fsError) {
             console.error('Filesystem upload failed, using Base64 fallback:', fsError);

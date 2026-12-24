@@ -63,20 +63,21 @@ export default function ComplianceAdminPage() {
 
     const fetchComplianceData = async () => {
         try {
+            const headers = { Authorization: `Bearer ${localStorage.getItem('token')}` }
             // Fetch retention policies
-            const policiesRes = await fetch('/api/admin/compliance/retention-policies')
+            const policiesRes = await fetch('/api/admin/compliance/retention-policies', { headers })
             if (policiesRes.ok) {
                 setRetentionPolicies(await policiesRes.json())
             }
 
             // Fetch data requests
-            const requestsRes = await fetch('/api/admin/compliance/data-requests')
+            const requestsRes = await fetch('/api/admin/compliance/data-requests', { headers })
             if (requestsRes.ok) {
                 setDataRequests(await requestsRes.json())
             }
 
             // Fetch security incidents
-            const incidentsRes = await fetch('/api/admin/compliance/security-incidents')
+            const incidentsRes = await fetch('/api/admin/compliance/security-incidents', { headers })
             if (incidentsRes.ok) {
                 setIncidents(await incidentsRes.json())
             }

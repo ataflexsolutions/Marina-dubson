@@ -60,7 +60,7 @@ export default function ReportsPage() {
 
     // Metrics
     const totalBookings = filteredBookings.length
-    const acceptedBookings = filteredBookings.filter(b => b.bookingStatus === 'ACCEPTED' || b.bookingStatus === 'CONFIRMED').length
+    const acceptedBookings = filteredBookings.filter(b => ['ASSIGNED', 'ACCEPTED', 'CONFIRMED'].includes(b.bookingStatus)).length
     const completedBookings = filteredBookings.filter(b => b.bookingStatus === 'COMPLETED').length
     const cancelledBookings = filteredBookings.filter(b => b.bookingStatus === 'CANCELLED').length
     const totalRevenue = filteredInvoices.filter(i => i.status === 'PAID').reduce((s, i) => s + i.total, 0)
@@ -331,11 +331,11 @@ export default function ReportsPage() {
                 <div className="portal-card p-6">
                     <h3 className="font-semibold text-foreground mb-5">Booking Status Breakdown</h3>
                     <div className="space-y-3">
-                        {['SUBMITTED', 'PENDING', 'ACCEPTED', 'CONFIRMED', 'COMPLETED', 'DECLINED', 'CANCELLED'].map(s => {
+                        {['SUBMITTED', 'PENDING', 'ASSIGNED', 'ACCEPTED', 'CONFIRMED', 'COMPLETED', 'DECLINED', 'CANCELLED'].map(s => {
                             const count = filteredBookings.filter(b => b.bookingStatus === s).length
                             const pct = totalBookings > 0 ? (count / totalBookings) * 100 : 0
                             const colors: Record<string, string> = {
-                                SUBMITTED: 'bg-slate-400', PENDING: 'bg-amber-400', ACCEPTED: 'bg-emerald-500',
+                                SUBMITTED: 'bg-slate-400', PENDING: 'bg-amber-400', ASSIGNED: 'bg-indigo-400', ACCEPTED: 'bg-emerald-500',
                                 CONFIRMED: 'bg-blue-500', COMPLETED: 'bg-teal-500', DECLINED: 'bg-red-400',
                                 CANCELLED: 'bg-slate-300',
                             }

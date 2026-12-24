@@ -1,10 +1,28 @@
 export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
-import { extractTokenFromHeader, verifyToken } from '@/lib/auth'
+import { blockStatusOf } from '@/lib/account-block'
 import { sendEmail } from '@/lib/email'
 import { notifyAdmins, resolveAdminEmail } from '@/lib/admin-notifications'
+import {
+    getAuth,
+    isBookingClient,
+    isBookingReporter,
+    isStaff,
+    PUBLIC_REPORTER_SELECT,
+    redactBooking,
+} from '@/lib/access'
+import { announceBookingChange } from '@/lib/booking-emails'
+import { assignReporterData, CLOSED_STATUSES, PRE_CONFIRMED_STATUSES } from '@/lib/booking-status'
+import { caseInfoSchema } from '@/lib/create-booking'
 import { z } from 'zod'
+
+// Number inputs arrive as strings, and empty when cleared
+const optionalRate = z.preprocess(
+    (value) => (value === '' ? null : value),
+    z.coerce.number().min(0).nullable().optional()
+)
+
 const updateSchema = z.object({
     specialRequirements: z.string().optional(),
     reporterId: z.string().optional().nullable(),
@@ -17,12 +35,14 @@ const updateSchema = z.object({
     lockedPageRate: z.number().optional(),
     lockedMinimumFee: z.number().optional(),
     lockedRealtimeFee: z.number().optional(),
-})
+    internalNotes: z.string().max(5000).optional(),
+    lockedReporterPageRate: optionalRate,
+    lockedReporterAppearanceFee: optionalRate,
+}).merge(caseInfoSchema)
 
 export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
     try {
-        const token = extractTokenFromHeader(request.headers.get('Authorization'))
-        const payload = token ? verifyToken(token) : null
+        const payload = getAuth(request)
         if (!payload) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
         const booking = await prisma.booking.findUnique({
@@ -30,13 +50,16 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
             include: {
                 contact: true,
                 service: true,
-                reporter: true,
+                reporter: { select: PUBLIC_REPORTER_SELECT },
                 invoice: true,
             }
         })
 
         if (!booking) return NextResponse.json({ error: 'Booking not found' }, { status: 404 })
-        return NextResponse.json(booking)
+        if (!isStaff(payload) && !isBookingClient(booking, payload) && !isBookingReporter(booking, payload)) {
+            return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+        }
+        return NextResponse.json(redactBooking(booking, payload))
     } catch (error) {
         console.error('Get booking (id) error:', error)
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
@@ -45,8 +68,7 @@ export async function GET(request: NextRequest, { params }: { params: { id: stri
 
 export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
     try {
-        const token = extractTokenFromHeader(request.headers.get('Authorization'))
-        const payload = token ? verifyToken(token) : null
+        const payload = getAuth(request)
         if (!payload) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
         const bookingId = params?.id
@@ -57,7 +79,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
 
         const booking = await prisma.booking.findUnique({
             where: { id: bookingId },
-            include: { invoice: true, contact: true }
+            include: { invoice: true, contact: true, confirmation: { select: { id: true } } }
         })
         if (!booking) return NextResponse.json({ error: 'Booking not found' }, { status: 404 })
 
@@ -69,14 +91,20 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
         */
 
         // Authorization
-        const isAdmin = ['ADMIN', 'SUPER_ADMIN', 'STAFF', 'MANAGER'].includes((payload.role || '').toUpperCase())
-        const isOwner = booking.contact?.email === payload.email
+        // Reporters accept or decline through /api/bookings/[id]/respond
+        const isAdmin = isStaff(payload)
+        const isOwner = isBookingClient(booking, payload)
         if (!isAdmin && !isOwner) {
             return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
         }
 
         const updateData: any = {
             specialRequirements: data.specialRequirements ?? booking.specialRequirements,
+            // undefined leaves the stored value alone
+            caseName: data.caseName,
+            participantNames: data.participantNames,
+            keyTerms: data.keyTerms,
+            exhibitNotes: data.exhibitNotes,
         }
 
         if (isAdmin) {
@@ -90,13 +118,49 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
             if (data.lockedPageRate !== undefined) updateData.lockedPageRate = data.lockedPageRate
             if (data.lockedMinimumFee !== undefined) updateData.lockedMinimumFee = data.lockedMinimumFee
             if (data.lockedRealtimeFee !== undefined) updateData.lockedRealtimeFee = data.lockedRealtimeFee
+            if (data.internalNotes !== undefined) updateData.internalNotes = data.internalNotes
+            if (data.lockedReporterPageRate !== undefined) updateData.lockedReporterPageRate = data.lockedReporterPageRate
+            if (data.lockedReporterAppearanceFee !== undefined) updateData.lockedReporterAppearanceFee = data.lockedReporterAppearanceFee
+
+            const reporterChanged = data.reporterId !== undefined && data.reporterId !== booking.reporterId
+            if (reporterChanged && data.reporterId && (await blockStatusOf(data.reporterId))) {
+            return NextResponse.json({ error: 'This reporter is blocked and cannot take new jobs.' }, { status: 400 })
+            }
+            if (reporterChanged && data.reporterId) {
+                const assignment = assignReporterData({
+                    reporterId: data.reporterId,
+                    reporterAccepted: data.reporterId === payload.userId,
+                    clientConfirmed: !!booking.confirmation || booking.bookingStatus === 'CONFIRMED',
+                })
+                updateData.isMarketplace = assignment.isMarketplace
+                updateData.reporterAcceptedAt = assignment.reporterAcceptedAt
+                // An explicit later status (e.g. COMPLETED) chosen by the admin wins
+                const status = data.bookingStatus ?? booking.bookingStatus
+                if (PRE_CONFIRMED_STATUSES.includes(status)) updateData.bookingStatus = assignment.bookingStatus
+            } else if (reporterChanged) {
+                updateData.reporterAcceptedAt = null
+                // Nobody is assigned any more, so the job is open again
+                const status = data.bookingStatus ?? booking.bookingStatus
+                if (status === 'ASSIGNED') updateData.bookingStatus = 'SUBMITTED'
+                await prisma.jobClaim.updateMany({
+                    where: { bookingId, reporterId: booking.reporterId!, status: 'ACCEPTED' },
+                    data: { status: 'DECLINED' },
+                })
+            }
+
+            // A job with a reporter, or a closed one, is never on the open board
+            const finalStatus = updateData.bookingStatus ?? booking.bookingStatus
+            const finalReporter = updateData.reporterId !== undefined ? updateData.reporterId : booking.reporterId
+            if (finalReporter || CLOSED_STATUSES.includes(finalStatus)) updateData.isMarketplace = false
         }
 
         const updated = await prisma.booking.update({
             where: { id: bookingId },
             data: updateData,
-            include: { reporter: true, service: true, invoice: true }
+            include: { reporter: { select: PUBLIC_REPORTER_SELECT }, service: true, invoice: true, contact: true }
         })
+
+        if (isAdmin) await announceBookingChange(bookingId, booking, payload.userId)
 
         // Notifications
         if (data.specialRequirements !== undefined) {
@@ -151,7 +215,7 @@ export async function PATCH(request: NextRequest, { params }: { params: { id: st
             }
         }
 
-        return NextResponse.json(updated)
+        return NextResponse.json(redactBooking(updated, payload))
     } catch (error) {
         if (error instanceof z.ZodError) {
             return NextResponse.json({ error: 'Invalid input', details: error.errors }, { status: 400 })

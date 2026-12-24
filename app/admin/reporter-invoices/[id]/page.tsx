@@ -69,6 +69,18 @@ export default function ReporterInvoiceDetailPage() {
         }
     }
 
+    const handleSendOffer = async () => {
+        if (!confirm(`Send this payout offer of $${invoice.total?.toFixed(2)} to the reporter?`)) return
+        const token = localStorage.getItem('token')
+        const res = await fetch(`/api/admin/reporter-invoices/${id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ status: 'PENDING' }),
+        })
+        if (res.ok) fetchInvoice()
+        else alert('Unable to send the offer')
+    }
+
     const handleMarkPaid = async () => {
         if (!confirm('Mark this payout offer as PAID?')) return
         const token = localStorage.getItem('token')
@@ -91,6 +103,7 @@ export default function ReporterInvoiceDetailPage() {
     }
 
     const statusColors: Record<string, string> = {
+        DRAFT: 'bg-muted text-muted-foreground border-border',
         PENDING: 'bg-amber-500/10 text-amber-500 border-amber-500/30',
         ACCEPTED: 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30',
         DECLINED: 'bg-rose-500/10 text-rose-500 border-rose-500/30',
@@ -132,6 +145,14 @@ export default function ReporterInvoiceDetailPage() {
                             >
                                 <Edit3 className="h-3.5 w-3.5" /> Adjust Rates
                             </button>
+                            {invoice.status === 'DRAFT' && (
+                                <button
+                                    onClick={handleSendOffer}
+                                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-[9px] font-black uppercase tracking-widest hover:opacity-90 transition-all"
+                                >
+                                    <CheckCircle className="h-3.5 w-3.5" /> Send Offer
+                                </button>
+                            )}
                             {invoice.status === 'ACCEPTED' && (
                                 <button
                                     onClick={handleMarkPaid}

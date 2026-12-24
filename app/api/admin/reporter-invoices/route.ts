@@ -55,23 +55,23 @@ export async function POST(request: NextRequest) {
             where: { bookingId }
         })
 
-        if (existing) {
+        // A draft made automatically on transcript delivery is replaced by the admin's own offer
+        if (existing && existing.status !== 'DRAFT') {
             return NextResponse.json({ error: 'An offer already exists for this booking' }, { status: 400 })
         }
 
-        const reporterInvoice = await prisma.reporterInvoice.create({
-            data: {
-                invoiceNumber,
-                bookingId,
-                reporterId,
-                pageRate,
-                appearanceFee,
-                minimumFee,
-                total: appearanceFee, // Initial total based on appearance fee
-                status: 'PENDING',
-                notes
-            }
-        })
+        const offer = {
+            reporterId,
+            pageRate,
+            appearanceFee,
+            minimumFee,
+            total: appearanceFee, // Initial total based on appearance fee
+            status: 'PENDING',
+            notes
+        }
+        const reporterInvoice = existing
+            ? await prisma.reporterInvoice.update({ where: { id: existing.id }, data: offer })
+            : await prisma.reporterInvoice.create({ data: { invoiceNumber, bookingId, ...offer } })
 
         return NextResponse.json(reporterInvoice)
     } catch (error: any) {

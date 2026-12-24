@@ -1,13 +1,10 @@
 export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import prisma from '@/lib/prisma'
-import { extractTokenFromHeader, verifyToken } from '@/lib/auth'
+import { escapeHtml, getAuth, isStaff } from '@/lib/access'
 import { z } from 'zod'
 import { sendEmail } from '@/lib/email'
 import { notifyAdmins } from '@/lib/admin-notifications'
-
-const escapeHtml = (value: string) =>
-    value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 
 async function notifyNewInquiry(data: { firstName: string; lastName?: string; email: string; phone?: string; message: string; source?: string }) {
     const to = process.env.CONTACT_NOTIFY_EMAIL
@@ -57,6 +54,11 @@ export async function POST(request: NextRequest) {
         const body = await request.json()
         const data = inquirySchema.parse(body)
 
+        // Staff logging a phone call or email use the same endpoint. They already know about
+        // it, so nobody is notified.
+        const payload = getAuth(request)
+        const loggedByStaff = !!payload && isStaff(payload)
+
         const inquiry = await prisma.contactInquiry.create({
             data: {
                 firstName: data.firstName,
@@ -67,6 +69,8 @@ export async function POST(request: NextRequest) {
                 source: data.source || null,
             },
         })
+
+        if (loggedByStaff) return NextResponse.json({ id: inquiry.id }, { status: 201 })
 
         // Email + in-app bell — best-effort: inquiry is already saved.
         try {
@@ -97,10 +101,8 @@ export async function POST(request: NextRequest) {
 // Admin-only endpoint: list submitted inquiries for the admin inbox.
 export async function GET(request: NextRequest) {
     try {
-        const token = extractTokenFromHeader(request.headers.get('Authorization'))
-        const payload = token ? verifyToken(token) : null
-
-        if (!payload) {
+        const payload = getAuth(request)
+        if (!payload || !isStaff(payload)) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
@@ -110,6 +112,7 @@ export async function GET(request: NextRequest) {
         const inquiries = await prisma.contactInquiry.findMany({
             where: status ? { status } : undefined,
             orderBy: { createdAt: 'desc' },
+            include: { booking: { select: { id: true, bookingNumber: true, contactId: true } } },
         })
 
         return NextResponse.json({ inquiries })

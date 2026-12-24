@@ -250,13 +250,15 @@ export default function AdministrativeJobNexus() {
         if (!confirm('Are you sure you want to delete this job?')) return
         try {
             const token = localStorage.getItem('token')
-            const res = await fetch(`/api/bookings/${id}`, {
+            const res = await fetch(`/api/bookings?id=${id}`, {
                 method: 'DELETE',
                 headers: { 'Authorization': `Bearer ${token}` }
             })
 
             if (res.ok) {
                 fetchInitialData()
+            } else {
+                alert((await res.json().catch(() => null))?.error || 'Unable to delete this job')
             }
         } catch (error) {
             console.error('Failed to delete job:', error)
@@ -269,7 +271,7 @@ export default function AdministrativeJobNexus() {
             bookingStatus: job.bookingStatus,
             isMarketplace: job.isMarketplace,
             reporterId: job.reporterId || '',
-            notes: job.notes || '',
+            internalNotes: job.internalNotes || '',
             lockedReporterPageRate: job.lockedReporterPageRate || '',
             lockedReporterAppearanceFee: job.lockedReporterAppearanceFee || ''
         })
@@ -345,7 +347,7 @@ export default function AdministrativeJobNexus() {
 
     const sectors = [
         { title: 'Pending Intake', status: ['SUBMITTED', 'PENDING'], colorClass: 'text-amber-600 bg-amber-50 border-amber-200' },
-        { title: 'Confirmed / Active', status: ['ACCEPTED', 'CONFIRMED'], colorClass: 'text-blue-600 bg-blue-50 border-blue-200' },
+        { title: 'Confirmed / Active', status: ['ASSIGNED', 'ACCEPTED', 'CONFIRMED'], colorClass: 'text-blue-600 bg-blue-50 border-blue-200' },
         { title: 'Completed', status: ['COMPLETED'], colorClass: 'text-emerald-600 bg-emerald-50 border-emerald-200' }
     ]
 
@@ -388,7 +390,7 @@ export default function AdministrativeJobNexus() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 <JobStat label="Total Jobs" value={bookings.length.toString()} trend="Global Pool" icon={<Briefcase />} color="text-blue-600" />
                 <JobStat label="Unassigned" value={bookings.filter(b => !b.reporterId).length.toString()} trend="Pending Reporter" icon={<Users />} color="text-muted-foreground" />
-                <JobStat label="Active Jobs" value={bookings.filter(b => b.bookingStatus === 'ACCEPTED' || b.bookingStatus === 'CONFIRMED').length.toString()} trend="Daily Ops" icon={<Clock />} color="text-blue-600" />
+                <JobStat label="Active Jobs" value={bookings.filter(b => ['ASSIGNED', 'ACCEPTED', 'CONFIRMED'].includes(b.bookingStatus)).length.toString()} trend="Daily Ops" icon={<Clock />} color="text-blue-600" />
                 <JobStat label="Market Live" value={bookings.filter(b => b.isMarketplace).length.toString()} trend="Pending Claims" icon={<TrendingUp />} color="text-emerald-600" />
             </div>
 
@@ -620,6 +622,7 @@ function EditModal({ title, onClose, onSubmit, saving, data, setData, reporters 
                     <select className="luxury-input h-14" value={data.bookingStatus} onChange={e => setData({ ...data, bookingStatus: e.target.value })}>
                         <option value="SUBMITTED">SUBMITTED</option>
                         <option value="PENDING">PENDING</option>
+                        <option value="ASSIGNED">ASSIGNED</option>
                         <option value="ACCEPTED">ACCEPTED</option>
                         <option value="CONFIRMED">CONFIRMED</option>
                         <option value="COMPLETED">COMPLETED</option>
@@ -663,7 +666,7 @@ function EditModal({ title, onClose, onSubmit, saving, data, setData, reporters 
                         </div>
                     )}
 
-                    <textarea className="luxury-input min-h-[80px]" placeholder="Staff Notes" value={data.notes} onChange={e => setData({ ...data, notes: e.target.value })} />
+                    <textarea className="luxury-input min-h-[80px]" placeholder="Staff Notes" value={data.internalNotes} onChange={e => setData({ ...data, internalNotes: e.target.value })} />
                     <div className="flex gap-4 pt-4">
                         <button type="button" onClick={onClose} className="flex-1 py-4 bg-muted text-muted-foreground font-bold uppercase rounded-xl">Cancel</button>
                         <button type="submit" disabled={saving} className="flex-1 py-4 bg-blue-600 text-white font-bold uppercase rounded-xl hover:bg-blue-700">
