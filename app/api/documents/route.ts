@@ -48,6 +48,7 @@ export async function GET(request: NextRequest) {
             const contact = await findClientContact(payload)
             where.OR = [
                 { category: 'RATE_SHEET', contactId: null, bookingId: null },
+                { uploadedBy: payload.userId || payload.id },
                 ...(contact ? [{ contactId: contact.id }, { booking: { contactId: contact.id } }] : []),
             ]
         }

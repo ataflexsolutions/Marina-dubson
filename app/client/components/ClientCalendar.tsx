@@ -103,7 +103,7 @@ export default function ClientCalendar({ bookings, onBookingCreated, services }:
                 <div className="space-y-4">
                     <div className="space-y-2">
                         <h1 className="text-3xl font-black text-foreground dark:text-white tracking-tight uppercase">
-                            Operational <span className="text-primary italic">Timeline</span>
+                            Case <span className="text-primary italic">Timeline</span>
                         </h1>
                         <div className="flex items-center gap-3">
                             <p className="text-muted-foreground font-medium text-xs">Synchronized schedule of your active case assets.</p>

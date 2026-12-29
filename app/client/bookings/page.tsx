@@ -11,7 +11,6 @@ import {
     Search,
     MapPin,
     Zap,
-    Globe,
     X,
     AlertTriangle,
     CheckCircle2,
@@ -136,7 +135,7 @@ export default function ClientBookingsPage() {
                         <h1 className="text-xl font-black text-foreground tracking-tight flex items-center gap-2 uppercase">
                             Case <span className="text-primary italic">Registry</span>
                         </h1>
-                        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest leading-none mt-1">Operational Status Desk</p>
+                        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest leading-none mt-1">Your cases and booking status</p>
                     </div>
                 </div>
 
@@ -151,20 +150,20 @@ export default function ClientBookingsPage() {
                 <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-12 mb-16">
                     <div className="space-y-4">
                         <h2 className="text-5xl font-black text-foreground tracking-tighter uppercase leading-none">
-                            Assignment <span className="text-primary">Matrix</span>
+                            My <span className="text-primary">Cases</span>
                         </h2>
-                        <p className="text-muted-foreground font-medium max-w-lg leading-relaxed uppercase tracking-widest text-[10px]">Monitoring verified stenographic bookings across the global infrastructure.</p>
+                        <p className="text-muted-foreground font-medium max-w-lg leading-relaxed uppercase tracking-widest text-[10px]">Open a case to see details, reporter, and documents.</p>
                     </div>
                     <div className="flex items-center gap-6">
                         <div className="p-8 rounded-[2.5rem] bg-card border border-border shadow-xl shadow-primary/5 min-w-[240px]">
-                            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-2">Upcoming Jobs</p>
-                            <p className="text-4xl font-black text-foreground tracking-tighter">{bookings.length}</p>
+                            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-2">Upcoming cases</p>
+                            <p className="text-4xl font-black text-foreground tracking-tighter">
+                                {bookings.filter((b) => ['SUBMITTED', 'ASSIGNED', 'ACCEPTED', 'CONFIRMED'].includes(b.bookingStatus)).length}
+                            </p>
                         </div>
                         <div className="p-8 rounded-[2.5rem] bg-card border border-border shadow-xl shadow-primary/5 min-w-[240px]">
-                            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-2">Sync Hubs</p>
-                            <p className="text-4xl font-black text-primary tracking-tighter flex items-center gap-3">
-                                <Globe className="h-8 w-8" /> Active
-                            </p>
+                            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-2">All cases</p>
+                            <p className="text-4xl font-black text-primary tracking-tighter">{bookings.length}</p>
                         </div>
                     </div>
                 </div>
@@ -172,13 +171,13 @@ export default function ClientBookingsPage() {
                 {/* Registry View */}
                 <div className="glass-panel rounded-[3rem] overflow-hidden border border-border">
                     <div className="px-10 py-8 border-b border-border bg-muted/20 flex items-center justify-between">
-                        <h3 className="text-xl font-black text-foreground uppercase tracking-tight">Active Assignments</h3>
+                        <h3 className="text-xl font-black text-foreground uppercase tracking-tight">Active Cases</h3>
                         <div className="flex items-center gap-4">
                             <div className="relative">
                                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                 <input
                                     className="pl-12 pr-6 py-3 rounded-2xl bg-muted border-none outline-none text-[10px] font-black uppercase tracking-widest focus:ring-2 focus:ring-primary/20 text-foreground w-[300px]"
-                                    placeholder="Search Case Matrix..."
+                                    placeholder="Search cases..."
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
                                 />
@@ -190,9 +189,13 @@ export default function ClientBookingsPage() {
                         {loading ? (
                             <div className="p-20 text-center text-muted-foreground uppercase font-black text-xs tracking-widest">Synchronizing Registry...</div>
                         ) : filteredBookings.length === 0 ? (
-                            <div className="p-20 text-center text-muted-foreground uppercase font-black text-xs tracking-widest">No matching assignments found.</div>
+                            <div className="p-20 text-center text-muted-foreground uppercase font-black text-xs tracking-widest">No matching cases found.</div>
                         ) : filteredBookings.map(b => (
-                            <div key={b.id} className="px-10 py-10 hover:bg-primary/5 transition-all cursor-pointer group flex items-center justify-between">
+                            <div
+                                key={b.id}
+                                onClick={() => router.push(`/client/bookings/${b.id}`)}
+                                className="px-6 md:px-10 py-10 hover:bg-primary/5 transition-all cursor-pointer group flex flex-col xl:flex-row xl:items-center justify-between gap-8"
+                            >
                                 <div className="flex items-center gap-10">
                                     <div className="h-20 w-20 rounded-2xl bg-card border border-border shadow-sm flex flex-col items-center justify-center group-hover:border-primary/20 transition-colors">
                                         <span className="text-[10px] font-black text-muted-foreground uppercase">{format(new Date(b.bookingDate), 'MMM')}</span>
@@ -217,7 +220,7 @@ export default function ClientBookingsPage() {
                                     </div>
                                 </div>
 
-                                <div className="flex items-center gap-8">
+                                <div className="flex flex-wrap items-center gap-4 xl:gap-8">
                                     <div className="flex flex-col items-end gap-2">
                                         <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">Linked Steno</p>
                                         <div className={`flex items-center gap-3 px-5 py-2.5 rounded-2xl border ${!b.reporter ? 'bg-amber-500/10 border-amber-500/20' : 'bg-emerald-500/10 border-emerald-500/20'}`}>
@@ -237,6 +240,7 @@ export default function ClientBookingsPage() {
                                     {['COMPLETED', 'CANCELLED'].includes(b.bookingStatus) && b.invoice?.id && (
                                         <Link
                                             href={`/client/invoices/${b.invoice.id}`}
+                                            onClick={(e) => e.stopPropagation()}
                                             className="h-12 px-5 rounded-[1.5rem] bg-emerald-500/10 border border-emerald-500/20 flex items-center gap-2 text-emerald-500 hover:bg-emerald-500 hover:text-white hover:border-emerald-500 transition-all text-[10px] font-black uppercase tracking-widest"
                                         >
                                             <DollarSign className="h-4 w-4" /> View Invoice
@@ -253,7 +257,11 @@ export default function ClientBookingsPage() {
                                         </button>
                                     )}
 
-                                    <button onClick={() => router.push(`/client/portal?tab=bookings`)} className="h-14 w-14 rounded-[1.5rem] bg-card border border-border flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/20 hover:shadow-xl transition-all">
+                                    <button
+                                        onClick={(e) => { e.stopPropagation(); router.push(`/client/bookings/${b.id}`) }}
+                                        className="h-14 w-14 rounded-[1.5rem] bg-card border border-border flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/20 hover:shadow-xl transition-all"
+                                        title="View case details"
+                                    >
                                         <ArrowRight className="h-6 w-6" />
                                     </button>
                                 </div>

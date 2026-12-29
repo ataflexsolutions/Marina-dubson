@@ -104,6 +104,9 @@ export default function PortalHeader({ userRole }: { userRole?: string }) {
     const settingsHref = userRole === 'CLIENT'
         ? '/client/portal?tab=settings'
         : '/reporter/portal?tab=settings'
+    const profileHref = userRole === 'CLIENT'
+        ? '/client/portal?tab=profile'
+        : settingsHref
 
     return (
         <header className="sticky top-0 z-[450] flex items-center justify-between gap-4
@@ -270,10 +273,18 @@ export default function PortalHeader({ userRole }: { userRole?: string }) {
                     >
                         <div className="h-7 w-7 rounded-full flex items-center justify-center bg-primary text-primary-foreground text-xs font-bold flex-shrink-0 overflow-hidden">
                             {user?.avatar ? (
-                                <img src={user.avatar} alt="Profile" className="h-full w-full object-cover" />
-                            ) : (
-                                initials
-                            )}
+                                <img
+                                    src={user.avatar}
+                                    alt="Profile"
+                                    className="h-full w-full object-cover"
+                                    onError={(e) => {
+                                        e.currentTarget.style.display = 'none'
+                                        const fallback = e.currentTarget.nextElementSibling as HTMLElement | null
+                                        if (fallback) fallback.hidden = false
+                                    }}
+                                />
+                            ) : null}
+                            <span hidden={Boolean(user?.avatar)}>{initials}</span>
                         </div>
                         <div className="hidden sm:block text-left">
                             <p className="text-xs font-semibold text-foreground leading-none">
@@ -296,7 +307,7 @@ export default function PortalHeader({ userRole }: { userRole?: string }) {
                                 </p>
                             </div>
                             <div className="py-1.5">
-                                <Link href={settingsHref} onClick={() => setIsProfileOpen(false)}
+                                <Link href={profileHref} onClick={() => setIsProfileOpen(false)}
                                     className="flex items-center gap-3 px-4 py-2.5 text-sm text-foreground hover:bg-muted transition-colors">
                                     <User className="h-4 w-4 text-muted-foreground" />
                                     My Profile

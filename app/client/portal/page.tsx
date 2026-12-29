@@ -175,7 +175,9 @@ export default function ClientPortal() {
             const userBookings = Array.isArray(bookingsData.bookings) ? bookingsData.bookings : []
             setBookings(userBookings)
             setServices(Array.isArray(servicesData.services) ? servicesData.services : [])
-            setDocuments(Array.isArray(docsData.documents) ? docsData.documents : [])
+            if (docsRes.ok && Array.isArray(docsData.documents)) {
+                setDocuments(docsData.documents)
+            }
             // Restrict invoices to this client/contact
             const rawInvoices = Array.isArray(invoicesData.invoices) ? invoicesData.invoices : []
             const contactId = userData.user?.contactId
@@ -198,7 +200,7 @@ export default function ClientPortal() {
             setStats({
                 active,
                 unpaid: unpaidTotal,
-                files: docsData.documents?.length || 0
+                files: docsRes.ok && Array.isArray(docsData.documents) ? docsData.documents.length : 0
             })
         } catch (error) {
             console.error('Failed to fetch portal data:', error)
@@ -264,9 +266,15 @@ export default function ClientPortal() {
             })
 
             if (res.ok) {
-                const newDoc = await res.json()
-                setDocuments(prev => [newDoc, ...prev])
-                setStats(prev => ({ ...prev, files: prev.files + 1 }))
+                const docsRefresh = await fetch('/api/documents', {
+                    cache: 'no-store',
+                    headers: { Authorization: `Bearer ${token}` },
+                })
+                const refreshed = await docsRefresh.json()
+                if (docsRefresh.ok && Array.isArray(refreshed.documents)) {
+                    setDocuments(refreshed.documents)
+                    setStats(prev => ({ ...prev, files: refreshed.documents.length }))
+                }
             } else {
                 const err = await res.json()
                 alert(err.error || 'Document upload failed')
@@ -448,12 +456,57 @@ export default function ClientPortal() {
     const [contactSending, setContactSending] = useState(false)
     const [contactSent, setContactSent] = useState(false)
     const [copied, setCopied] = useState<string | null>(null)
+    const [currentPassword, setCurrentPassword] = useState('')
+    const [newPassword, setNewPassword] = useState('')
+    const [confirmPassword, setConfirmPassword] = useState('')
+    const [passwordSaving, setPasswordSaving] = useState(false)
+    const [passwordMessage, setPasswordMessage] = useState('')
+    const [passwordError, setPasswordError] = useState('')
 
     const copyToClipboard = (text: string, key: string) => {
         navigator.clipboard.writeText(text).then(() => {
             setCopied(key)
             setTimeout(() => setCopied(null), 2000)
         })
+    }
+
+    const handleChangePassword = async (e: React.FormEvent) => {
+        e.preventDefault()
+        setPasswordError('')
+        setPasswordMessage('')
+        if (newPassword.length < 8) {
+            setPasswordError('Password must be at least 8 characters.')
+            return
+        }
+        if (newPassword !== confirmPassword) {
+            setPasswordError('New password and confirmation do not match.')
+            return
+        }
+        setPasswordSaving(true)
+        try {
+            const token = localStorage.getItem('token')
+            const res = await fetch('/api/auth/change-password', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`,
+                },
+                body: JSON.stringify({ currentPassword, newPassword }),
+            })
+            const data = await res.json()
+            if (res.ok) {
+                setPasswordMessage('Password updated.')
+                setCurrentPassword('')
+                setNewPassword('')
+                setConfirmPassword('')
+            } else {
+                setPasswordError(data.error || 'Could not update password.')
+            }
+        } catch {
+            setPasswordError('Could not update password. Please try again.')
+        } finally {
+            setPasswordSaving(false)
+        }
     }
 
     const handleContactAdmin = async () => {
@@ -516,6 +569,7 @@ export default function ClientPortal() {
                         <ProfileUpload
                             currentImage={user.avatar}
                             onUploadComplete={handleAvatarUpdate}
+                            editable={false}
                         />
                     </div>
                     <div className="space-y-2 text-center md:text-left">
@@ -523,19 +577,17 @@ export default function ClientPortal() {
                             Welcome back, <span className="text-primary italic">{user.firstName}</span>
                         </h2>
                         <div className="flex flex-col md:flex-row items-center gap-3">
-                            <p className="text-muted-foreground font-black uppercase tracking-[0.2em] text-[10px]">Direct Client • Law Firm Professional</p>
-                            <span className="hidden md:block h-1 w-1 rounded-full bg-border" />
-                            <div className="flex items-center gap-1.5 text-blue-500 font-bold text-[9px] uppercase tracking-widest bg-blue-500/10 px-3 py-1 rounded-full border border-blue-500/20">
-                                <ShieldCheck className="h-3 w-3" /> Priority Status
-                            </div>
+                            <p className="text-muted-foreground font-black uppercase tracking-[0.2em] text-[10px]">
+                                {isAgencyClient ? 'Agency' : 'Private Client'}
+                            </p>
                         </div>
                     </div>
                 </div>
                 <div className="flex flex-col items-center gap-2">
                     <Link href="/client/bookings/new" className="luxury-button flex items-center gap-3 px-8 py-4 rounded-2xl bg-foreground text-background font-black text-[10px] uppercase tracking-[0.3em] w-full text-center">
-                        <Plus className="h-4 w-4" /> <span>New Assignment</span>
+                        <Plus className="h-4 w-4" /> <span>New Request</span>
                     </Link>
-                    <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest animate-pulse">Click here to get started</p>
+                    <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest animate-pulse">Click above to get started</p>
                 </div>
             </div>
 
@@ -587,7 +639,7 @@ export default function ClientPortal() {
                                             date={formatDateSafe(booking.bookingDate, 'MMM d, yyyy')}
                                             status={booking.bookingStatus}
                                             reporter={booking.reporter}
-                                            onClick={() => isClientConfirmable(booking.bookingStatus) && router.push(`/client/confirm/${booking.id}`)}
+                                            onClick={() => router.push(isClientConfirmable(booking.bookingStatus) ? `/client/confirm/${booking.id}` : `/client/bookings/${booking.id}`)}
                                         />
                                     ))
                                 ) : (
@@ -622,13 +674,14 @@ export default function ClientPortal() {
                     <div className="md-card overflow-hidden">
                         <div className="flex items-center justify-between px-6 py-4 border-b border-border">
                             <h3 className="font-semibold text-foreground">My Bookings</h3>
-                            <Link href="/client/bookings/new" className="btn-primary text-sm">
-                                <Plus className="h-4 w-4" /> New Booking
-                            </Link>
                         </div>
                         <div className="space-y-4">
                             {bookings.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).map(booking => (
-                                <div key={booking.id} className={`p-5 md:p-8 rounded-3xl border transition-all group ${booking.bookingStatus === 'SUBMITTED' ? 'bg-amber-500/5 border-amber-500/20 shadow-lg shadow-amber-500/5' : 'bg-card border-border hover:border-primary/20 hover:shadow-2xl'}`}>
+                                <div
+                                    key={booking.id}
+                                    onClick={() => router.push(`/client/bookings/${booking.id}`)}
+                                    className={`p-5 md:p-8 rounded-3xl border transition-all group cursor-pointer ${booking.bookingStatus === 'SUBMITTED' ? 'bg-amber-500/5 border-amber-500/20 shadow-lg shadow-amber-500/5' : 'bg-card border-border hover:border-primary/20 hover:shadow-2xl'}`}
+                                >
                                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
                                         <div className="flex items-center gap-6">
                                             <div className={`h-14 w-14 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform ${booking.bookingStatus === 'SUBMITTED' ? 'bg-amber-500/10 text-amber-600' : 'bg-muted/50 text-primary'}`}>
@@ -666,6 +719,7 @@ export default function ClientPortal() {
                                                 {['COMPLETED', 'CANCELLED'].includes(booking.bookingStatus) && booking.invoice?.id && (
                                                     <Link
                                                         href={`/client/invoices/${booking.invoice.id}`}
+                                                        onClick={(e) => e.stopPropagation()}
                                                         className="px-3 py-1.5 rounded-xl bg-emerald-500/10 text-emerald-500 text-[9px] font-black uppercase tracking-widest hover:bg-emerald-500 hover:text-white transition-all border border-emerald-500/20 hover:border-emerald-500 flex items-center gap-1.5"
                                                     >
                                                         <DollarSign className="h-3 w-3" /> View Bill
@@ -701,7 +755,7 @@ export default function ClientPortal() {
                                                 )}
                                             </div>
                                             {isClientConfirmable(booking.bookingStatus) && (
-                                                <Link href={`/client/confirm/${booking.id}`} className="text-[10px] font-black text-rose-600 uppercase underline tracking-widest">
+                                                <Link href={`/client/confirm/${booking.id}`} onClick={(e) => e.stopPropagation()} className="text-[10px] font-black text-rose-600 uppercase underline tracking-widest">
                                                     Confirm Now
                                                 </Link>
                                             )}
@@ -719,11 +773,12 @@ export default function ClientPortal() {
                 {
                     activeTab === 'documents' && (
                         <div className="glass-panel rounded-[2.5rem] p-5 md:p-10">
-                            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6 mb-6">
+                            <div className="flex flex-col gap-6 mb-6">
                                 <h3 className="text-xl font-black text-foreground uppercase tracking-tight">My Documents</h3>
-                                <div className="flex flex-col gap-3 sm:flex-row sm:items-center w-full sm:w-auto">
-                                    <div className="flex flex-wrap items-center gap-3">
-                                        <div className="relative flex-1 min-w-[220px]">
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div className="space-y-1.5">
+                                        <label className="text-[9px] font-black uppercase tracking-[0.3em] text-muted-foreground">Search</label>
+                                        <div className="relative">
                                             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                             <input
                                                 className="w-full pl-11 pr-4 py-3 rounded-xl bg-muted/50 border border-border text-[10px] font-black uppercase outline-none focus:ring-2 focus:ring-primary/20 text-foreground"
@@ -732,28 +787,28 @@ export default function ClientPortal() {
                                                 onChange={(e) => setDocSearchQuery(e.target.value)}
                                             />
                                         </div>
-                                        <div className="flex items-center gap-2 text-[9px] font-black uppercase tracking-[0.3em] text-muted-foreground">
-                                            <span>Filter:</span>
-                                            <select
-                                                value={documentBookingFilter}
-                                                onChange={(e) => setDocumentBookingFilter(e.target.value)}
-                                                className="rounded-xl border border-border bg-card px-3 py-2 text-[9px] font-black uppercase tracking-tight outline-none"
-                                            >
-                                                <option value="">All bookings</option>
-                                                {bookings.map((booking) => (
-                                                    <option key={booking.id} value={booking.id}>
-                                                        #{booking.bookingNumber} • {booking.proceedingType}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                        </div>
                                     </div>
-                                    <div className="flex flex-col gap-2 text-[9px] font-black uppercase tracking-[0.3em] text-muted-foreground">
-                                        <span>Attach to booking</span>
+                                    <div className="space-y-1.5">
+                                        <label className="text-[9px] font-black uppercase tracking-[0.3em] text-muted-foreground">Show documents for</label>
+                                        <select
+                                            value={documentBookingFilter}
+                                            onChange={(e) => setDocumentBookingFilter(e.target.value)}
+                                            className="w-full rounded-xl border border-border bg-card px-3 py-3 text-[9px] font-black uppercase tracking-tight outline-none"
+                                        >
+                                            <option value="">All bookings</option>
+                                            {bookings.map((booking) => (
+                                                <option key={booking.id} value={booking.id}>
+                                                    #{booking.bookingNumber} • {booking.proceedingType}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                    <div className="space-y-1.5">
+                                        <label className="text-[9px] font-black uppercase tracking-[0.3em] text-muted-foreground">Upload to booking</label>
                                         <select
                                             value={uploadBookingId}
                                             onChange={(e) => setUploadBookingId(e.target.value)}
-                                            className="rounded-xl border border-border bg-card px-3 py-2 text-[9px] font-black uppercase tracking-tight outline-none"
+                                            className="w-full rounded-xl border border-border bg-card px-3 py-3 text-[9px] font-black uppercase tracking-tight outline-none"
                                         >
                                             <option value="">General document</option>
                                             {bookings.map((booking) => (
@@ -1009,7 +1064,7 @@ export default function ClientPortal() {
                                             <div className="h-12 w-12 rounded-xl bg-primary/5 text-primary flex items-center justify-center group-hover:scale-110 transition-transform">
                                                 <Cpu className="h-6 w-6" />
                                             </div>
-                                            <span className="px-3 py-1 bg-indigo-50 text-indigo-600 text-[9px] font-black uppercase tracking-widest rounded-full border border-indigo-100">Operational</span>
+                                            <span className="px-3 py-1 bg-indigo-50 text-indigo-600 text-[9px] font-black uppercase tracking-widest rounded-full border border-indigo-100">Available</span>
                                         </div>
                                         <h3 className="text-xl font-black text-foreground uppercase tracking-tight mb-2 group-hover:text-primary transition-colors">{service.serviceName}</h3>
                                         <p className="text-xs text-muted-foreground font-medium mb-8 leading-relaxed line-clamp-2">{service.description || 'Enterprise-grade stenographic data processing service.'}</p>
@@ -1035,45 +1090,68 @@ export default function ClientPortal() {
                     )}
 
                 {
-                    activeTab === 'settings' && (
+                    activeTab === 'profile' && (
                         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
-
-                            {/* ── User Identity Card ── */}
                             <div className="glass-panel rounded-[2rem] p-6 sm:p-8 border border-border">
                                 <div className="flex items-center gap-3 mb-6">
                                     <div className="h-10 w-10 rounded-2xl bg-primary/10 flex items-center justify-center">
-                                        <ShieldCheck className="h-5 w-5 text-primary" />
+                                        <User className="h-5 w-5 text-primary" />
                                     </div>
                                     <div>
-                                        <h3 className="text-sm font-black text-foreground uppercase tracking-tight">Identity Management</h3>
-                                        <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Biometric & system credentials</p>
+                                        <h3 className="text-sm font-black text-foreground uppercase tracking-tight">My Profile</h3>
+                                        <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Your account details</p>
+                                    </div>
+                                </div>
+                                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
+                                    <ProfileUpload
+                                        currentImage={user.avatar}
+                                        onUploadComplete={handleAvatarUpdate}
+                                        editable={false}
+                                    />
+                                    <div className="space-y-2">
+                                        <h4 className="text-2xl font-black text-foreground uppercase tracking-tight">{user.firstName} {user.lastName}</h4>
+                                        <p className="text-sm text-muted-foreground">{user.email}</p>
+                                        <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                                            {isAgencyClient ? 'Agency' : 'Private Client'}
+                                        </p>
+                                        <button
+                                            type="button"
+                                            onClick={() => navigateTab('settings')}
+                                            className="text-[10px] font-black uppercase tracking-widest text-primary hover:underline"
+                                        >
+                                            Change photo or password in Settings
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )
+                }
+
+                {
+                    activeTab === 'settings' && (
+                        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700">
+
+                            <div className="glass-panel rounded-[2rem] p-6 sm:p-8 border border-border">
+                                <div className="flex items-center gap-3 mb-6">
+                                    <div className="h-10 w-10 rounded-2xl bg-primary/10 flex items-center justify-center">
+                                        <Settings className="h-5 w-5 text-primary" />
+                                    </div>
+                                    <div>
+                                        <h3 className="text-sm font-black text-foreground uppercase tracking-tight">Settings</h3>
+                                        <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Photo and password</p>
                                     </div>
                                 </div>
 
-                                {/* Profile Pic Upload */}
                                 <div className="mb-8">
                                     <ProfileUpload
-                                        label="Your Remote / On-Site Profile"
+                                        label="Profile picture"
                                         currentImage={user.avatar}
                                         onUploadComplete={handleAvatarUpdate}
                                     />
                                 </div>
 
-                                {/* Profile hero */}
-                                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 p-5 rounded-2xl bg-muted/40 border border-border mb-6">
-                                    <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center text-primary-foreground font-black text-xl shadow-lg flex-shrink-0">
-                                        {user.firstName?.[0]?.toUpperCase()}{user.lastName?.[0]?.toUpperCase()}
-                                    </div>
-                                    <div className="flex-1 min-w-0">
-                                        <h4 className="text-lg font-black text-foreground uppercase tracking-tight">{user.firstName} {user.lastName}</h4>
-                                        <p className="text-xs text-muted-foreground">{user.email}</p>
-                                        <span className="mt-1 inline-flex px-3 py-0.5 rounded-full bg-primary/10 text-primary text-[9px] font-black uppercase tracking-widest border border-primary/20">{user.role}</span>
-                                    </div>
-                                </div>
-
-                                {/* Credentials Grid */}
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    {/* User ID */}
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
                                     <div className="space-y-1.5">
                                         <label className="text-[9px] font-black text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
                                             <Hash className="h-3 w-3" /> Your User ID
@@ -1090,7 +1168,6 @@ export default function ClientPortal() {
                                         </div>
                                     </div>
 
-                                    {/* Email */}
                                     <div className="space-y-1.5">
                                         <label className="text-[9px] font-black text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
                                             <Mail className="h-3 w-3" /> Login Email
@@ -1106,36 +1183,54 @@ export default function ClientPortal() {
                                             </button>
                                         </div>
                                     </div>
-
-                                    {/* Role */}
-                                    <div className="space-y-1.5">
-                                        <label className="text-[9px] font-black text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
-                                            <ShieldCheck className="h-3 w-3" /> Account Role
-                                        </label>
-                                        <div className="flex items-center p-3 rounded-xl bg-muted border border-border">
-                                            <span className="text-xs font-black text-foreground uppercase tracking-wide">{user.role}</span>
-                                        </div>
-                                    </div>
-
-                                    {/* Password placeholder */}
-                                    <div className="space-y-1.5">
-                                        <label className="text-[9px] font-black text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
-                                            <KeyRound className="h-3 w-3" /> Password
-                                        </label>
-                                        <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-muted border border-border">
-                                            <span className="text-sm text-muted-foreground tracking-widest">••••••••••••</span>
-                                            <span className="text-[9px] font-black text-primary uppercase tracking-widest cursor-pointer hover:underline" onClick={() => navigateTab('messages')}>Reset via Admin</span>
-                                        </div>
-                                    </div>
                                 </div>
 
-                                {/* Info note */}
-                                <div className="mt-5 flex items-start gap-3 p-4 rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/30">
-                                    <ShieldCheck className="h-4 w-4 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
-                                    <p className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
-                                        To update your credentials or reset your password, please contact the admin team using the form below. For security, credentials cannot be self-modified.
-                                    </p>
-                                </div>
+                                <form onSubmit={handleChangePassword} className="space-y-4">
+                                    <div className="flex items-center gap-2">
+                                        <KeyRound className="h-4 w-4 text-primary" />
+                                        <h4 className="text-sm font-black text-foreground uppercase tracking-tight">Change password</h4>
+                                    </div>
+                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                        <input
+                                            type="password"
+                                            autoComplete="current-password"
+                                            required
+                                            value={currentPassword}
+                                            onChange={(e) => setCurrentPassword(e.target.value)}
+                                            placeholder="Current password"
+                                            className="w-full px-4 py-3 rounded-xl bg-muted border border-border text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/20"
+                                        />
+                                        <input
+                                            type="password"
+                                            autoComplete="new-password"
+                                            required
+                                            minLength={8}
+                                            value={newPassword}
+                                            onChange={(e) => setNewPassword(e.target.value)}
+                                            placeholder="New password"
+                                            className="w-full px-4 py-3 rounded-xl bg-muted border border-border text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/20"
+                                        />
+                                        <input
+                                            type="password"
+                                            autoComplete="new-password"
+                                            required
+                                            minLength={8}
+                                            value={confirmPassword}
+                                            onChange={(e) => setConfirmPassword(e.target.value)}
+                                            placeholder="Confirm new password"
+                                            className="w-full px-4 py-3 rounded-xl bg-muted border border-border text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/20"
+                                        />
+                                    </div>
+                                    {passwordError && <p className="text-xs font-semibold text-rose-600">{passwordError}</p>}
+                                    {passwordMessage && <p className="text-xs font-semibold text-emerald-600">{passwordMessage}</p>}
+                                    <button
+                                        type="submit"
+                                        disabled={passwordSaving}
+                                        className="btn-primary px-5 py-3 disabled:opacity-50"
+                                    >
+                                        {passwordSaving ? 'Updating…' : 'Update password'}
+                                    </button>
+                                </form>
                             </div>
 
                             {/* ── Contact Admin ── */}
@@ -1146,7 +1241,7 @@ export default function ClientPortal() {
                                     </div>
                                     <div>
                                         <h3 className="text-sm font-black text-foreground uppercase tracking-tight">Contact Admin</h3>
-                                        <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">For ID updates, password resets, or billing queries</p>
+                                        <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">For billing questions or account help</p>
                                     </div>
                                 </div>
 
@@ -1175,7 +1270,7 @@ export default function ClientPortal() {
                                     <label className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">Quick Message to Admin</label>
                                     <textarea
                                         className="w-full p-4 rounded-2xl bg-muted/50 border border-border text-sm font-medium text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-primary/20 min-h-[120px] resize-none"
-                                        placeholder="Describe your request — e.g. 'Please reset my password' or 'I need to update my billing email to...' or 'My User ID access has changed...'"
+                                        placeholder="Describe your request — e.g. billing question or a schedule change"
                                         value={contactMessage}
                                         onChange={(e) => setContactMessage(e.target.value)}
                                     />

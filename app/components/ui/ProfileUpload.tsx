@@ -1,31 +1,42 @@
 'use client'
 
-import React, { useState, useRef } from 'react'
+import React, { useEffect, useState, useRef } from 'react'
 import { Camera, Loader2, User, X } from 'lucide-react'
 
 interface ProfileUploadProps {
     currentImage?: string
     onUploadComplete: (url: string) => void
     label?: string
+    editable?: boolean
 }
 
-export default function ProfileUpload({ currentImage, onUploadComplete, label = "Profile Picture" }: ProfileUploadProps) {
+export default function ProfileUpload({
+    currentImage,
+    onUploadComplete,
+    label = 'Profile Picture',
+    editable = true,
+}: ProfileUploadProps) {
     const [uploading, setUploading] = useState(false)
-    const [preview, setPreview] = useState(currentImage)
+    const [preview, setPreview] = useState(currentImage || '')
+    const [broken, setBroken] = useState(false)
     const fileInputRef = useRef<HTMLInputElement>(null)
+
+    useEffect(() => {
+        setPreview(currentImage || '')
+        setBroken(false)
+    }, [currentImage])
 
     const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
         if (!file) return
 
-        // Set local preview immediately
         const reader = new FileReader()
         reader.onloadend = () => {
             setPreview(reader.result as string)
+            setBroken(false)
         }
         reader.readAsDataURL(file)
 
-        // Upload to server
         setUploading(true)
         try {
             const base64 = await toBase64(file)
@@ -33,22 +44,23 @@ export default function ProfileUpload({ currentImage, onUploadComplete, label = 
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                    Authorization: `Bearer ${localStorage.getItem('token')}`,
                 },
-                body: JSON.stringify({ image: base64, name: file.name })
+                body: JSON.stringify({ image: base64, name: file.name }),
             })
 
             const data = await res.json()
             if (data.url) {
+                setPreview(data.url)
                 onUploadComplete(data.url)
             } else {
                 alert('Server failed to save the image. Resetting preview.')
-                setPreview(currentImage)
+                setPreview(currentImage || '')
             }
         } catch (error) {
             console.error('Upload failed:', error)
             alert('Upload protocol failed. Please check your connection.')
-            setPreview(currentImage)
+            setPreview(currentImage || '')
         } finally {
             setUploading(false)
         }
@@ -59,8 +71,27 @@ export default function ProfileUpload({ currentImage, onUploadComplete, label = 
             const reader = new FileReader()
             reader.readAsDataURL(file)
             reader.onload = () => resolve(reader.result as string)
-            reader.onerror = error => reject(error)
+            reader.onerror = (error) => reject(error)
         })
+    }
+
+    const showImage = Boolean(preview) && !broken
+
+    if (!editable) {
+        return (
+            <div className="h-28 w-28 lg:h-32 lg:w-32 rounded-[2.5rem] overflow-hidden border-4 border-background shadow-2xl bg-muted flex items-center justify-center">
+                {showImage ? (
+                    <img
+                        src={preview}
+                        alt="Profile"
+                        className="h-full w-full object-cover"
+                        onError={() => setBroken(true)}
+                    />
+                ) : (
+                    <User className="h-10 w-10 text-muted-foreground/40" />
+                )}
+            </div>
+        )
     }
 
     return (
@@ -73,10 +104,15 @@ export default function ProfileUpload({ currentImage, onUploadComplete, label = 
                 onChange={handleFileChange}
             />
 
-            {preview ? (
+            {showImage ? (
                 <div className="relative group w-fit">
                     <div className="h-28 w-28 lg:h-32 lg:w-32 rounded-[2.5rem] overflow-hidden border-4 border-background shadow-2xl relative z-10 transition-transform duration-500 group-hover:scale-[1.02]">
-                        <img src={preview} alt="Profile" className="h-full w-full object-cover" />
+                        <img
+                            src={preview}
+                            alt="Profile"
+                            className="h-full w-full object-cover"
+                            onError={() => setBroken(true)}
+                        />
 
                         {uploading && (
                             <div className="absolute inset-0 bg-background/60 backdrop-blur-sm flex items-center justify-center z-20">
@@ -94,14 +130,17 @@ export default function ProfileUpload({ currentImage, onUploadComplete, label = 
                         </div>
                     </div>
 
-                    {/* Floating Accent */}
                     <div className="absolute -inset-2 bg-gradient-to-br from-primary/20 to-transparent rounded-[3rem] blur-xl -z-10 group-hover:opacity-100 opacity-50 transition-opacity" />
 
-                    {/* Delete button (Purge) */}
                     <button
                         type="button"
                         disabled={uploading}
-                        onClick={() => { if (!uploading && confirm('Purge biometric data?')) { setPreview(''); onUploadComplete('') } }}
+                        onClick={() => {
+                            if (!uploading && confirm('Remove this profile picture?')) {
+                                setPreview('')
+                                onUploadComplete('')
+                            }
+                        }}
                         className="absolute -top-1 -right-1 h-6 w-6 rounded-full bg-destructive text-white flex items-center justify-center shadow-lg opacity-0 group-hover:opacity-100 transition-all z-30 hover:scale-110 disabled:opacity-30 disabled:cursor-not-allowed"
                         title="Delete Image"
                     >
