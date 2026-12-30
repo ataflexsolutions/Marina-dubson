@@ -14,7 +14,6 @@ import {
     Clock,
     ShieldCheck,
     CreditCard,
-    Download,
     TrendingUp,
     ChevronRight,
     Search,
@@ -37,7 +36,8 @@ import {
 } from 'lucide-react'
 import ProfileUpload from '@/app/components/ui/ProfileUpload'
 import LoadingOverlay from '@/app/components/ui/LoadingOverlay'
-import { CaseInfoModal } from '@/app/components/bookings/CaseInfo'
+import { CaseInfoModal, CaseInfoSummary } from '@/app/components/bookings/CaseInfo'
+import { ClientDocumentActions } from '@/app/components/documents/ClientDocumentActions'
 import { isClientConfirmable } from '@/lib/booking-status'
 import { documentCategoryLabel } from '@/lib/document-categories'
 
@@ -55,7 +55,8 @@ const formatDateSafe = (value: string | Date | undefined | null, pattern: string
 export default function ClientPortal() {
     const router = useRouter()
     const searchParams = useSearchParams()
-    const activeTab = searchParams.get('tab') || 'overview'
+    const requestedTab = searchParams.get('tab') || 'overview'
+    const activeTab = requestedTab === 'billing' ? 'rates' : requestedTab
     const [isPending, setIsPending] = useState(false)
 
     // Helper to switch tabs via URL
@@ -672,8 +673,18 @@ export default function ClientPortal() {
 
                 {activeTab === 'bookings' && (
                     <div className="md-card overflow-hidden">
-                        <div className="flex items-center justify-between px-6 py-4 border-b border-border">
+                        <div className="flex flex-col gap-4 px-6 py-4 border-b border-border sm:flex-row sm:items-center sm:justify-between">
                             <h3 className="font-semibold text-foreground">My Bookings</h3>
+                            <div className="flex items-center gap-3">
+                                <div className="px-4 py-2 rounded-xl bg-muted/40 border border-border">
+                                    <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">Upcoming cases</p>
+                                    <p className="text-lg font-black text-foreground">{bookings.filter((b) => ['SUBMITTED', 'ASSIGNED', 'ACCEPTED', 'CONFIRMED'].includes(b.bookingStatus)).length}</p>
+                                </div>
+                                <div className="px-4 py-2 rounded-xl bg-muted/40 border border-border">
+                                    <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">All cases</p>
+                                    <p className="text-lg font-black text-primary">{bookings.length}</p>
+                                </div>
+                            </div>
                         </div>
                         <div className="space-y-4">
                             {bookings.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).map(booking => (
@@ -692,6 +703,9 @@ export default function ClientPortal() {
                                                 <h4 className="text-lg font-black text-foreground group-hover:text-primary transition-colors uppercase tracking-tight">
                                                     {booking.service?.serviceName || booking.proceedingType}
                                                 </h4>
+                                                {booking.caseName && (
+                                                    <p className="text-xs font-semibold text-foreground mt-1">{booking.caseName}</p>
+                                                )}
                                                 <p className="text-xs font-medium text-muted-foreground">{formatDateSafe(booking.bookingDate, 'EEEE, MMMM dd, yyyy')}</p>
                                                 {booking.reporter && (
                                                     <div className="flex items-center gap-2 mt-2">
@@ -764,6 +778,12 @@ export default function ClientPortal() {
                                             )}
                                         </div>
                                     </div>
+                                    {(booking.caseName || booking.participantNames || booking.keyTerms || booking.exhibitNotes) && (
+                                        <div className="mt-5 pt-5 border-t border-border" onClick={(e) => e.stopPropagation()}>
+                                            <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground mb-3">Case information</p>
+                                            <CaseInfoSummary booking={booking} />
+                                        </div>
+                                    )}
                                 </div>
                             ))}
                         </div>
@@ -844,10 +864,14 @@ export default function ClientPortal() {
                             </div>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 {visibleDocuments.length > 0 ? visibleDocuments.map(doc => (
-                                    <div key={doc.id} className="p-6 rounded-2xl bg-card border border-border flex flex-col gap-4 hover:shadow-xl hover:border-primary/10 transition-all cursor-pointer group">
+                                    <div key={doc.id} className="p-6 rounded-2xl bg-card border border-border flex flex-col gap-4 hover:shadow-xl hover:border-primary/10 transition-all group">
                                         <div className="flex items-center gap-4">
-                                            <div className={`h-12 w-12 rounded-xl flex items-center justify-center ${doc.fileType.includes('pdf') ? 'bg-red-500/10 text-red-500' : 'bg-blue-500/10 text-blue-500'}`}>
-                                                <FileText className="h-6 w-6" />
+                                            <div className={`h-12 w-12 rounded-xl flex items-center justify-center overflow-hidden ${doc.fileType?.includes('pdf') ? 'bg-red-500/10 text-red-500' : 'bg-blue-500/10 text-blue-500'}`}>
+                                                {/\.(png|jpe?g|gif|webp)$/i.test(doc.fileName || '') || (doc.fileType || '').startsWith('image/') ? (
+                                                    <img src={doc.fileUrl} alt="" className="h-full w-full object-cover" />
+                                                ) : (
+                                                    <FileText className="h-6 w-6" />
+                                                )}
                                             </div>
                                             <div>
                                                 <p className="text-xs font-black text-foreground group-hover:text-primary transition-colors uppercase">{doc.fileName}</p>
@@ -863,10 +887,7 @@ export default function ClientPortal() {
                                             </div>
                                         )}
                                         <div className="flex items-center justify-between">
-                                            <a href={doc.fileUrl} target="_blank" rel="noopener noreferrer" className="text-[10px] font-black uppercase tracking-widest text-primary hover:underline flex items-center gap-2">
-                                                Download
-                                                <Download className="h-4 w-4" />
-                                            </a>
+                                            <ClientDocumentActions doc={doc} />
                                             <span className="text-[9px] font-black text-muted-foreground uppercase tracking-[0.3em]">
                                                 {new Date(doc.createdAt).toLocaleDateString()}
                                             </span>
@@ -887,7 +908,7 @@ export default function ClientPortal() {
                     activeTab === 'rates' && (
                         <div className="glass-panel rounded-[2.5rem] p-5 md:p-10">
                             <div className="flex items-center justify-between mb-10">
-                                <h3 className="text-xl font-black text-foreground uppercase tracking-tight">Rates & Billing</h3>
+                                <h3 className="text-xl font-black text-foreground uppercase tracking-tight">Billing</h3>
                                 <div className="flex items-center gap-3 px-6 py-3 bg-primary/5 rounded-2xl border border-primary/20">
                                     <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">Outstanding:</span>
                                     <span className="text-lg font-black text-primary">${stats.unpaid.toLocaleString()}</span>
@@ -1426,7 +1447,7 @@ export default function ClientPortal() {
                     booking={caseInfoBooking}
                     onClose={() => setCaseInfoBooking(null)}
                     onSaved={(updated) => {
-                        setBookings(bookings.map((b) => (b.id === updated.id ? { ...b, ...updated } : b)))
+                        setBookings((current) => current.map((b) => (b.id === updated.id ? { ...b, ...updated } : b)))
                         setCaseInfoBooking(null)
                     }}
                 />
@@ -1434,8 +1455,8 @@ export default function ClientPortal() {
             {editBookingId && (
                 <div className="fixed inset-0 z-[300] flex items-center justify-center p-4 animate-in fade-in duration-200">
                     <div className="absolute inset-0 bg-background/80 backdrop-blur-md" onClick={() => setEditBookingId(null)} />
-                    <div className="relative w-full max-w-lg bg-card rounded-[2rem] p-7 shadow-3xl border border-border overflow-hidden">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="relative w-full max-w-lg max-h-[90vh] flex flex-col bg-card rounded-[2rem] shadow-3xl border border-border overflow-hidden">
+                        <div className="flex items-center justify-between px-7 pt-7 pb-4 shrink-0">
                             <div>
                                 <h3 className="text-sm font-black text-foreground uppercase tracking-tight">Add-On Requests</h3>
                                 <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">Editable until final invoice is issued</p>
@@ -1448,33 +1469,35 @@ export default function ClientPortal() {
                             </button>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-                            {effectiveAddOnOptions.map(option => (
-                                <label
-                                    key={option.value}
-                                    className="flex items-center gap-3 p-3 rounded-xl border border-border hover:border-primary/30 transition-colors cursor-pointer"
-                                >
-                                    <input
-                                        type="checkbox"
-                                        className="h-4 w-4 accent-primary"
-                                        checked={isEditAddOnSelected(option.value)}
-                                        onChange={() => toggleEditAddOn(option.value)}
-                                    />
-                                    <span className="text-sm font-semibold text-foreground">{option.label}</span>
-                                </label>
-                            ))}
+                        <div className="flex-1 min-h-0 overflow-y-auto px-7">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                                {effectiveAddOnOptions.map(option => (
+                                    <label
+                                        key={option.value}
+                                        className="flex items-center gap-3 p-3 rounded-xl border border-border hover:border-primary/30 transition-colors cursor-pointer"
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            className="h-4 w-4 accent-primary shrink-0"
+                                            checked={isEditAddOnSelected(option.value)}
+                                            onChange={() => toggleEditAddOn(option.value)}
+                                        />
+                                        <span className="text-sm font-semibold text-foreground break-words">{option.label}</span>
+                                    </label>
+                                ))}
+                            </div>
+
+                            <label className="text-[9px] font-black text-muted-foreground uppercase tracking-widest mb-2 block">Add-On Notes / Special Requirements</label>
+                            <textarea
+                                value={editNotes}
+                                onChange={(e) => setEditNotes(e.target.value)}
+                                className="w-full min-h-[140px] p-4 rounded-2xl bg-muted/50 border border-border text-sm font-medium text-foreground outline-none focus:ring-2 focus:ring-primary/20"
+                                placeholder="Example: Add videographer; add realtime sync; expedite 1-day delivery..."
+                            />
+                            <p className="text-[10px] text-muted-foreground mt-2 mb-2">We will apply these add-ons to this booking. Changes are allowed until the invoice is finalized.</p>
                         </div>
 
-                        <label className="text-[9px] font-black text-muted-foreground uppercase tracking-widest mb-2 block">Add-On Notes / Special Requirements</label>
-                        <textarea
-                            value={editNotes}
-                            onChange={(e) => setEditNotes(e.target.value)}
-                            className="w-full min-h-[140px] p-4 rounded-2xl bg-muted/50 border border-border text-sm font-medium text-foreground outline-none focus:ring-2 focus:ring-primary/20"
-                            placeholder="Example: Add videographer; add realtime sync; expedite 1-day delivery..."
-                        />
-                        <p className="text-[10px] text-muted-foreground mt-2">We will apply these add-ons to this booking. Changes are allowed until the invoice is finalized.</p>
-
-                        <div className="flex gap-3 justify-end mt-5">
+                        <div className="flex gap-3 justify-end px-7 py-5 shrink-0 border-t border-border">
                             <button
                                 onClick={() => setEditBookingId(null)}
                                 className="px-4 py-2.5 rounded-xl bg-muted border border-border text-muted-foreground text-[10px] font-black uppercase tracking-widest"

@@ -29,12 +29,12 @@ export function CaseInfoFields({ value, onChange }: { value: CaseInfo; onChange:
                     placeholder: field.placeholder,
                     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
                         onChange({ ...value, [field.key]: e.target.value }),
-                    className: 'w-full p-4 rounded-2xl bg-muted/50 border border-border text-sm font-medium text-foreground outline-none focus:ring-2 focus:ring-primary/20',
+                    className: `w-full p-4 rounded-2xl bg-muted/50 border border-border text-sm font-medium text-foreground outline-none focus:ring-2 focus:ring-primary/20 ${field.multiline ? 'min-h-[140px] resize-y' : ''}`,
                 }
                 return (
                     <div key={field.key} className="space-y-2">
                         <label htmlFor={props.id} className="text-[9px] font-black text-muted-foreground uppercase tracking-widest ml-2 block">{field.label}</label>
-                        {field.multiline ? <textarea rows={3} {...props} /> : <input {...props} />}
+                        {field.multiline ? <textarea rows={6} {...props} /> : <input {...props} />}
                     </div>
                 )
             })}
@@ -92,8 +92,8 @@ export function CaseInfoModal({ booking, onClose, onSaved }: {
     return (
         <div className="fixed inset-0 z-[500] flex items-center justify-center p-4 animate-in fade-in duration-200">
             <div className="absolute inset-0 bg-background/80 backdrop-blur-md" onClick={onClose} />
-            <div role="dialog" aria-label="Case information" className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-card rounded-[2rem] p-7 shadow-3xl border border-border">
-                <div className="flex items-center justify-between mb-4">
+            <div role="dialog" aria-label="Case information" className="relative w-full max-w-2xl max-h-[90vh] flex flex-col bg-card rounded-[2rem] shadow-3xl border border-border overflow-hidden">
+                <div className="flex items-center justify-between px-7 pt-7 pb-4 shrink-0">
                     <div>
                         <h3 className="text-sm font-black text-foreground uppercase tracking-tight">Case Information</h3>
                         <p className="text-[9px] font-bold text-muted-foreground uppercase tracking-widest">#{booking.bookingNumber} • Shared with your assigned reporter</p>
@@ -102,9 +102,11 @@ export function CaseInfoModal({ booking, onClose, onSaved }: {
                         <X className="h-4 w-4" />
                     </button>
                 </div>
-                <CaseInfoFields value={value} onChange={setValue} />
-                {error && <p className="text-xs font-semibold text-rose-500 mt-3">{error}</p>}
-                <div className="flex gap-3 justify-end mt-5">
+                <div className="flex-1 min-h-0 overflow-y-auto px-7 pb-2">
+                    <CaseInfoFields value={value} onChange={setValue} />
+                    {error && <p className="text-xs font-semibold text-rose-500 mt-3">{error}</p>}
+                </div>
+                <div className="flex gap-3 justify-end px-7 py-5 shrink-0 border-t border-border">
                     <button onClick={onClose} className="px-4 py-2.5 rounded-xl bg-muted border border-border text-muted-foreground text-[10px] font-black uppercase tracking-widest">Cancel</button>
                     <button onClick={save} disabled={saving} className="px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-[10px] font-black uppercase tracking-widest disabled:opacity-60">
                         {saving ? 'Saving...' : 'Save'}

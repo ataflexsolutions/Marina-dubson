@@ -53,10 +53,10 @@ function pageLabel(pathname: string, tab: string | null): string {
     }
     if (pathname.startsWith('/client')) {
         if (pathname.startsWith('/client/bookings') || pathname.startsWith('/client/confirm')) return 'My Bookings'
-        if (pathname.startsWith('/client/invoices')) return 'Rates'
+        if (pathname.startsWith('/client/invoices')) return 'Billing'
         const map: Record<string, string> = {
             overview: 'Dashboard', bookings: 'My Bookings', services: 'Services',
-            documents: 'My Documents', rates: 'Rates', messages: 'Messages', settings: 'Settings'
+            documents: 'My Documents', rates: 'Billing', billing: 'Billing', messages: 'Messages', settings: 'Settings'
         }
         return map[tab || 'overview'] || 'Dashboard'
     }

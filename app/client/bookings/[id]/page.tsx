@@ -3,10 +3,11 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
-import { ArrowLeft, Calendar, Clock, Download, FileText, MapPin, User } from 'lucide-react'
+import { ArrowLeft, Calendar, Clock, FileText, MapPin, User } from 'lucide-react'
 import { format } from 'date-fns'
 import { documentCategoryLabel } from '@/lib/document-categories'
 import { isClientConfirmable } from '@/lib/booking-status'
+import { ClientDocumentActions } from '@/app/components/documents/ClientDocumentActions'
 
 export default function ClientBookingDetailPage() {
     const params = useParams()
@@ -146,9 +147,7 @@ export default function ClientBookingDetailPage() {
                                         <p className="text-[10px] uppercase tracking-widest text-muted-foreground">{documentCategoryLabel(doc.category)}</p>
                                     </div>
                                 </div>
-                                <a href={doc.fileUrl} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-primary inline-flex items-center gap-1">
-                                    Download <Download className="h-4 w-4" />
-                                </a>
+                                <ClientDocumentActions doc={doc} compact />
                             </div>
                         ))}
                     </div>

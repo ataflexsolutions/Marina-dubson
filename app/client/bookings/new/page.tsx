@@ -213,7 +213,7 @@ export default function NewBookingPage() {
                         </div>
 
                         <div className="flex items-center justify-between pt-10 border-t border-border/50">
-                            <button onClick={() => router.push('/client/bookings')} className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground hover:text-foreground transition-all flex items-center gap-2">
+                            <button onClick={() => router.push('/client/portal?tab=bookings')} className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground hover:text-foreground transition-all flex items-center gap-2">
                                 <ChevronLeft /> BACK
                             </button>
                             <button onClick={() => setStep(2)} disabled={!formData.serviceId} className="bg-primary text-white rounded-2xl px-12 py-5 text-[10px] font-black uppercase tracking-[0.3em] shadow-3xl flex items-center gap-4 hover:bg-foreground hover:text-white transition-all group disabled:opacity-40">
@@ -348,7 +348,7 @@ export default function NewBookingPage() {
                        <h3 className="text-4xl font-black text-foreground uppercase tracking-tighter mb-4 italic">Request Successful</h3>
                        <p className="text-sm font-medium text-muted-foreground max-w-sm mx-auto uppercase tracking-widest">Your booking request has been staged for concierge review. You will receive an operational confirmation shortly.</p>
                        <div className="mt-12 flex justify-center gap-4">
-                           <button onClick={() => router.push('/client/bookings')} className="px-8 py-4 bg-muted rounded-xl text-[10px] font-black uppercase tracking-widest text-muted-foreground hover:bg-slate-200 transition-all">View Active Jobs</button>
+                           <button onClick={() => router.push('/client/portal?tab=bookings')} className="px-8 py-4 bg-muted rounded-xl text-[10px] font-black uppercase tracking-widest text-muted-foreground hover:bg-slate-200 transition-all">View Active Jobs</button>
                            <button onClick={() => window.location.reload()} className="px-8 py-4 bg-primary text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-xl shadow-primary/20 hover:scale-105 transition-all">New Request</button>
                        </div>
                    </div>

@@ -19,7 +19,7 @@ const navigation = [
     { name: 'My Bookings', href: '/client/portal?tab=bookings', icon: Calendar },
     { name: 'Services', href: '/client/portal?tab=services', icon: Cpu },
     { name: 'My Documents', href: '/client/portal?tab=documents', icon: FileText },
-    { name: 'Rates', href: '/client/portal?tab=rates', icon: CreditCard },
+    { name: 'Billing', href: '/client/portal?tab=billing', icon: CreditCard },
     { name: 'Messages', href: '/client/portal?tab=messages', icon: MessageSquare },
     { name: 'Settings', href: '/client/portal?tab=settings', icon: Settings }, // Added settings
 ]
